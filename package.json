@@ -11,7 +11,8 @@
     "release": "wix release",
     "generate": "wix generate",
     "env": "wix env",
-    "skills": "wix skills"
+    "skills": "wix skills",
+    "check": "astro check"
   },
   "dependencies": {
     "@wix/astro": "^2.39.0",
@@ -23,12 +24,13 @@
     "typescript": "^5.8.3"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@astrojs/react": "^4.3.0",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
+    "@wix/astro-wix-hosting-adapter": "^2.0.0",
     "@wix/cli": "^1.1.92",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "@wix/astro-wix-hosting-adapter": "^2.0.0"
+    "react-dom": "18.3.1"
   }
 }
