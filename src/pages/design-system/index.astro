@@ -1,0 +1,258 @@
+---
+import globalCss from '../../styles/global.css?raw';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/site/Header.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import Button from '../../components/ui/Button.astro';
+import ChipGroup from '../../components/ui/ChipGroup.astro';
+import ColorSelector from '../../components/ui/ColorSelector.astro';
+import Icon from '../../components/ui/Icon.astro';
+import IconButton from '../../components/ui/IconButton.astro';
+import type { IconName } from '../../components/ui/icon-config';
+import Input from '../../components/ui/Input.astro';
+import ProductCard, { type Tile } from '../../components/ui/ProductCard.astro';
+import QuantityStepper from '../../components/ui/QuantityStepper.astro';
+import Select from '../../components/ui/Select.astro';
+import SizeSelector from '../../components/ui/SizeSelector.astro';
+import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
+import { colorOption, galleryViews, products, sizeOption } from '../../data/mock';
+
+// Hex labels are read from the tokens themselves, so the sheet can't drift from global.css.
+const tokenValue = (name: string) =>
+	globalCss.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1]?.toUpperCase() ?? '?';
+
+const palette = [
+	{ label: 'Primary', token: 'brand' },
+	{ label: 'Black', token: 'ink' },
+	{ label: 'Background', token: 'background', outlined: true },
+	{ label: 'Surface', token: 'surface', outlined: true },
+	{ label: 'Text Secondary', token: 'muted-foreground' },
+	{ label: 'Success', token: 'success' },
+	{ label: 'Warning', token: 'warning' },
+	{ label: 'Info', token: 'info' },
+	{ label: 'Sale', token: 'sale' },
+	{ label: 'Border', token: 'border', outlined: true },
+].map((color) => ({ ...color, hex: tokenValue(color.token) }));
+
+const scale = [
+	['Display', '56/64'],
+	['H1', '40/48'],
+	['H2', '32/40'],
+	['H3', '24/32'],
+	['Body', '16/24'],
+	['Small', '14/20'],
+	['Caption', '12/16'],
+];
+
+const categories = ['All', 'Running', 'Basketball', 'Skate', 'Training', 'Lifestyle'].map((label) => ({
+	label,
+	href: label === 'All' ? '/explore' : `/explore/${label.toLowerCase()}`,
+}));
+
+// Sample ratings: there is no review data source yet. Shown only on this internal sheet.
+const cards: { tile: Tile; rating: number }[] = [
+	{ tile: 'sand', rating: 4.5 },
+	{ tile: 'mint', rating: 4.5 },
+	{ tile: 'peach', rating: 3.5 },
+	{ tile: 'blush', rating: 4.5 },
+];
+
+const badges = [
+	{ tone: 'new', label: 'New release' },
+	{ tone: 'sale', label: '16% off' },
+	{ tone: 'info', label: 'Bestseller' },
+	{ tone: 'neutral', label: 'Limited' },
+	{ tone: 'success', label: 'In stock' },
+	{ tone: 'customize', label: 'Customizable' },
+] as const;
+
+const iconGrid: IconName[] = [
+	'search', 'user', 'shopping-bag', 'heart', 'menu',
+	'layout-grid', 'chevron-left', 'chevron-right', 'chevron-up', 'chevron-down',
+	'plus', 'minus', 'x', 'square-arrow-up-right-exit', 'lock-keyhole',
+	'truck', 'shield-check', 'rotate-cw', 'gift', 'star',
+];
+
+const sizes = [
+	{ value: '7', label: '7' },
+	{ value: '8', label: '8' },
+	{ value: '9', label: '9' },
+	{ value: '10', label: '10' },
+	{ value: '11', label: '11' },
+	{ value: '12', label: '12' },
+];
+---
+
+<Layout title="Design system · Kix" description="Kix tokens and UI primitives." noindex>
+	<main class="ds-page">
+		<h1 class="sr-only">Kix design system</h1>
+
+		<div class="ds-row ds-row-1">
+			<section class="panel" aria-labelledby="ds-colors">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-colors">Brand Colors</h2>
+					<p class="panel-subtitle">Core palette and semantic colors used across the app.</p>
+				</div>
+				<ul class="ds-colors">
+					{
+						palette.map((color) => (
+							<li class="ds-color">
+								<span
+									class:list={['ds-color-dot rounded-full', color.outlined && 'border border-border']}
+									style={`background: var(--color-${color.token})`}
+								/>
+								<span class="font-condensed text-small font-medium">{color.label}</span>
+								<span class="text-caption text-muted-foreground">{color.hex}</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<section class="panel" aria-labelledby="ds-type">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-type">Typography</h2>
+					<p class="panel-subtitle">Clean, bold and minimal type scale.</p>
+				</div>
+				<div class="ds-type">
+					<div>
+						<p class="font-condensed text-specimen font-bold tracking-tight" aria-hidden="true">Aa</p>
+						<p class="font-condensed text-h3 font-bold">Archivo</p>
+						<p class="font-condensed text-h3 font-bold mt-10">New Release</p>
+						<p class="font-condensed text-title font-medium">Kix Court 1 Retro</p>
+					</div>
+					<dl class="ds-scale">
+						{
+							scale.map(([name, value]) => (
+								<>
+									<dt class="font-condensed text-small font-medium">{name}</dt>
+									<dd class="text-small text-muted-foreground">{value}</dd>
+								</>
+							))
+						}
+					</dl>
+					<div class="ds-type-wide">
+						<p class="text-body text-foreground-soft">Timeless style. Reimagined for today.</p>
+						<p class="text-small text-muted-foreground mt-3">A modern classic with heritage details and premium materials.</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="panel" aria-labelledby="ds-buttons">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-buttons">Buttons</h2>
+					<p class="panel-subtitle">Primary, secondary and icon buttons.</p>
+				</div>
+				<div class="ds-stack">
+					<Button icon="shopping-bag" chevron block>Add to Cart</Button>
+					<Button variant="secondary" chevron block>Shop Now</Button>
+					<div class="ds-icon-row">
+						<IconButton icon="heart" label="Add to wishlist" />
+						<IconButton icon="share" label="Share" />
+						<IconButton icon="bookmark" label="Save" />
+						<IconButton icon="shopping-bag" label="Add to bag" variant="solid" />
+					</div>
+					<div class="ds-states">
+						<Button size="sm">Default</Button>
+						<Button size="sm" state="hover">Hover</Button>
+						<Button size="sm" state="pressed">Pressed</Button>
+						<Button size="sm" disabled>Disabled</Button>
+					</div>
+					<Button variant="outline" icon="bookmark" chevron block>Save Design</Button>
+				</div>
+			</section>
+
+			<section class="panel" aria-labelledby="ds-inputs">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-inputs">Input Fields</h2>
+					<p class="panel-subtitle">Form elements and dropdowns.</p>
+				</div>
+				<div class="ds-fields">
+					<Input type="search" icon="search" label="Search products" placeholder="Search products..." />
+					<div class="ds-inline">
+						<Select label="Size" placeholder="Size" options={sizes} />
+						<QuantityStepper />
+					</div>
+					<Input type="email" label="Email address" autocomplete="email" />
+					<Input type="password" label="Password" autocomplete="current-password" />
+				</div>
+			</section>
+		</div>
+
+		<div class="ds-row ds-row-2">
+			<section class="panel" aria-labelledby="ds-nav">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-nav">Navigation</h2>
+					<p class="panel-subtitle">Header, category navigation and footer style.</p>
+				</div>
+				<div class="ds-nav">
+					<Header framed current="/men" />
+					<Breadcrumbs
+						items={[
+							{ label: 'Home', href: '/' },
+							{ label: 'Men', href: '/men' },
+							{ label: 'Kix Court 1 Retro', href: '/products/kix-court-1-retro' },
+							{ label: 'Customize' },
+						]}
+					/>
+					<ChipGroup label="Categories" items={categories} current="/explore" />
+				</div>
+			</section>
+
+			<section class="panel" aria-labelledby="ds-cards">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-cards">Product Card Variations</h2>
+					<p class="panel-subtitle">Different styles used across the app for variety. Sample ratings.</p>
+				</div>
+				<div class="ds-cards">
+					{products.map((product, i) => <ProductCard product={product} tile={cards[i].tile} rating={cards[i].rating} />)}
+				</div>
+			</section>
+		</div>
+
+		<div class="ds-row ds-row-3">
+			<section class="panel" aria-labelledby="ds-thumbs">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-thumbs">Thumbnails</h2>
+					<p class="panel-subtitle">Product image thumbnails and view selector.</p>
+				</div>
+				<ThumbnailStrip name="view" label="Product views" items={galleryViews} />
+			</section>
+
+			<section class="panel" aria-labelledby="ds-selectors">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-selectors">Selectors</h2>
+					<p class="panel-subtitle">Color, size and variant selection.</p>
+				</div>
+				<div class="ds-selectors">
+					<ColorSelector name="color" option={colorOption} selected="red" />
+					<div>
+						<p class="font-condensed text-body font-bold ds-size-label" id="ds-size-label">Size</p>
+						<SizeSelector name="size" option={sizeOption} selected="8" />
+					</div>
+				</div>
+			</section>
+
+			<section class="panel" aria-labelledby="ds-badges">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-badges">Badges</h2>
+					<p class="panel-subtitle">Product, sale and status badges.</p>
+				</div>
+				<div class="ds-badges">
+					{badges.map((badge) => <Badge tone={badge.tone}>{badge.label}</Badge>)}
+				</div>
+			</section>
+
+			<section class="panel" aria-labelledby="ds-icons">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-icons">Icons</h2>
+					<p class="panel-subtitle">Minimal line icons (24px)</p>
+				</div>
+				<ul class="ds-icons">
+					{iconGrid.map((name) => <li><Icon name={name} label={name} /></li>)}
+				</ul>
+			</section>
+		</div>
+	</main>
+</Layout>
