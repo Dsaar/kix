@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props extends Omit<HTMLAttributes<'select'>, 'class'> {
+	/** Accessible name. */
+	label: string;
+	/** Text of the empty first option, e.g. "Size". */
+	placeholder?: string;
+	options: { value: string; label: string }[];
+	/** Layout classes only (width, grid placement). */
+	class?: string;
+}
+
+const { label, placeholder, options, class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['select', className]}>
+	<select class="select-input" aria-label={label} {...rest}>
+		{placeholder && <option value="">{placeholder}</option>}
+		{options.map((option) => <option value={option.value}>{option.label}</option>)}
+	</select>
+	<Icon name="chevron-down" size={20} class="select-chevron" />
+</div>

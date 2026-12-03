@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+	name?: string;
+	value?: number;
+	min?: number;
+	max?: number;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { name = 'quantity', value = 1, min = 1, max = 10, class: className } = Astro.props;
+---
+
+<div class:list={['stepper', className]} data-stepper data-min={min} data-max={max} role="group" aria-label="Quantity">
+	<button type="button" class="stepper-btn" aria-label="Decrease quantity" data-step="-1" disabled={value <= min}>
+		<Icon name="minus" size={20} />
+	</button>
+	<output class="stepper-value" aria-live="polite">{value}</output>
+	<button type="button" class="stepper-btn" aria-label="Increase quantity" data-step="1" disabled={value >= max}>
+		<Icon name="plus" size={20} />
+	</button>
+	<input type="hidden" name={name} value={value} />
+</div>
+
+<script>
+	document.addEventListener('click', (event) => {
+		const button = (event.target as Element).closest<HTMLButtonElement>('[data-stepper] [data-step]');
+		const stepper = button?.closest<HTMLElement>('[data-stepper]');
+		if (!button || !stepper) return;
+		const min = Number(stepper.dataset.min);
+		const max = Number(stepper.dataset.max);
+		const input = stepper.querySelector<HTMLInputElement>('input')!;
+		const next = Math.min(max, Math.max(min, Number(input.value) + Number(button.dataset.step)));
+		input.value = String(next);
+		stepper.querySelector('output')!.textContent = String(next);
+		const [down, up] = stepper.querySelectorAll<HTMLButtonElement>('[data-step]');
+		down.disabled = next <= min;
+		up.disabled = next >= max;
+		// Keep keyboard focus inside the stepper when the pressed button hits its limit.
+		if (button.disabled) (button === down ? up : down).focus();
+	});
+</script>

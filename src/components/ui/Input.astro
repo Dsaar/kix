@@ -1,0 +1,52 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from './icon-config';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'class'> {
+	/** Accessible name. Shown as placeholder only when no visible label exists. */
+	label: string;
+	/** Leading icon, e.g. "search". */
+	icon?: IconName;
+	/** Layout classes only (applied to the field wrapper). */
+	class?: string;
+}
+
+const { label, icon, type = 'text', placeholder, class: className, ...rest } = Astro.props;
+const isPassword = type === 'password';
+---
+
+<div class:list={['field', className]} data-field={isPassword ? 'password' : undefined}>
+	{icon && <Icon name={icon} class="field-icon" />}
+	<input class="field-input" type={type} aria-label={label} placeholder={placeholder ?? label} {...rest} />
+	{
+		isPassword && (
+			<button type="button" class="field-action" aria-label="Show password" aria-pressed="false" data-reveal>
+				<Icon name="eye" class="reveal-off" />
+				<Icon name="eye-off" class="reveal-on" />
+			</button>
+		)
+	}
+</div>
+
+<style>
+	[data-reveal] .reveal-on,
+	[data-reveal][aria-pressed='true'] .reveal-off {
+		display: none;
+	}
+	[data-reveal][aria-pressed='true'] .reveal-on {
+		display: block;
+	}
+</style>
+
+<script>
+	document.addEventListener('click', (event) => {
+		const toggle = (event.target as Element).closest<HTMLButtonElement>('[data-reveal]');
+		const input = toggle?.parentElement?.querySelector<HTMLInputElement>('.field-input');
+		if (!toggle || !input) return;
+		const show = input.type === 'password';
+		input.type = show ? 'text' : 'password';
+		toggle.setAttribute('aria-pressed', String(show));
+		toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+	});
+</script>
