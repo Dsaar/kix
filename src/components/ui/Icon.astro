@@ -1,0 +1,21 @@
+---
+import { ICON_STROKE, type IconName } from './icon-config';
+import { icons } from './icons';
+
+interface Props {
+	name: IconName;
+	/** px; the design's icon grid is 24. */
+	size?: number;
+	/** Accessible name. Without it the icon is decorative (aria-hidden). */
+	label?: string;
+	/** Solid fill (e.g. stars). Defaults to outline. */
+	fill?: 'currentColor' | 'none';
+	class?: string;
+}
+
+const { name, size = 24, label, fill = 'none', class: className } = Astro.props;
+const Lucide = icons[name];
+const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': 'true' as const };
+---
+
+<Lucide size={size} stroke-width={ICON_STROKE} fill={fill} class:list={['icon', className]} focusable="false" {...a11y} />

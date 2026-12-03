@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from './icon-config';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'class'> {
+	icon: IconName;
+	/** Accessible name, e.g. "Add to wishlist". */
+	label: string;
+	/** outline: bordered tile · solid: ink tile · bare: icon only (header). */
+	variant?: 'outline' | 'solid' | 'bare';
+	href?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { icon, label, variant = 'outline', href, type = 'button', class: className, ...rest } = Astro.props;
+const classes = ['icon-btn', `icon-btn-${variant}`, className];
+---
+
+{
+	href ? (
+		<a href={href} class:list={classes} aria-label={label} {...(rest as HTMLAttributes<'a'>)}>
+			<Icon name={icon} />
+		</a>
+	) : (
+		<button type={type} class:list={classes} aria-label={label} {...rest}>
+			<Icon name={icon} />
+		</button>
+	)
+}

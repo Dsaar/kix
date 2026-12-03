@@ -1,0 +1,63 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from './icon-config';
+
+type Variant = 'primary' | 'secondary' | 'outline';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'class'> {
+	variant?: Variant;
+	size?: 'md' | 'sm';
+	/** Renders a link styled as a button. */
+	href?: string;
+	/** Leading icon. */
+	icon?: IconName;
+	/** Trailing chevron pinned to the right edge. */
+	chevron?: boolean;
+	/** Stretch to the container's width. */
+	block?: boolean;
+	/** Forces a visual state, for documentation sheets only. */
+	state?: 'hover' | 'pressed' | 'disabled';
+	/** Layout classes only (margins, grid placement). */
+	class?: string;
+}
+
+const {
+	variant = 'primary',
+	size = 'md',
+	href,
+	icon,
+	chevron = false,
+	block = false,
+	state,
+	type = 'button',
+	class: className,
+	...rest
+} = Astro.props;
+
+const classes = [
+	'btn',
+	`btn-${variant}`,
+	size === 'sm' && 'btn-sm',
+	chevron && 'btn-has-chevron',
+	block && 'btn-block',
+	className,
+];
+const iconSize = size === 'sm' ? 16 : 20;
+---
+
+{
+	href ? (
+		<a href={href} class:list={classes} data-state={state} {...(rest as HTMLAttributes<'a'>)}>
+			{icon && <Icon name={icon} size={iconSize} />}
+			<span><slot /></span>
+			{chevron && <Icon name="chevron-right" size={iconSize} class="btn-chevron" />}
+		</a>
+	) : (
+		<button type={type} class:list={classes} data-state={state} {...rest}>
+			{icon && <Icon name={icon} size={iconSize} />}
+			<span><slot /></span>
+			{chevron && <Icon name="chevron-right" size={iconSize} class="btn-chevron" />}
+		</button>
+	)
+}
