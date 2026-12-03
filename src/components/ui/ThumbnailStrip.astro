@@ -1,0 +1,30 @@
+---
+import Photo from './Photo.astro';
+
+interface Props {
+	/** Radio group name. */
+	name: string;
+	/** Accessible name, e.g. "Product views". */
+	label: string;
+	items: { key: string; label: string; imageUrl: string }[];
+	selected?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { name, label, items, selected = items[0]?.key, class: className } = Astro.props;
+---
+
+<div class:list={['thumbs', className]} role="radiogroup" aria-label={label} style={`--thumb-count: ${items.length}`}>
+	{
+		items.map((item) => (
+			<label class="thumb">
+				<input class="sr-only-input" type="radio" name={name} value={item.key} checked={item.key === selected} />
+				<span class="thumb-media">
+					<Photo src={item.imageUrl} alt="" width={160} height={180} />
+				</span>
+				<span class="thumb-label">{item.label}</span>
+			</label>
+		))
+	}
+</div>

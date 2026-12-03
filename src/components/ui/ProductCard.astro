@@ -1,0 +1,56 @@
+---
+import type { ProductSummary } from '../../data/types';
+import Badge from './Badge.astro';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+import StarRating from './StarRating.astro';
+
+export type Tile = 'sand' | 'mint' | 'peach' | 'blush';
+
+interface Props {
+	product: ProductSummary;
+	/** Pastel photo tile behind the product. */
+	tile?: Tile;
+	/** Average review rating. Omit when there is no review data: no stars are shown. */
+	rating?: number;
+	href?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { product, tile = 'sand', rating, href = `/products/${product.slug}`, class: className } = Astro.props;
+
+const amount = (price: string) => Number(price.replace(/[^0-9.]/g, ''));
+const onSale = product.compareAtPrice !== null;
+const discount = onSale ? Math.round((1 - amount(product.price) / amount(product.compareAtPrice!)) * 100) : 0;
+const badge = onSale && discount > 0 ? `${discount}% off` : product.ribbon;
+---
+
+<article class:list={['product-card', className]}>
+	<div class:list={['product-card-media', `tile-${tile}`]}>
+		<Photo src={product.imageUrl} alt={product.name} width={360} height={288} />
+		{badge && <Badge tone="card" class="product-card-badge">{badge}</Badge>}
+		<button type="button" class="product-card-add" aria-label={`Add ${product.name} to bag`}>
+			<Icon name="shopping-bag" size={14} />
+		</button>
+	</div>
+	<h3 class="product-card-name">
+		<a class="product-card-link" href={href}>{product.name}</a>
+	</h3>
+	<p class="product-card-price">
+		{
+			onSale ? (
+				<>
+					<span class="product-card-price-sale">{product.price}</span>
+					<s class="product-card-price-compare">
+						<span class="sr-only">Was </span>
+						{product.compareAtPrice}
+					</s>
+				</>
+			) : (
+				<span>{product.price}</span>
+			)
+		}
+	</p>
+	{rating !== undefined && <StarRating rating={rating} />}
+</article>

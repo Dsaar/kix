@@ -1,0 +1,24 @@
+---
+interface Props {
+	src: string;
+	alt: string;
+	width?: number;
+	height?: number;
+	loading?: 'lazy' | 'eager';
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { src, alt, width, height, loading = 'lazy', class: className } = Astro.props;
+---
+
+{
+	src ? (
+		<img src={src} alt={alt} width={width} height={height} loading={loading} decoding="async" class={className} />
+	) : (
+		// PLACEHOLDER: no photo yet (see src/data/image-credits.ts).
+		<div class:list={['photo-placeholder', className]} role="img" aria-label={alt} data-placeholder="photo">
+			<span>Photo placeholder</span>
+		</div>
+	)
+}

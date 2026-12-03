@@ -1,0 +1,33 @@
+---
+import type { ProductOption } from '../../data/types';
+
+interface Props {
+	/** Radio group name. */
+	name: string;
+	option: ProductOption;
+	selected?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { name, option, selected, class: className } = Astro.props;
+---
+
+<div class:list={['swatches', className]} role="radiogroup" aria-label={option.name}>
+	{
+		option.choices.map((choice) => (
+			<label class="swatch" title={choice.name}>
+				<input
+					class="sr-only-input"
+					type="radio"
+					name={name}
+					value={choice.choiceId}
+					checked={choice.choiceId === selected}
+					disabled={!choice.inStock}
+					aria-label={choice.name}
+				/>
+				<span class="swatch-dot" style={`--swatch: ${choice.colorCode}`} />
+			</label>
+		))
+	}
+</div>
