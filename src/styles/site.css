@@ -1,0 +1,146 @@
+/* Page layout only: sizes and grids. Colors, fonts, radii and motion live in global.css.
+   Breakpoints follow Tailwind's defaults: sm 40rem, lg 64rem, xl 80rem. */
+
+/* ── Design system sheet (/design-system) ── */
+.ds-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+.ds-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 0.5rem;
+}
+.ds-panel-head {
+  margin-bottom: 1.25rem;
+}
+.ds-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.ds-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.ds-colors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem 0.5rem;
+  margin-top: 0.5rem;
+}
+.ds-color {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.ds-color-dot {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1rem;
+}
+.ds-type {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.ds-scale {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  column-gap: 2rem;
+  row-gap: 0.5rem;
+}
+.ds-icon-row {
+  display: flex;
+  justify-content: space-between;
+}
+.ds-states {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.ds-inline {
+  display: flex;
+  gap: 1.25rem;
+}
+.ds-inline > .select {
+  flex: 1;
+  min-width: 0;
+}
+.ds-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.ds-nav .chip-group {
+  margin-top: 1.25rem;
+}
+.ds-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+}
+.ds-selectors {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.ds-size-label {
+  margin-bottom: 0.75rem;
+}
+.ds-badges {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 1rem 1.5rem;
+}
+.ds-icons {
+  display: grid;
+  grid-template-columns: repeat(5, 1.5rem);
+  justify-content: space-between;
+  row-gap: 0.75rem;
+  max-width: 13rem;
+}
+
+@media (width >= 40rem) {
+  .ds-page {
+    padding: 1.5rem;
+  }
+  .ds-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds-row-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-colors {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .ds-type {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+  .ds-type-wide {
+    grid-column: 1 / -1;
+  }
+  .ds-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
+@media (width >= 80rem) {
+  .ds-row-1 {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .ds-row-2 {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 2.9fr);
+  }
+  .ds-row-3 {
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
