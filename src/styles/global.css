@@ -919,6 +919,83 @@
     color: var(--color-muted-foreground);
   }
 
+  /* ── Carousel (scroll-snap track, dots, optional arrows) ── */
+  .carousel {
+    position: relative;
+  }
+  .carousel-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+  .carousel-slide {
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem var(--carousel-controls-end, 1rem) var(--carousel-controls-bottom, 1rem)
+      var(--carousel-controls-start, 1rem);
+  }
+  .carousel-controls-end {
+    justify-content: flex-end;
+  }
+  @media (width >= 48rem) {
+    .carousel-overlay .carousel-controls {
+      position: absolute;
+      inset-inline: 0;
+      bottom: var(--carousel-controls-bottom, 1rem);
+      padding-block: 0;
+      pointer-events: none;
+    }
+    .carousel-overlay .carousel-controls > * {
+      pointer-events: auto;
+    }
+  }
+  .carousel-dots {
+    display: flex;
+  }
+  .carousel-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    cursor: pointer;
+  }
+  .carousel-dot-mark {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-disabled);
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  .carousel-dots-light .carousel-dot-mark {
+    background: var(--color-card);
+  }
+  .carousel-dot:hover .carousel-dot-mark {
+    background: var(--color-ink-hover);
+  }
+  /* After the variants and hover so it wins. */
+  .carousel-dot[aria-current='true'] .carousel-dot-mark {
+    background: var(--color-ink);
+  }
+  .carousel-arrows {
+    display: flex;
+    gap: 0.75rem;
+  }
+
   /* ── Photo placeholder (no image yet) ── */
   .photo-placeholder {
     display: flex;

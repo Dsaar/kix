@@ -4,6 +4,8 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/site/Header.astro';
 import Badge from '../../components/ui/Badge.astro';
 import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import Carousel from '../../components/ui/Carousel.astro';
+import CarouselSlide from '../../components/ui/CarouselSlide.astro';
 import CategoryCard from '../../components/ui/CategoryCard.astro';
 import PerkCard from '../../components/ui/PerkCard.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
@@ -278,6 +280,18 @@ const sizes = [
 							<IconButton variant="round" icon="arrow-right" label="Next slide" />
 						</div>
 					</div>
+					<Carousel label="Carousel demo" count={4} arrows overlay tile="cream">
+						{
+							['One', 'Two', 'Three', 'Four'].map((name, i) => (
+								<CarouselSlide index={i} count={4}>
+									<div class="ds-slide">
+										<p class="font-condensed text-h2 font-bold">Slide {name}</p>
+										<a class="section-link" href={`#slide-${i + 1}`}>Focusable link {i + 1}</a>
+									</div>
+								</CarouselSlide>
+							))
+						}
+					</Carousel>
 				</div>
 			</section>
 		</div>

@@ -184,7 +184,7 @@ Phone stacks each section and keeps the hierarchy. Gutter is 16.
 
 - [x] 1. Branch `home-page` from `design-system`. Add the tokens, the `surface` prop and the icons. (check: `npm run check` passes; the hex grep finds no colors outside global.css)
 - [x] 2. Header `page` layout, IconButton `round` (Astro and React twin), SectionHeader, CategoryCard, PerkCard, ProductCard sizes. Add each to `/design-system` in a new "Home" row. (check: sheet renders each variant; the twin's class list matches; existing sheet cards are unchanged in a before/after screenshot)
-- [ ] 3. Carousel primitive. (check: on the sheet, a 4-slide demo moves by arrows, dots, Left/Right keys and swipe-width scroll; `aria-current` and `inert` follow the visible slide; no autoplay)
+- [x] 3. Carousel primitive. (check: on the sheet, a 4-slide demo moves by arrows, dots, Left/Right keys and swipe-width scroll; `aria-current` and `inert` follow the visible slide; no autoplay)
 - [x] 4. `content-types.ts`, plus the catalog growth, categories, slides and perks in `mock.ts`. (check: `npm run check` passes with every list typed as kit DTOs or the new content types)
 - [ ] 5. Footer and home sections, then `index.astro` replacing the Wix starter `Hero`/`Welcome`. Delete those two starter components and `src/assets/*.svg` if nothing else imports them. (check: `/` renders every section at 1440; Members is absent; flipping the flag locally shows it)
 - [ ] 6. Stock photo search and download, with credits. (check: each file has a credit with a license, is under 200 KB, and shows no brand marks at 2×)
