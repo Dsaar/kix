@@ -4,6 +4,9 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/site/Header.astro';
 import Badge from '../../components/ui/Badge.astro';
 import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import CategoryCard from '../../components/ui/CategoryCard.astro';
+import PerkCard from '../../components/ui/PerkCard.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
 import Button from '../../components/ui/Button.astro';
 import ChipGroup from '../../components/ui/ChipGroup.astro';
 import ColorSelector from '../../components/ui/ColorSelector.astro';
@@ -16,7 +19,7 @@ import QuantityStepper from '../../components/ui/QuantityStepper.astro';
 import Select from '../../components/ui/Select.astro';
 import SizeSelector from '../../components/ui/SizeSelector.astro';
 import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
-import { colorOption, galleryViews, products, sizeOption } from '../../data/mock';
+import { categories as shopCategories, colorOption, galleryViews, products, sizeOption } from '../../data/mock';
 
 // Hex labels are read from the tokens themselves, so the sheet can't drift from global.css.
 const tokenValue = (name: string) =>
@@ -206,7 +209,7 @@ const sizes = [
 					<p class="panel-subtitle">Different styles used across the app for variety. Sample ratings.</p>
 				</div>
 				<div class="ds-cards">
-					{products.map((product, i) => <ProductCard product={product} tile={cards[i].tile} rating={cards[i].rating} />)}
+					{products.slice(0, 4).map((product, i) => <ProductCard product={product} tile={cards[i].tile} rating={cards[i].rating} />)}
 				</div>
 			</section>
 		</div>
@@ -252,6 +255,30 @@ const sizes = [
 				<ul class="ds-icons">
 					{iconGrid.map((name) => <li><Icon name={name} label={name} /></li>)}
 				</ul>
+			</section>
+		</div>
+		<div class="ds-row ds-row-4">
+			<section class="panel" aria-labelledby="ds-home">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-home">Home</h2>
+					<p class="panel-subtitle">Page header, section header, category and product cards, perks and carousel controls (plan 02).</p>
+				</div>
+				<div class="ds-home">
+					<Header layout="page" class="ds-home-wide" />
+					<SectionHeader title="Shop by Category" href="/shop" class="ds-home-wide" />
+					<div class="ds-home-grid">
+						{shopCategories.slice(0, 2).map((category, i) => <CategoryCard category={category} tile={(['sand', 'sky'] as const)[i]} />)}
+						<ProductCard product={products[0]} size="md" tile="mint" />
+						<ProductCard product={products[1]} size="lg" tile="sky" class="ds-home-span2" />
+					</div>
+					<div class="ds-home-grid">
+						<PerkCard icon="truck" title="Free Shipping" text="Sample perk copy" class="ds-home-span2" />
+						<div class="ds-home-arrows">
+							<IconButton variant="round" icon="arrow-left" label="Previous slide" />
+							<IconButton variant="round" icon="arrow-right" label="Next slide" />
+						</div>
+					</div>
+				</div>
 			</section>
 		</div>
 	</main>

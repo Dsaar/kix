@@ -1,0 +1,23 @@
+---
+import type { Category } from '../../data/types';
+import Photo from './Photo.astro';
+import type { Tile } from './ProductCard.astro';
+
+interface Props {
+	category: Category;
+	/** Pastel photo tile behind the image. */
+	tile?: Tile;
+	href?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { category, tile = 'sand', href = `/category/${category.slug}`, class: className } = Astro.props;
+---
+
+<a class:list={['category-card', className]} href={href}>
+	<span class:list={['category-card-media', `tile-${tile}`]}>
+		<Photo src={category.imageUrl} alt="" width={520} height={520} />
+	</span>
+	<span class="category-card-label">{category.name}</span>
+</a>

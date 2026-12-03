@@ -7,11 +7,13 @@ interface Props {
 	current?: string;
 	/** Bordered, rounded bar (design sheet); pages use the full-bleed bar. */
 	framed?: boolean;
+	/** page: nav centered between logo and icons, larger links (home design). */
+	layout?: 'sheet' | 'page';
 	/** Layout classes only. */
 	class?: string;
 }
 
-const { current, framed = false, class: className } = Astro.props;
+const { current, framed = false, layout = 'sheet', class: className } = Astro.props;
 
 const links = [
 	{ label: 'Men', href: '/men' },
@@ -22,7 +24,7 @@ const links = [
 ];
 ---
 
-<header class:list={['site-header', framed && 'site-header-framed', className]}>
+<header class:list={['site-header', framed && 'site-header-framed', layout === 'page' && 'site-header-page', className]}>
 	<Logo />
 	<nav class="site-header-nav" aria-label="Main">
 		{
