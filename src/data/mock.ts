@@ -102,6 +102,16 @@ export const categories: Category[] = [
 /** Home hero slides (future CMS content). */
 export const heroSlides: Slide[] = [
 	{
+		id: 'hero-strata',
+		eyebrow: 'New release',
+		title: 'Kix Strata High',
+		subtitle: 'Strap in. Stand out.',
+		ctaLabel: 'Shop Now',
+		href: '/products/kix-strata-high',
+		imageUrl: stockImage('hero-2'),
+		imageAlt: 'Kix Strata High in red with an ankle strap',
+	},
+	{
 		id: 'hero-court',
 		eyebrow: 'New release',
 		title: 'Kix Court 1 Retro',
@@ -110,16 +120,6 @@ export const heroSlides: Slide[] = [
 		href: '/products/kix-court-1-retro',
 		imageUrl: stockImage('hero-1'),
 		imageAlt: 'Kix Court 1 Retro high-top in red and cream',
-	},
-	{
-		id: 'hero-strata',
-		eyebrow: 'New release',
-		title: 'Kix Strata High',
-		subtitle: 'Strap in. Stand out.',
-		ctaLabel: 'Shop Now',
-		href: '/products/kix-strata-high',
-		imageUrl: stockImage('hero-2'),
-		imageAlt: 'Kix Strata High with an ankle strap',
 	},
 	{
 		id: 'hero-customize',

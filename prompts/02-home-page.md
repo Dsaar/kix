@@ -187,7 +187,7 @@ Phone stacks each section and keeps the hierarchy. Gutter is 16.
 - [x] 3. Carousel primitive. (check: on the sheet, a 4-slide demo moves by arrows, dots, Left/Right keys and swipe-width scroll; `aria-current` and `inert` follow the visible slide; no autoplay)
 - [x] 4. `content-types.ts`, plus the catalog growth, categories, slides and perks in `mock.ts`. (check: `npm run check` passes with every list typed as kit DTOs or the new content types)
 - [x] 5. Footer and home sections, then `index.astro` replacing the Wix starter `Hero`/`Welcome`. Delete those two starter components and `src/assets/*.svg` if nothing else imports them. (check: `/` renders every section at 1440; Members is absent; flipping the flag locally shows it)
-- [ ] 6. Stock photo search and download, with credits. (check: each file has a credit with a license, is under 200 KB, and shows no brand marks at 2×)
+- [x] 6. Stock photo search and download, with credits. (check: each file has a credit with a license, is under 200 KB, and shows no brand marks at 2×)
 - [ ] 7. Phone and tablet layouts. (check: no horizontal page scroll at 390; only the category and arrivals rows scroll sideways)
 - [ ] 8. Visual compare loop against the design at 1440 and 390 until no fixable differences remain. (check: the report lists every remaining difference and every estimated value)
 - [ ] 9. `npm run check`, `npm run build`, then release. (check: the release output's URL answers 200 and its HTML has the h1 and the hero copy)
