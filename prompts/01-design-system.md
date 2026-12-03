@@ -1,6 +1,6 @@
 # 01 · Design system
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -184,7 +184,7 @@ Breakpoints: Tailwind defaults (sm 640, lg 1024, xl 1280).
 - [x] 7. `types.ts`, `mock.ts` (four products), StarRating, Badge, ProductCard. (check: `npm run check` passes with mock typed as `ProductSummary`; sale card shows brand price and struck-through compare price; no stars when there's no `rating`)
 - [x] 8. ThumbnailStrip, ColorSelector, SizeSelector. (check: arrow keys move the selection in each group; selected styles match)
 - [x] 9. React twins plus `/design-system/twins`. (check: each twin's HTML class list equals its Astro original's, compared in the browser console; screenshots side by side look identical)
-- [ ] 10. Stock photos and credits. (check: every photo has a credit entry with license; each file is under 150 KB; no visible brand marks when viewed at 2×)
+- [ ] 10. *(deferred by the user, 2026-12-03: retry free stock at later image steps)* Stock photos and credits. (check: every photo has a credit entry with license; each file is under 150 KB; no visible brand marks when viewed at 2×)
 - [x] 11. Assemble the sheet page at desktop, tablet and phone. (check: build passes; page has `noindex`)
 - [x] 12. Visual compare loop at 1440 and 390 against the design until no fixable differences remain. (check: the report lists differences and estimated values)
 
@@ -241,7 +241,7 @@ Commit after each step.
 
 `npm run check` reports 0 errors and `npm run build` passes.
 
-**Open: step 10 (stock photos).** Stock search turned up mostly branded shoes (Nike, Puma) or lifestyle shots, and no six-angle set of one shoe. The cards and thumbnails therefore show marked placeholders (`Photo.astro`, `data-placeholder="photo"`). `src/data/image-credits.ts` is ready for the files. Unsplash's internal search endpoint was blocked as unauthorized; the official API needs an access key.
+**Deferred: step 10 (stock photos).** You don't need images yet. Retry free stock (Unsplash, Pexels, others) whenever a later step touches images. Stock search turned up mostly branded shoes (Nike, Puma) or lifestyle shots, and no six-angle set of one shoe. The cards and thumbnails therefore show marked placeholders (`Photo.astro`, `data-placeholder="photo"`). `src/data/image-credits.ts` is ready for the files. Unsplash's internal search endpoint was blocked as unauthorized; the official API needs an access key.
 
 **Differences from the plan:**
 - Steps 2–8 were committed as five commits grouped by component, not one per step.
