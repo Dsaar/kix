@@ -1,6 +1,6 @@
 # 02 · Home page
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -190,7 +190,7 @@ Phone stacks each section and keeps the hierarchy. Gutter is 16.
 - [x] 6. Stock photo search and download, with credits. (check: each file has a credit with a license, is under 200 KB, and shows no brand marks at 2×)
 - [x] 7. Phone and tablet layouts. (check: no horizontal page scroll at 390; only the category and arrivals rows scroll sideways)
 - [x] 8. Visual compare loop against the design at 1440 and 390 until no fixable differences remain. (check: the report lists every remaining difference and every estimated value)
-- [ ] 9. `npm run check`, `npm run build`, then release. (check: the release output's URL answers 200 and its HTML has the h1 and the hero copy)
+- [x] 9. `npm run check`, `npm run build`, then release. (check: the release output's URL answers 200 and its HTML has the h1 and the hero copy)
 
 Commit after each step.
 
@@ -237,4 +237,52 @@ Commit after each step.
 
 ## Result
 
-Filled at close-out.
+**Shipped** on branch `home-page` and released (minor) to https://headless-ryngfifbmrx-danieljoshuasaar-1410.wix-site-host.com.
+- **Home page `/`:** header, hero carousel, Shop by Category, New Arrivals, feature banner, Popular Right Now and footer. Members Get More is built but hidden behind `memberPerksConfirmed = false`.
+- **Primitives:** new `Carousel`, `CarouselSlide`, `SectionHeader`, `CategoryCard` and `PerkCard`. `ProductCard` gets sizes `md`/`lg`, `IconButton` gets a `round` variant, `Header` gets `layout="page"` and `Layout` gets `surface="card"`. All of them are on `/design-system` in a new Home row.
+- **Data:** the mock catalog has 9 products, 5 categories, 8 slides and 3 perks, typed with the kit's DTOs plus `content-types.ts`.
+
+`npm run check` reports 0 errors and `npm run build` passes. At 390 the page has no horizontal scroll, one `h1`, and `alt` on every image.
+
+**Differences from the plan:**
+- **Carousel files:** one `home/PromoCarousel.astro` with `hero` and `feature` variants replaces `HeroCarousel` and `FeatureCarousel`, because they differed only in tile, dots and arrows. `CarouselSlide.astro` became its own primitive, which holds the slide role and label and the `inert` state.
+- **Hero order:** the Kix Strata High slide moved to first, because it's the only hero with a real photo. The design's copy ("Timeless style. Reimagined for today.") is on slide 2.
+- **Photo format and fit:** photos are JPEG, not WebP, because the Burst CDN ignores its format parameter. Promo photos use `object-fit: cover`, because the stock photos are rectangles, not cut-outs.
+- **Commit order:** step 4's mock data landed in step 2's commit, because the sheet's Home row needed `categories`.
+- **Hero text height:** the hero text column was 513px tall inside a 480px slide, because the photo's intrinsic height stretched the auto grid row. Fixed with `grid-template-rows: minmax(0, 1fr)`.
+- **Section spacing:** spacing after carousels uses classes (`home-after-hero`, `home-after-banner`), not `.home-hero + .home-section`, because Astro 5 renders the Carousel's `<script>` right after it.
+- **Slide typography:** slide type styles (`.promo-*`) live in `global.css`, with phone sizes stepped down (eyebrow 16, headline 40/40, subtitle 16).
+
+**Photos:** 5 files fill 6 of the 20 home slots. The Strata High photo is used twice, on its hero slide and its card.
+- All come from Burst (shopify.com/stock-photos): 4 under Burst Some Rights Reserved and 1 under CC0. Each is credited in `image-credits.ts`.
+- Real photos: Running, Skate and Training tiles; Strata High (hero and card); Torque High card.
+- Still marked placeholders (14): hero slides 2–4, all 4 banner slides, Lifestyle and Basketball tiles, and 5 cards (Court 1 Retro, Glide High, Kickflip Mid, Aero Premium, Drift Premium).
+- Rejected: Pexels 14174467 (a Yeezy 700 design) and 2529148 (Nike swoosh).
+
+**Remaining differences from the design:**
+- Photo placeholders (above).
+- Stock photos are studio shots on white brick and wood or plain light gray, not cut-outs on pastel tiles.
+- No stars.
+- No social icons or newsletter.
+- Perks hidden.
+- No nav item marked current.
+- Footer links are 24px apart (design: about 17) for tap targets.
+- Archivo is slightly wider than the design's condensed face.
+- Inactive carousel dots fail 3:1 contrast as drawn (1.25:1 on cream, 1.90:1 on rose). This is left as drawn, per Risks.
+
+**Measured against the design (1440):**
+- hero 480 tall, text block starting 110 below the frame top (design 108)
+- carousel controls centered 34 above the frame bottom
+- arrows 28 from the right
+- sections 40 after the hero, 64 between sections, 48 after the banner
+
+**Still estimated:** tile and banner colors (sampled from photos), `--shadow-control`, the headline max-width (22rem), quick-add sizes (36 and 44), the perk icon size (28), and all spacing.
+
+**Lessons:**
+- Astro 5 renders a component's `<script>` right after its first use, so `A + B` sibling selectors across such a component never match. Use explicit layout classes.
+- An `<img>` with `width`/`height` attributes grows an auto grid row to its intrinsic height. Pin fixed-height grids with `grid-template-rows: minmax(0, 1fr)`.
+- Burst (shopify.com/stock-photos) is the one free source that had unbranded product shoes: the Shopify Partners studio set, plus some CC0 shots. Its CDN serves JPEG at `?width=N`, and each photo's page gives the photographer and license.
+- Check port 4321 before starting a dev server: one may already be running for this project.
+- Design images may be drawn at a smaller scale than 1440. Check by measuring a known primitive (a 48px button) before planning sizes.
+
+**One-pass prompt:** "Build plan 02's home page at design-system sizes with wide grids; perks and newsletter hidden; Burst stock photos with placeholders for the rest; then release."
