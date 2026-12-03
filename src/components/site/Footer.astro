@@ -1,0 +1,72 @@
+---
+import Logo from './Logo.astro';
+
+interface Props {
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+
+// Pages behind these links ship in later plans. The newsletter column stays empty until signup is wired.
+const columns = [
+	{
+		title: 'Shop',
+		links: [
+			['Men', '/men'],
+			['Women', '/women'],
+			['Kids', '/kids'],
+			['Customize', '/customize'],
+			['Sale', '/sale'],
+		],
+	},
+	{
+		title: 'Support',
+		links: [
+			['Help Center', '/help'],
+			['Shipping', '/shipping'],
+			['Returns', '/returns'],
+			['Order Status', '/orders'],
+			['Size Guide', '/size-guide'],
+		],
+	},
+	{
+		title: 'Company',
+		links: [
+			['About Kix', '/about'],
+			['Sustainability', '/sustainability'],
+			['Careers', '/careers'],
+			['Investors', '/investors'],
+			['News', '/news'],
+		],
+	},
+];
+const year = new Date().getFullYear();
+---
+
+<footer class:list={['site-footer', className]}>
+	<div class="site-footer-grid">
+		<div class="site-footer-brand">
+			<Logo />
+			<p class="site-footer-legal">© {year} Kix. All rights reserved.</p>
+		</div>
+		{
+			columns.map((column) => (
+				<nav class="site-footer-col" aria-labelledby={`footer-${column.title.toLowerCase()}`}>
+					<h2 class="site-footer-heading" id={`footer-${column.title.toLowerCase()}`}>
+						{column.title}
+					</h2>
+					<ul class="site-footer-links">
+						{column.links.map(([label, href]) => (
+							<li>
+								<a class="site-footer-link" href={href}>
+									{label}
+								</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			))
+		}
+	</div>
+</footer>

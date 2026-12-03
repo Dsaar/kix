@@ -1,0 +1,37 @@
+---
+import type { ProductSummary } from '../../data/types';
+import ProductCard, { type Tile } from '../ui/ProductCard.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+	title: string;
+	/** Heading id for aria-labelledby. */
+	id: string;
+	/** "View All" target. */
+	href: string;
+	products: ProductSummary[];
+	/** lg: 3-up row (scrolls sideways on phones) · md: 4-up grid (2 columns on phones). */
+	size: 'md' | 'lg';
+	/** Photo tiles in order, repeated. */
+	tiles: Tile[];
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { title, id, href, products, size, tiles, class: className } = Astro.props;
+---
+
+{
+	products.length > 0 && (
+		<section class:list={['home-section', className]} aria-labelledby={id}>
+			<SectionHeader title={title} id={id} href={href} class="home-section-head" />
+			<ul class:list={[size === 'lg' ? 'home-scroll-row home-arrivals' : 'home-popular']}>
+				{products.map((product, i) => (
+					<li>
+						<ProductCard product={product} size={size} tile={tiles[i % tiles.length]} />
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}

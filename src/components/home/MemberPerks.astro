@@ -1,0 +1,29 @@
+---
+import type { Perk } from '../../data/content-types';
+import PerkCard from '../ui/PerkCard.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+	/** Only perks the store really offers (see memberPerksConfirmed in mock.ts). */
+	perks: Perk[];
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { perks, class: className } = Astro.props;
+---
+
+{
+	perks.length > 0 && (
+		<section class:list={['home-section', className]} aria-labelledby="home-perks">
+			<SectionHeader title="Members Get More" id="home-perks" class="home-section-head" />
+			<ul class="home-perks">
+				{perks.map((perk) => (
+					<li>
+						<PerkCard icon={perk.icon} title={perk.title} text={perk.text} />
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}
