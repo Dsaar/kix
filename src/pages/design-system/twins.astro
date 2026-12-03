@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Button from '../../components/ui/Button.astro';
+import ColorSelector from '../../components/ui/ColorSelector.astro';
+import IconButton from '../../components/ui/IconButton.astro';
+import QuantityStepper from '../../components/ui/QuantityStepper.astro';
+import SizeSelector from '../../components/ui/SizeSelector.astro';
+import TwinsDemo from '../../components/ui/react/TwinsDemo';
+import { colorOption, sizeOption } from '../../data/mock';
+---
+
+<Layout title="React twins · Kix design system" noindex>
+	<main class="ds-page">
+		<header class="panel">
+			<h1 class="panel-title">React twins</h1>
+			<p class="panel-subtitle">Left: Astro primitives. Right: their React twins (an interactive island). They must look identical.</p>
+		</header>
+		<div class="ds-row">
+			<section class="panel" aria-label="Astro primitives">
+				<div class="ds-stack" data-twins="astro">
+					<Button icon="shopping-bag" chevron block>Add to Cart</Button>
+					<Button variant="secondary" chevron block>Shop Now</Button>
+					<Button variant="outline" icon="bookmark" chevron block>Save Design</Button>
+					<div class="ds-icon-row">
+						<IconButton icon="heart" label="Add to wishlist" />
+						<IconButton icon="shopping-bag" label="Add to bag" variant="solid" />
+					</div>
+					<div class="ds-badges">
+						<Badge tone="new">New release</Badge>
+						<Badge tone="info">Bestseller</Badge>
+					</div>
+					<QuantityStepper />
+					<ColorSelector name="color" option={colorOption} selected="red" />
+					<SizeSelector name="size" option={sizeOption} selected="8" />
+					<p class="text-small text-muted-foreground">Selected: red, size 8</p>
+				</div>
+			</section>
+			<section class="panel" aria-label="React twins">
+				<TwinsDemo client:load />
+			</section>
+		</div>
+	</main>
+</Layout>
