@@ -25,6 +25,10 @@ import {
   Bookmark,
   Eye,
   EyeOff,
+  ArrowLeft,
+  ArrowRight,
+  RefreshCcw,
+  Lock,
   type LucideIcon,
 } from 'lucide-react';
 import type { IconName } from '../icon-config';
@@ -55,4 +59,8 @@ export const icons: Record<IconName, LucideIcon> = {
   'bookmark': Bookmark,
   'eye': Eye,
   'eye-off': EyeOff,
+  'arrow-left': ArrowLeft,
+  'arrow-right': ArrowRight,
+  'refresh-ccw': RefreshCcw,
+  'lock': Lock,
 };

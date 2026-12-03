@@ -50,12 +50,23 @@
   --color-tile-mint: #cfede6;
   --color-tile-peach: #fce3c3;
   --color-tile-blush: #f9d5d3;
+  /* Home page tiles (plan 02, sampled from the home design) */
+  --color-tile-cream: #f2e7dd; /* hero */
+  --color-tile-rose: #cab8b4; /* feature banner */
+  --color-tile-sky: #def7f4;
+  --color-tile-lavender: #ced1e8;
+  --color-tile-lilac: #efdcfe;
+  --color-tile-clay: #e7c5b4;
+
+  /* Shadows (est.) */
+  --shadow-control: 0 1px 3px rgb(17 17 17 / 0.12);
 
   /* Type scale (given, except title/price/specimen: est.) */
   --text-specimen: 6rem;
   --text-specimen--line-height: 1;
   --text-display: 3.5rem;
   --text-display--line-height: 4rem;
+  --text-display--line-height-tight: 3.5rem; /* two-line slide headlines (est.) */
   --text-h1: 2.5rem;
   --text-h1--line-height: 3rem;
   --text-h2: 2rem;
@@ -130,6 +141,11 @@
   .font-condensed {
     font-family: var(--font-display);
     font-stretch: var(--font-stretch-condensed);
+  }
+
+  /* White page (home design); the default body is --color-background. */
+  .surface-card {
+    background-color: var(--color-card);
   }
 
   .sr-only-input {

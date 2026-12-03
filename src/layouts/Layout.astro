@@ -7,9 +7,11 @@ interface Props {
 	description?: string;
 	/** Keep the page out of search results (internal pages such as the design system sheet). */
 	noindex?: boolean;
+	/** Page background: the warm default, or white (home design). */
+	surface?: 'background' | 'card';
 }
 
-const { title = 'Kix', description, noindex = false } = Astro.props;
+const { title = 'Kix', description, noindex = false, surface = 'background' } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,7 +25,7 @@ const { title = 'Kix', description, noindex = false } = Astro.props;
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
 		<title>{title}</title>
 	</head>
-	<body>
+	<body class={surface === 'card' ? 'surface-card' : undefined}>
 		<slot />
 	</body>
 </html>

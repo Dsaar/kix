@@ -26,6 +26,10 @@ import Share from '@lucide/astro/icons/share';
 import Bookmark from '@lucide/astro/icons/bookmark';
 import Eye from '@lucide/astro/icons/eye';
 import EyeOff from '@lucide/astro/icons/eye-off';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import RefreshCcw from '@lucide/astro/icons/refresh-ccw';
+import Lock from '@lucide/astro/icons/lock';
 import type { IconName } from './icon-config';
 
 export const icons: Record<IconName, typeof Search> = {
@@ -54,5 +58,9 @@ export const icons: Record<IconName, typeof Search> = {
   'bookmark': Bookmark,
   'eye': Eye,
   'eye-off': EyeOff,
+  'arrow-left': ArrowLeft,
+  'arrow-right': ArrowRight,
+  'refresh-ccw': RefreshCcw,
+  'lock': Lock,
 };
 
