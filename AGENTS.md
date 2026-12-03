@@ -7,7 +7,7 @@ This file is the project's memory: it holds every decision that is still true. P
 ## Brand
 
 - Kix is a made-up brand with a Nike-style look. The page designs show Nike's logo and product names as references only: use a Kix wordmark (a marked placeholder until a real asset exists) and our own product data. Never use real brands' names, logos or shoe designs. One exception: Google's official G on a Continue with Google button, which Google's sign-in guidelines require.
-- Look: warm off-white backgrounds, near-black type and buttons, a red primary, condensed uppercase headlines, product-first layouts on soft pastel tiles.
+- Look: white or warm off-white pages (`Layout surface`), with warm cream and rose bands behind heroes, near-black type and buttons, a red primary, condensed uppercase headlines, product-first layouts on soft pastel tiles.
 - Design system: tokens in `src/styles/global.css` are the source of truth; every token and primitive is on `/design-system` (noindex), and React twins are compared on `/design-system/twins`. The sheet's "Primary" red #E10600 is `--color-brand`; `--color-primary` is ink (#111111), because the kit's components use `bg-primary` for their main buttons. Font: Archivo variable (self-hosted), condensed text via `font-stretch: 75%` (`.font-condensed`). Icons: Lucide through the registries in `src/components/ui/icons.ts` and `react/icons.ts`.
 - Voice: confident, short sentences, motion words. Never invent reviews, ratings, stock levels or delivery promises.
 
@@ -43,14 +43,14 @@ Each tool has one job. Ask before moving a responsibility to a different tool. C
 
 - **Hosting, deploys, secrets:** Wix (CLI). Secrets are declared in `astro.config.mjs` with `envField` and set with `wix env set`; read server secrets from `astro:env/server`.
 - **UI:** our own primitives in `src/components/ui/`, built from the design system sheet. Pages compose them; callers pass layout classes only, and a caller needing a new color means a variant is missing. React islands use React twins of the primitives with the same classes; keep them in step.
-- **Mock data:** until a page is wired to Wix, it reads `src/data/mock.ts`, shaped exactly like the storefront DTOs the `wix-headless-kit` skill ships (`storefront/app/wix/storefront/types.ts` in the templates it downloads), so wiring it is a swap, not a rewrite.
+- **Mock data:** until a page is wired to Wix, it reads `src/data/mock.ts`, shaped exactly like the storefront DTOs the `wix-headless-kit` skill ships (`storefront/app/wix/storefront/types.ts` in the templates it downloads), so wiring it is a swap, not a rewrite. Editorial content (slides, perks) uses Kix's own types in `src/data/content-types.ts`, to become Wix CMS collections.
 - **Catalog, cart, checkout, orders:** Wix Stores and Wix eCommerce (Wix's hosted checkout), through the data layer and hooks shipped by `wix-headless-kit` (`src/wix/storefront/`, `src/hooks/storefront/`). Don't rewrite that logic. Its UI components are used only where they match the designs, and they use theme tokens we don't define (`bg-foreground`, `text-muted-foreground`, `rounded-control`…): alias them in `global.css` before mounting one. The kit's deploy never overwrites existing files, so merge its pieces into our layout by hand. Seed inputs and scripts live in git-ignored `.seed/`.
 - **Images (product, category and page photos):** before any image work, ask the user where images come from, unless this file already records the answer:
   - a folder they provide, or images attached alongside a design: use those first, matched to products and colors by file name;
   - Wix AI generation: costs Wix AI credits, so ask first, and check the site is eligible for credits before planning a run or a regeneration. Generate every colorway of a product from one shared, detailed silhouette description, or the colorways come out as different shoes;
   - a stock source (Unsplash, Pexels or another): check the license, and record each photo's source and credit.
 
-  Answer so far: free stock photos (Unsplash, Pexels or other free sources). Retry them at every image step, even after empty searches. Only photos with no visible brand logos or recognizable brand shoe designs; credits go in `src/data/image-credits.ts` (`file: null` renders a marked placeholder). Don't call Unsplash's internal `napi` endpoint (blocked as unauthorized); use web search or the official API with a key in `.env.local`. Plan 01's cards and thumbnails are still placeholders.
+  Answer so far: free stock photos (Unsplash, Pexels or other free sources). Retry them at every image step, even after empty searches. Only photos with no visible brand logos or recognizable brand shoe designs; credits go in `src/data/image-credits.ts` (`file: null` renders a marked placeholder). Don't call Unsplash's internal `napi` endpoint (blocked as unauthorized); use web search or the official API with a key in `.env.local`. Burst (shopify.com/stock-photos) is the one source with unbranded product shoes (the Shopify Partners studio set, some CC0); its CDN serves JPEG at `?width=N`. 14 home slots and plan 01's cards and thumbnails are still placeholders.
 
   Once photos are uploaded to Wix, ask whether to remove local copies from `public/`, since everything there ships with the site. When product photos come from Wix AI or a stock source, the 3D models don't exist yet: the report's **You need to** says so and explains how to make them (see 3D models).
 - **Other data (3D model links, saved designs):** Wix CMS site collections, created by API (`POST /wix-data/v2/collections`) and keyed by product ID as a text field, because CMS can't reference Stores products. Member-owned data uses `SITE_MEMBER_AUTHOR` read/update/remove and `SITE_MEMBER` insert, read and written from the browser as the member; filter on `_owner` = the member's `id` (not `contactId`).
@@ -76,7 +76,7 @@ Each tool has one job. Ask before moving a responsibility to a different tool. C
 Designs arrive as images attached to the prompt (design system, home, sign in, create account, explore, product, cart). Pages must match them: layout, spacing, sizes, colors, type, radii, icons and copy, except brand marks and product data.
 
 - A UI plan describes its design (every section, element, state, token and asset) well enough to build without the image. If you build in a fresh session and need the image, ask the user to attach it again.
-- Measure the design's canvas scale against the target width (1440) before planning sizes; don't infer it from text sizes.
+- Measure the canvas scale both from a known primitive (a 48px button) and from the target width (1440). When they disagree, ask before planning sizes.
 - Map every value to a token. List values with no token in the plan as proposed new tokens instead of hardcoding them.
 - Icons come from the chosen icon library, never redrawn from a screenshot. A missing asset gets a marked placeholder, listed in the report.
 - Anything in a design without a data source yet (reviews, ratings, wishlist, member perks, shipping promises) is a decision in the plan, never faked.
@@ -87,7 +87,8 @@ Designs arrive as images attached to the prompt (design system, home, sign in, c
 
 - **Tailwind preflight** strips link underlines (links the design underlines set `text-decoration`) and a `<dialog>`'s `margin: auto`. Test new primitives inside a real `<button>`, not only on links.
 - **CSS order:** in `global.css`, a variant declared before its base rule loses at equal specificity; check order when a state style doesn't apply.
-- **Grids:** a `display: grid` with no `grid-template-columns` grows to its widest child and overflows on phones; set `minmax(0, 1fr)` columns.
+- **Grids:** a `display: grid` with no `grid-template-columns` grows to its widest child and overflows on phones; set `minmax(0, 1fr)` columns. An `<img>` with `width`/`height` grows an auto row to its intrinsic height: pin fixed-height grids with `grid-template-rows: minmax(0, 1fr)`.
+- **Astro scripts:** Astro 5 renders a component's `<script>` right after its first use, so `A + B` sibling selectors across that component never match. Use explicit layout classes.
 - **Astro scoped styles** don't reach the root of a child component (such as a Lucide SVG inside a primitive), so primitive state styles go in `global.css`.
 - **Kit data layer:** `fetchCategories()` never throws, so detect failure from an empty result. Check that counts and lists use the same query. The kit's seed shares info sections by title, so give each product's sections a unique name. A kit store's `loading` flag is true during SSR: dim only on the shopper's own changes.
 - **React islands:** commit range inputs on the native `change` event, not React's per-step `onChange`. Async results that update state need a revision check.
