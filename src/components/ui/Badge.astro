@@ -1,0 +1,14 @@
+---
+export type BadgeTone = 'new' | 'sale' | 'info' | 'neutral' | 'success' | 'customize' | 'card';
+
+interface Props {
+	/** card: the small red badge on product photos. */
+	tone?: BadgeTone;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { tone = 'neutral', class: className } = Astro.props;
+---
+
+<span class:list={['badge', `badge-${tone}`, className]}><slot /></span>

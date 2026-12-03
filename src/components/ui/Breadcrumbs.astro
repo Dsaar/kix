@@ -1,0 +1,30 @@
+---
+interface Props {
+	/** Last item is the current page (no href needed). */
+	items: { label: string; href?: string }[];
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { items, class: className } = Astro.props;
+const last = items.length - 1;
+---
+
+<nav aria-label="Breadcrumb" class:list={['crumbs', className]}>
+	<ol class="crumbs-list">
+		{
+			items.map((item, i) => (
+				<li>
+					{i === last ? (
+						<span class="crumbs-current" aria-current="page">{item.label}</span>
+					) : (
+						<>
+							<a class="crumbs-link" href={item.href}>{item.label}</a>
+							<span class="crumbs-sep" aria-hidden="true">/</span>
+						</>
+					)}
+				</li>
+			))
+		}
+	</ol>
+</nav>

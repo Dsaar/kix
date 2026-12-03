@@ -1,0 +1,41 @@
+---
+import IconButton from '../ui/IconButton.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+	/** href of the active section. */
+	current?: string;
+	/** Bordered, rounded bar (design sheet); pages use the full-bleed bar. */
+	framed?: boolean;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { current, framed = false, class: className } = Astro.props;
+
+const links = [
+	{ label: 'Men', href: '/men' },
+	{ label: 'Women', href: '/women' },
+	{ label: 'Kids', href: '/kids' },
+	{ label: 'Customize', href: '/customize' },
+	{ label: 'Membership', href: '/membership' },
+];
+---
+
+<header class:list={['site-header', framed && 'site-header-framed', className]}>
+	<Logo />
+	<nav class="site-header-nav" aria-label="Main">
+		{
+			links.map((link) => (
+				<a class="site-header-link" href={link.href} aria-current={link.href === current ? 'page' : undefined}>
+					{link.label}
+				</a>
+			))
+		}
+	</nav>
+	<div class="site-header-actions">
+		<IconButton variant="bare" icon="shopping-bag" label="Bag" href="/cart" />
+		<IconButton variant="bare" icon="user" label="Account" href="/account" />
+		<IconButton variant="bare" icon="menu" label="Menu" class="site-header-menu" />
+	</div>
+</header>

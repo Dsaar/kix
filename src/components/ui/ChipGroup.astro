@@ -1,0 +1,27 @@
+---
+interface Props {
+	/** Accessible name for the group, e.g. "Categories". */
+	label: string;
+	items: { label: string; href: string }[];
+	/** href of the active item. */
+	current?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { label, items, current, class: className } = Astro.props;
+---
+
+<nav aria-label={label} class={className}>
+	<ul class="chip-group">
+		{
+			items.map((item) => (
+				<li>
+					<a class="chip" href={item.href} aria-current={item.href === current ? 'page' : undefined}>
+						{item.label}
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</nav>
