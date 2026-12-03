@@ -40,6 +40,7 @@
   --color-ink-pressed: #4a4a4a;
   --color-disabled: #d1d1d1;
   --color-info-strong: #1d4ed8; /* BESTSELLER text: #2563eb on its tint is 4.18:1 */
+  --color-brand-strong: #c80500; /* 16% OFF badge text: brand on sale-tint is 4.06:1 */
   --color-sale-tint: #fde2e2;
   --color-info-tint: #dce8fb;
   --color-neutral-tint: #ececec;
@@ -461,7 +462,7 @@
   }
   .badge-sale {
     background: var(--color-sale-tint);
-    color: var(--color-brand);
+    color: var(--color-brand-strong);
   }
   .badge-info {
     background: var(--color-info-tint);
