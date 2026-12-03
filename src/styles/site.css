@@ -120,6 +120,7 @@
 @media (width >= 48rem) {
   .promo {
     grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr); /* the photo's intrinsic height must not stretch the row */
   }
   .promo-text {
     justify-content: center;
@@ -130,7 +131,9 @@
   }
   .promo-media {
     aspect-ratio: auto;
+    min-height: 0;
     padding: 0;
+    overflow: hidden;
   }
   .promo-hero {
     height: 30rem;
@@ -163,13 +166,13 @@
     margin-top: 4rem;
     padding-inline: 3.5rem;
   }
-  .home-hero + .home-section {
+  .home-after-hero {
     margin-top: 2.5rem;
   }
   .home-feature {
     margin-top: 4rem;
   }
-  .home-feature + .home-section {
+  .home-after-banner {
     margin-top: 3rem;
   }
   .home-categories {

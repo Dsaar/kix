@@ -189,7 +189,7 @@ Phone stacks each section and keeps the hierarchy. Gutter is 16.
 - [x] 5. Footer and home sections, then `index.astro` replacing the Wix starter `Hero`/`Welcome`. Delete those two starter components and `src/assets/*.svg` if nothing else imports them. (check: `/` renders every section at 1440; Members is absent; flipping the flag locally shows it)
 - [x] 6. Stock photo search and download, with credits. (check: each file has a credit with a license, is under 200 KB, and shows no brand marks at 2×)
 - [x] 7. Phone and tablet layouts. (check: no horizontal page scroll at 390; only the category and arrivals rows scroll sideways)
-- [ ] 8. Visual compare loop against the design at 1440 and 390 until no fixable differences remain. (check: the report lists every remaining difference and every estimated value)
+- [x] 8. Visual compare loop against the design at 1440 and 390 until no fixable differences remain. (check: the report lists every remaining difference and every estimated value)
 - [ ] 9. `npm run check`, `npm run build`, then release. (check: the release output's URL answers 200 and its HTML has the h1 and the hero copy)
 
 Commit after each step.

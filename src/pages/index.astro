@@ -27,7 +27,7 @@ import {
 	<main class="home">
 		<h1 class="sr-only">Kix sneakers: spin, recolor, wear</h1>
 		<PromoCarousel variant="hero" slides={heroSlides} label="Featured shoes" />
-		<CategoryRow categories={categories} />
+		<CategoryRow categories={categories} class="home-after-hero" />
 		<ProductRow
 			title="New Arrivals"
 			id="home-new"
@@ -39,6 +39,7 @@ import {
 		<PromoCarousel variant="feature" slides={featureSlides} label="Collections" />
 		<ProductRow
 			title="Popular Right Now"
+			class="home-after-banner"
 			id="home-popular"
 			href="/category/popular"
 			products={popularProducts}
