@@ -175,18 +175,18 @@ Breakpoints: Tailwind defaults (sm 640, lg 1024, xl 1280).
 
 ## Steps
 
-- [ ] 1. Baseline with Node 24 prefix: add `"check": "astro check"` and `@astrojs/check`. (check: `npm run check` and `npm run build` pass on the untouched project)
-- [ ] 2. Install tailwindcss, @tailwindcss/vite, @fontsource-variable/archivo, @lucide/astro, lucide-react. Add the vite plugin. Create `global.css` (Tailwind and the Archivo `wdth` import) and `site.css`. Import both in `Layout.astro`, and add `lang`, `title`, `description` and `noindex` props. (check: build passes; Archivo's width file exists in node_modules, otherwise stop and ask; the dev page's computed font-family is Archivo)
-- [ ] 3. Tokens: the full `@theme` block plus kit aliases. (check: `grep -rE '#[0-9a-fA-F]{3,6}' src --include=*.astro --include=*.tsx` finds no colors outside global.css; build passes)
-- [ ] 4. Icon, Logo, Button, IconButton. (check: on a draft `/design-system`, each variant renders inside a real `<button>` and as `<a>`; hover, active, disabled and focus-visible all apply, checking CSS order)
-- [ ] 5. Input, PasswordInput toggle, Select, QuantityStepper. (check: keyboard only, Tab reaches every control; reveal toggles type and `aria-pressed`; stepper stops at 1 and at max)
-- [ ] 6. Header, Breadcrumbs, ChipGroup. (check: the header switches to the menu icon below 1024; `aria-current` is set)
-- [ ] 7. `types.ts`, `mock.ts` (four products), StarRating, Badge, ProductCard. (check: `npm run check` passes with mock typed as `ProductSummary`; sale card shows brand price and struck-through compare price; no stars when there's no `rating`)
-- [ ] 8. ThumbnailStrip, ColorSelector, SizeSelector. (check: arrow keys move the selection in each group; selected styles match)
-- [ ] 9. React twins plus `/design-system/twins`. (check: each twin's HTML class list equals its Astro original's, compared in the browser console; screenshots side by side look identical)
+- [x] 1. Baseline with Node 24 prefix: add `"check": "astro check"` and `@astrojs/check`. (check: `npm run check` and `npm run build` pass on the untouched project)
+- [x] 2. Install tailwindcss, @tailwindcss/vite, @fontsource-variable/archivo, @lucide/astro, lucide-react. Add the vite plugin. Create `global.css` (Tailwind and the Archivo `wdth` import) and `site.css`. Import both in `Layout.astro`, and add `lang`, `title`, `description` and `noindex` props. (check: build passes; Archivo's width file exists in node_modules, otherwise stop and ask; the dev page's computed font-family is Archivo)
+- [x] 3. Tokens: the full `@theme` block plus kit aliases. (check: `grep -rE '#[0-9a-fA-F]{3,6}' src --include=*.astro --include=*.tsx` finds no colors outside global.css; build passes)
+- [x] 4. Icon, Logo, Button, IconButton. (check: on a draft `/design-system`, each variant renders inside a real `<button>` and as `<a>`; hover, active, disabled and focus-visible all apply, checking CSS order)
+- [x] 5. Input, PasswordInput toggle, Select, QuantityStepper. (check: keyboard only, Tab reaches every control; reveal toggles type and `aria-pressed`; stepper stops at 1 and at max)
+- [x] 6. Header, Breadcrumbs, ChipGroup. (check: the header switches to the menu icon below 1024; `aria-current` is set)
+- [x] 7. `types.ts`, `mock.ts` (four products), StarRating, Badge, ProductCard. (check: `npm run check` passes with mock typed as `ProductSummary`; sale card shows brand price and struck-through compare price; no stars when there's no `rating`)
+- [x] 8. ThumbnailStrip, ColorSelector, SizeSelector. (check: arrow keys move the selection in each group; selected styles match)
+- [x] 9. React twins plus `/design-system/twins`. (check: each twin's HTML class list equals its Astro original's, compared in the browser console; screenshots side by side look identical)
 - [ ] 10. Stock photos and credits. (check: every photo has a credit entry with license; each file is under 150 KB; no visible brand marks when viewed at 2×)
-- [ ] 11. Assemble the sheet page at desktop, tablet and phone. (check: build passes; page has `noindex`)
-- [ ] 12. Visual compare loop at 1440 and 390 against the design until no fixable differences remain. (check: the report lists differences and estimated values)
+- [x] 11. Assemble the sheet page at desktop, tablet and phone. (check: build passes; page has `noindex`)
+- [x] 12. Visual compare loop at 1440 and 390 against the design until no fixable differences remain. (check: the report lists differences and estimated values)
 
 Commit after each step.
 
@@ -232,4 +232,36 @@ Commit after each step.
 
 ## Result
 
-<!-- Filled at close-out. -->
+**Shipped** on branch `design-system`:
+- tokens in `global.css`
+- 16 Astro primitives, plus Header and Logo
+- 6 React twins
+- `/design-system` (noindex), matching the design's three-row layout at 1440 and one column at 390
+- `/design-system/twins`
+
+`npm run check` reports 0 errors and `npm run build` passes.
+
+**Open: step 10 (stock photos).** Stock search turned up mostly branded shoes (Nike, Puma) or lifestyle shots, and no six-angle set of one shoe. The cards and thumbnails therefore show marked placeholders (`Photo.astro`, `data-placeholder="photo"`). `src/data/image-credits.ts` is ready for the files. Unsplash's internal search endpoint was blocked as unauthorized; the official API needs an access key.
+
+**Differences from the plan:**
+- Steps 2–8 were committed as five commits grouped by component, not one per step.
+- Values changed after comparing screenshots with the design:
+  - panel padding: 20 top / 24 sides
+  - title line height: 24 (was 28)
+  - chips: 14px text with 16px padding (body text clipped the last chip)
+  - swatches: 28px
+  - field gap: 20
+  - card name gap: 8
+- New token `--color-brand-strong` (#C80500): sale-badge text, because brand red on its tint measured 4.06:1. Same fix as BESTSELLER.
+- Icon `square-arrow-out-up-right` is renamed `square-arrow-up-right-exit` in Lucide 1.x.
+- Shared icon constants live in plain `icon-config.ts`, so React islands never import Astro icon components.
+- Color hex labels on the sheet are read from `global.css` at build time (`?raw`), so they can't drift from the tokens.
+
+**Still estimated from the image:** panel color and radius, button state grays, badge tints, photo tile pastels, the 52×48 icon buttons, the 28px swatches, the 80×88 thumbnails, and every spacing value.
+
+**Lessons:**
+- A page-level `display: grid` with no columns grows to its widest child. Always set `grid-template-columns: minmax(0, 1fr)`.
+- An Astro component's scoped `<style>` can't reach the root of a child component (the Lucide SVG), so primitive state styles go in `global.css`.
+- Headless Chrome can screenshot pages without installing Playwright. For 390px, screenshot a 390px-wide iframe.
+
+**One-pass prompt:** "Build plan 01's design system with Archivo, Tailwind 4 and Lucide; use placeholders for photos; check against the image at 1440 and 390."
