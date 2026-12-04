@@ -19,9 +19,9 @@ The Wix CLI needs Node.js 24.18.0 or newer. Check `node -v`; if the shell's defa
 npm run dev                       # wix dev → http://localhost:4321
 npx astro dev --port 4321 --background   # plain Astro dev server, if wix dev fails. One per project; stop: npx astro dev stop; logs: npx astro dev logs (restart if they go stale)
 npm run check                     # astro check (types)
-npm run build                     # wix build
+npm run build                     # astro check, then wix build
 npm run preview                   # wix preview → shareable preview URL (backends stop after 3 days)
-npm run release -- --version-type minor --comment "…"   # wix release → live site, no prompts. Ask the user first
+npm run release -- --version-type minor --comment "…"   # astro check, then wix release → live site, no prompts. Ask the user first
 npm run wix env set -- --key K --value V   # then: npm run wix env pull
 npm run generate                  # wix generate → dashboard pages, events, app data collections
 ```

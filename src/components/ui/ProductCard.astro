@@ -25,9 +25,13 @@ interface Props {
 
 const { product, tile = 'sand', size = 'sm', rating, href = `/products/${product.slug}`, class: className } = Astro.props;
 
-const amount = (price: string) => Number(price.replace(/[^0-9.]/g, ''));
-const onSale = product.compareAtPrice !== null;
-const discount = onSale ? Math.round((1 - amount(product.price) / amount(product.compareAtPrice!)) * 100) : 0;
+// Prices are formatted strings ("$229"). Bad or missing data must never break the page:
+// no price → no price row; a sale only counts when both prices read as numbers.
+const amount = (price: unknown) => (typeof price === 'string' ? Number(price.replace(/[^0-9.]/g, '')) : NaN);
+const hasPrice = typeof product.price === 'string' && product.price.trim() !== '';
+const onSale = hasPrice && typeof product.compareAtPrice === 'string' && product.compareAtPrice.trim() !== '';
+const ratio = onSale ? amount(product.price) / amount(product.compareAtPrice) : NaN;
+const discount = Number.isFinite(ratio) ? Math.round((1 - ratio) * 100) : 0;
 const badge = onSale && discount > 0 ? `${discount}% off` : product.ribbon;
 const addIcon = { sm: 14, md: 18, lg: 20 }[size];
 const photo = { sm: [360, 288], md: [640, 640], lg: [840, 747] }[size];
@@ -45,21 +49,23 @@ const photo = { sm: [360, 288], md: [640, 640], lg: [840, 747] }[size];
 		<h3 class="product-card-name">
 			<a class="product-card-link" href={href}>{product.name}</a>
 		</h3>
-		<p class="product-card-price">
-			{
-				onSale ? (
-					<>
-						<span class="product-card-price-sale">{product.price}</span>
-						<s class="product-card-price-compare">
-							<span class="sr-only">Was </span>
-							{product.compareAtPrice}
-						</s>
-					</>
-				) : (
-					<span>{product.price}</span>
-				)
-			}
-		</p>
+		{
+			hasPrice && (
+				<p class="product-card-price">
+					{onSale ? (
+						<>
+							<span class="product-card-price-sale">{product.price}</span>
+							<s class="product-card-price-compare">
+								<span class="sr-only">Was </span>
+								{product.compareAtPrice}
+							</s>
+						</>
+					) : (
+						<span>{product.price}</span>
+					)}
+				</p>
+			)
+		}
 	</div>
 	{rating !== undefined && <StarRating rating={rating} />}
 </article>
