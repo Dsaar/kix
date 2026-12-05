@@ -214,11 +214,11 @@ Error color is `--color-destructive` (brand #E10600, 6.4:1 on white). Error aler
 
 Commit after each step.
 
-- [ ] 1. Branch `auth-pages` from `home-page`. Add the tokens and icons. (check: `npm run check` passes; no hex colors outside `global.css`, apart from the Google G file)
-- [ ] 2. Primitives: Input props, FormField, Checkbox, Alert, Divider, TextLink, the Button `caps`/`loadingLabel` props, GoogleButton and AuthCard, plus the "Forms" row on `/design-system`. (check: the sheet shows each state (field empty, filled, error; checkbox off, on, error, focus; both alerts; button loading); the checkbox toggles with Space inside a real `<form>`; existing sheet rows are unchanged in a before/after screenshot)
-- [ ] 3. `AuthLayout`, `sign-in.astro` and `create-account.astro`, static, with no script. Header account icon → `/sign-in`. (check: both pages render at 1440 with every element above; one `h1` each)
-- [ ] 4. `auth-client.ts` (mock) and `auth-form.ts`: validation, loading, form errors, the preview notice and the Google preview. (check: the interaction script in Verification passes every case)
-- [ ] 5. Read Google's sign-in branding guidelines and add `google-g.svg` unchanged. (check: the button meets the guidelines; the report cites the page)
+- [x] 1. Branch `auth-pages` from `home-page`. Add the tokens and icons. (check: `npm run check` passes; no hex colors outside `global.css`, apart from the Google G file)
+- [x] 2. Primitives: Input props, FormField, Checkbox, Alert, Divider, TextLink, the Button `caps`/`loadingLabel` props, GoogleButton and AuthCard, plus the "Forms" row on `/design-system`. (check: the sheet shows each state (field empty, filled, error; checkbox off, on, error, focus; both alerts; button loading); the checkbox toggles with Space inside a real `<form>`; existing sheet rows are unchanged in a before/after screenshot)
+- [x] 3. `AuthLayout`, `sign-in.astro` and `create-account.astro`, static, with no script. Header account icon → `/sign-in`. (check: both pages render at 1440 with every element above; one `h1` each)
+- [x] 4. `auth-client.ts` (mock) and `auth-form.ts`: validation, loading, form errors, the preview notice and the Google preview. (check: the interaction script in Verification passes every case)
+- [x] 5. Read Google's sign-in branding guidelines and add `google-g.svg` unchanged. (check: the button meets the guidelines; the report cites the page)
 - [ ] 6. Stock photo search and download, with credits, or the fallback reuse. (check: each file has a credit with a license, is under 200 KB, and shows no brand marks at 2×)
 - [ ] 7. Phone and tablet layouts. (check: no horizontal scroll at 390 or 768; the form starts within the first screen at 390×844)
 - [ ] 8. Visual compare loop against both designs at 1440 and 390 until no fixable differences remain. (check: the report lists every remaining difference and every estimated value)
