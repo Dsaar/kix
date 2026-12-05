@@ -109,6 +109,9 @@
   --duration-fast: 120ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --duration-spin: 800ms; /* loading spinner, one turn */
+
+  /* Stacking */
+  --z-dropdown: 50; /* menus above page content, e.g. the product card add button at z-index 1 (plan 04) */
 }
 
 @layer base {
@@ -597,7 +600,8 @@
   }
 
   /* ── Auth card (sign in, create account) ── */
-  .auth-card {
+  .auth-card,
+  .account-card {
     padding: 1.5rem;
     background: var(--color-card);
     border: var(--border-width) solid var(--color-border);
@@ -618,6 +622,33 @@
     line-height: var(--text-small--line-height);
     color: var(--color-foreground-soft);
     text-align: center;
+  }
+  /* Account page (plan 04): page title and card headings in the condensed display face. */
+  .page-title {
+    font-family: var(--font-display);
+    font-stretch: var(--font-stretch-condensed);
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .account-card-title {
+    margin-bottom: 1.25rem;
+    font-family: var(--font-display);
+    font-stretch: var(--font-stretch-condensed);
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .account-lead,
+  .account-text {
+    color: var(--color-foreground-soft);
+  }
+  .account-meta {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-foreground-soft);
   }
   /* Auth panel (cream, left of the card): same type ramp as the home promo slides. */
   .auth-panel-title {
@@ -640,7 +671,8 @@
     color: var(--color-foreground-soft);
   }
   @media (width >= 64rem) {
-    .auth-card {
+    .auth-card,
+  .account-card {
       padding: 2.5rem;
     }
     .auth-panel-title {
@@ -651,7 +683,8 @@
       font-size: var(--text-title);
       line-height: 1.75rem;
     }
-    .auth-card-title {
+    .auth-card-title,
+    .page-title {
       font-size: var(--text-h1);
       line-height: var(--text-h1--line-height);
     }
@@ -1486,6 +1519,68 @@
     color: var(--color-muted-foreground);
     text-decoration: line-through;
     cursor: not-allowed;
+  }
+
+  /* ── Menu (plan 04): disclosure dropdown, panel right-aligned under its trigger ── */
+  .menu {
+    position: relative;
+    display: inline-flex;
+  }
+  .menu-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: var(--z-dropdown);
+    width: max-content;
+    min-width: 15rem;
+    max-width: min(17.5rem, calc(100vw - 2rem));
+    padding-block: 0.5rem;
+    background: var(--color-card);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    text-align: left;
+  }
+  .menu-header {
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 1rem 0.75rem;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+  .menu-header-title {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 600;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+  .menu-header-detail {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-ink);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition-property: background-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .menu-item:hover {
+    background: var(--color-panel);
+  }
+  .menu-item:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
   }
 }
 

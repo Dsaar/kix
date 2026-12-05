@@ -16,6 +16,7 @@ import Icon from '../../components/ui/Icon.astro';
 import IconButton from '../../components/ui/IconButton.astro';
 import type { IconName } from '../../components/ui/icon-config';
 import Input from '../../components/ui/Input.astro';
+import Menu from '../../components/ui/Menu.astro';
 import Alert from '../../components/ui/Alert.astro';
 import AuthCard from '../../components/ui/AuthCard.astro';
 import Checkbox from '../../components/ui/Checkbox.astro';
@@ -320,7 +321,7 @@ const sizes = [
 						<Checkbox id="ds-c-on" name="ds-c-on" checked>Checked</Checkbox>
 						<Checkbox id="ds-c-err" name="ds-c-err" error="Agree to the Terms of Service and Privacy Policy to continue.">Error state</Checkbox>
 						<Alert variant="error" message="Email or password is incorrect." />
-						<Alert variant="info" message="Preview only: sign-in isn't connected yet, so nothing was sent." />
+						<Alert variant="info" message="Password updated. Sign in with your new password." />
 						<TextLink href="#forgot" tone="soft">Forgot password?</TextLink>
 					</div>
 					<div class="ds-fields">
@@ -336,5 +337,29 @@ const sizes = [
 				</div>
 			</section>
 		</div>
+		<div class="ds-row">
+			<section class="panel" aria-labelledby="ds-menu">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-menu">Menu</h2>
+					<p class="panel-subtitle">Disclosure menu: a trigger, an optional header and plain link or button items. Shown open, as the header's account menu (plan 04).</p>
+				</div>
+				<div class="ds-menu-demo">
+					<Menu id="ds-menu-panel" open>
+						<IconButton slot="trigger" variant="bare" icon="user" label="Account menu" aria-controls="ds-menu-panel" aria-expanded="true" data-menu-trigger />
+						<Fragment slot="header">
+							<p class="menu-header-title">Sam Rivera</p>
+							<p class="menu-header-detail">sam@example.com</p>
+						</Fragment>
+						<a class="menu-item" href="#account">Account</a>
+						<button type="button" class="menu-item">Sign out</button>
+					</Menu>
+				</div>
+			</section>
+		</div>
 	</main>
 </Layout>
+
+<script>
+	import { initMenus } from '../../scripts/menu';
+	initMenus(document.querySelector('.ds-menu-demo') ?? undefined);
+</script>

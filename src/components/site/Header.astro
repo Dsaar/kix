@@ -1,5 +1,6 @@
 ---
 import IconButton from '../ui/IconButton.astro';
+import AccountMenu from './AccountMenu.astro';
 import Logo from './Logo.astro';
 
 interface Props {
@@ -37,8 +38,7 @@ const links = [
 	</nav>
 	<div class="site-header-actions">
 		<IconButton variant="bare" icon="shopping-bag" label="Bag" href="/cart" />
-		{/* /sign-in until an account page exists (plan 03); that page sends signed-out shoppers here. */}
-		<IconButton variant="bare" icon="user" label="Account" href="/sign-in" />
+		<AccountMenu />
 		<IconButton variant="bare" icon="menu" label="Menu" class="site-header-menu" />
 	</div>
 </header>

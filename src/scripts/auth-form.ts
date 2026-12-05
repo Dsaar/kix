@@ -286,7 +286,7 @@ function initForm(form: HTMLFormElement) {
 		if (kind === 'sign-in') {
 			result = await signIn(credentials);
 		} else {
-			savePendingProfile({ firstName: value(form, 'firstName').trim(), lastName: value(form, 'lastName').trim() });
+			savePendingProfile({ email: address, firstName: value(form, 'firstName').trim(), lastName: value(form, 'lastName').trim() });
 			const captcha = invisible ? await captchaToken() : null;
 			if (captcha === 'unsolved' || captcha === 'unavailable') {
 				result = { status: 'error', code: captcha === 'unsolved' ? 'captchaRequired' : 'captchaUnavailable' };

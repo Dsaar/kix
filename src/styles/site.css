@@ -492,3 +492,44 @@
     grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1fr);
   }
 }
+
+/* Menu demo: room for the open panel, trigger at the right like the header. */
+.ds-menu-demo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 13rem;
+  padding-right: 1rem;
+}
+
+/* ── Account (/account, plan 04) ── */
+.account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 2rem 1rem 3rem;
+}
+.account-head {
+  display: grid;
+  gap: 0.5rem;
+}
+.account-signout .btn {
+  width: 100%;
+}
+@media (width >= 48rem) {
+  .account {
+    padding: 3rem 2rem 4rem;
+  }
+  /* Buttons size to their label beside the full-width fields. */
+  .account-submit {
+    align-self: flex-start;
+  }
+  .account-signout {
+    justify-self: start;
+  }
+  .account-signout .btn {
+    width: auto;
+  }
+}

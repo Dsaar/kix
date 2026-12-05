@@ -1,0 +1,129 @@
+---
+import Footer from '../components/site/Footer.astro';
+import Header from '../components/site/Header.astro';
+import Alert from '../components/ui/Alert.astro';
+import Button from '../components/ui/Button.astro';
+import FormField from '../components/ui/FormField.astro';
+import Layout from '../layouts/Layout.astro';
+import { isSameOriginPost, publicOrigin, redirectNoStore, requireMember } from '../server/auth-page';
+import { cleanNames, NAME_MAX, updateMyProfile } from '../wix/members/profile';
+import { sendPasswordResetEmail } from '../wix/members/recovery';
+
+// /account (plan 04): gated on the server. A visitor goes to /sign-in?returnTo=/account.
+// The two forms post here (same origin only) and redirect back with ?saved= (post/redirect/get).
+const gate = await requireMember(Astro);
+if (gate instanceof Response) return gate;
+const member = gate;
+
+let names = { firstName: member.firstName, lastName: member.lastName };
+let profileError: string | undefined;
+let resetError: string | undefined;
+
+if (Astro.request.method === 'POST') {
+	if (!isSameOriginPost(Astro)) return new Response('Forbidden', { status: 403 });
+	const form = await Astro.request.formData().catch(() => null);
+	const intent = form?.get('intent');
+	if (intent === 'profile') {
+		const typed = { firstName: String(form?.get('firstName') ?? ''), lastName: String(form?.get('lastName') ?? '') };
+		const cleaned = cleanNames(typed);
+		if (!cleaned) {
+			names = typed;
+			profileError = `Enter your first and last name, ${NAME_MAX} characters or fewer each.`;
+		} else {
+			try {
+				await updateMyProfile(member.id, cleaned);
+				return redirectNoStore('/account?saved=profile', 303);
+			} catch (e) {
+				console.error('updateMyProfile failed', e);
+				names = cleaned;
+				profileError = "We couldn't save your name. Try again.";
+			}
+		}
+	} else if (intent === 'reset') {
+		try {
+			// Always the signed-in member's own address, never one from the form.
+			await sendPasswordResetEmail(member.loginEmail, `${publicOrigin(Astro)}/sign-in?reset=done`);
+			return redirectNoStore('/account?saved=reset', 303);
+		} catch (e) {
+			console.error('sendPasswordResetEmail failed', e);
+			resetError = "We couldn't send the email. Check your connection and try again.";
+		}
+	}
+}
+
+const saved = Astro.url.searchParams.get('saved');
+const memberSince = member.memberSince
+	? new Date(`${member.memberSince}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+	: '';
+---
+
+<Layout title="Account | Kix" description="Your Kix account." noindex>
+	<Header layout="page" />
+	<main class="account">
+		<div class="account-head">
+			<h1 class="page-title">Account</h1>
+			{member.loginEmail && <p class="account-lead">Signed in as <strong>{member.loginEmail}</strong>.</p>}
+		</div>
+
+		<section class="account-card" aria-labelledby="account-profile-title">
+			<h2 class="account-card-title" id="account-profile-title">Profile</h2>
+			<form class="auth-form" method="post" data-post-form="profile">
+				<Alert variant="error" data-auth-error message={profileError} />
+				<Alert variant="info" data-auth-status message={saved === 'profile' ? 'Saved.' : undefined} />
+				<input type="hidden" name="intent" value="profile" />
+				<div class="auth-form-names">
+					<FormField
+						id="account-first"
+						name="firstName"
+						label="First name"
+						showLabel
+						autocomplete="given-name"
+						maxlength={NAME_MAX}
+						value={names.firstName}
+						required
+					/>
+					<FormField
+						id="account-last"
+						name="lastName"
+						label="Last name"
+						showLabel
+						autocomplete="family-name"
+						maxlength={NAME_MAX}
+						value={names.lastName}
+						required
+					/>
+				</div>
+				{/* The login email can't be changed here (Wix: loginEmail isn't updatable). Not submitted. */}
+				<FormField id="account-email" label="Email" showLabel type="email" value={member.loginEmail} readonly />
+				{memberSince && <p class="account-meta">Member since {memberSince}</p>}
+				<Button type="submit" caps loadingLabel="Saving…" class="account-submit">Save changes</Button>
+			</form>
+		</section>
+
+		<section class="account-card" aria-labelledby="account-password-title">
+			<h2 class="account-card-title" id="account-password-title">Password</h2>
+			<form class="auth-form" method="post" data-post-form="reset">
+				<Alert variant="error" data-auth-error message={resetError} />
+				<Alert
+					variant="info"
+					data-auth-status
+					message={saved === 'reset' ? `We sent a reset link to ${member.loginEmail}. It works for 3 hours.` : undefined}
+				/>
+				<input type="hidden" name="intent" value="reset" />
+				<p class="account-text">We'll email you a link to set a new password. It works for 3 hours.</p>
+				<Button type="submit" variant="outline" caps loadingLabel="Sending…" class="account-submit">Email me a reset link</Button>
+			</form>
+		</section>
+
+		{/* Logout must be a native form POST: it redirects through Wix (docs: "Log out"). */}
+		<form class="account-signout" method="post" action="/api/auth/logout?returnToUrl=%2F" data-post-form="signout">
+			<Button type="submit" variant="outline" caps loadingLabel="Signing out…">Sign out</Button>
+		</form>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	import { initPostForms } from '../scripts/auth-form';
+	initPostForms();
+</script>

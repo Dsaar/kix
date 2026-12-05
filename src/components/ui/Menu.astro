@@ -1,0 +1,28 @@
+---
+interface Props {
+	/** id of the panel (the trigger's aria-controls). */
+	id: string;
+	/** Shown on load (design sheet). Pages start closed. */
+	open?: boolean;
+	/** Layout classes only (applied to the wrapper). */
+	class?: string;
+	/** data-* hooks for page scripts. */
+	[key: `data-${string}`]: unknown;
+}
+
+const { id, open = false, class: className, ...rest } = Astro.props;
+---
+
+{/* Disclosure menu (plan 04): a trigger button toggles a panel of plain links and buttons.
+    Not role="menu": that promises arrow-key navigation; Tab moves through the items instead.
+    scripts/menu.ts wires every [data-menu]: click toggles, Escape closes and returns focus,
+    outside clicks and focus leaving the menu close it.
+    Slots: trigger (a <button data-menu-trigger aria-controls={id}>), header (optional), default (items).
+    Items: <a class="menu-item"> and <button class="menu-item">. */}
+<div class:list={['menu', className]} data-menu {...rest}>
+	<slot name="trigger" />
+	<div class="menu-panel" id={id} data-menu-panel hidden={!open}>
+		{Astro.slots.has('header') && <div class="menu-header"><slot name="header" /></div>}
+		<div class="menu-items"><slot /></div>
+	</div>
+</div>
