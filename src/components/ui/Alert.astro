@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+	variant: 'error' | 'info';
+	/** Hook for form scripts. */
+	id?: string;
+	/** Shown on load (sheet demos). Without it the alert starts hidden and a script fills it. */
+	message?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { variant, id, message, class: className } = Astro.props;
+const icon = variant === 'error' ? 'circle-exclamation-point' : 'info';
+---
+
+{/* Error alerts take focus when shown (tabindex -1), so they aren't also live regions: that would
+    announce them twice. Info alerts don't move focus, so they are a polite status region. */}
+<div
+	class:list={['alert', `alert-${variant}`, className]}
+	id={id}
+	data-alert={variant}
+	tabindex={variant === 'error' ? '-1' : undefined}
+	role={variant === 'info' ? 'status' : undefined}
+	hidden={!message}
+>
+	<Icon name={icon} size={20} class="alert-icon" />
+	<p class="alert-text" data-alert-text>{message}</p>
+</div>

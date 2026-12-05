@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'class'> {
+	href: string;
+	/** ink: links inside body text · soft: secondary links ("Forgot password?"). */
+	tone?: 'ink' | 'soft';
+	/** Layout classes only. */
+	class?: string;
+}
+const { tone = 'ink', class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['text-link', `text-link-${tone}`, className]} {...rest}><slot /></a>
