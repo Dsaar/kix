@@ -1,0 +1,30 @@
+---
+import type { Category } from '../../data/types';
+import CategoryCard from '../ui/CategoryCard.astro';
+import type { Tile } from '../ui/ProductCard.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+	categories: Category[];
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { categories, class: className } = Astro.props;
+const tiles: Tile[] = ['sand', 'sky', 'peach', 'blush', 'lavender'];
+---
+
+{
+	categories.length > 0 && (
+		<section class:list={['home-section', className]} aria-labelledby="home-categories">
+			<SectionHeader title="Shop by Category" id="home-categories" href="/shop" class="home-section-head" />
+			<ul class="home-scroll-row home-categories">
+				{categories.map((category, i) => (
+					<li>
+						<CategoryCard category={category} tile={tiles[i % tiles.length]} />
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}

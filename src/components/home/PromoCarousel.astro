@@ -1,0 +1,57 @@
+---
+import type { Slide } from '../../data/content-types';
+import Button from '../ui/Button.astro';
+import Carousel from '../ui/Carousel.astro';
+import CarouselSlide from '../ui/CarouselSlide.astro';
+import Photo from '../ui/Photo.astro';
+
+interface Props {
+	/** hero: cream, arrows, first slide's photo loads eagerly · feature: rose banner, dots only. */
+	variant: 'hero' | 'feature';
+	slides: Slide[];
+	label: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { variant, slides, label, class: className } = Astro.props;
+const hero = variant === 'hero';
+---
+
+{
+	slides.length > 0 && (
+		<Carousel
+			label={label}
+			count={slides.length}
+			tile={hero ? 'cream' : 'rose'}
+			dots={hero ? 'dark' : 'light'}
+			arrows={hero}
+			overlay
+			class:list={['home-frame', hero ? 'home-hero' : 'home-feature', className]}
+		>
+			{slides.map((slide, i) => (
+				<CarouselSlide index={i} count={slides.length}>
+					<div class:list={['promo', `promo-${variant}`]}>
+						<div class="promo-text">
+							<p class="promo-eyebrow">{slide.eyebrow}</p>
+							<h2 class="promo-title">{slide.title}</h2>
+							<p class="promo-subtitle">{slide.subtitle}</p>
+							<Button href={slide.href} class="promo-cta">
+								{slide.ctaLabel}
+							</Button>
+						</div>
+						<div class="promo-media">
+							<Photo
+								src={slide.imageUrl}
+								alt={slide.imageAlt}
+								width={1200}
+								height={900}
+								loading={hero && i === 0 ? 'eager' : 'lazy'}
+							/>
+						</div>
+					</div>
+				</CarouselSlide>
+			))}
+		</Carousel>
+	)
+}

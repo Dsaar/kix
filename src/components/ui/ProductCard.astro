@@ -5,12 +5,17 @@ import Icon from './Icon.astro';
 import Photo from './Photo.astro';
 import StarRating from './StarRating.astro';
 
-export type Tile = 'sand' | 'mint' | 'peach' | 'blush';
+export type Tile = 'sand' | 'mint' | 'peach' | 'blush' | 'sky' | 'lavender' | 'lilac' | 'clay';
 
 interface Props {
 	product: ProductSummary;
 	/** Pastel photo tile behind the product. */
 	tile?: Tile;
+	/**
+	 * sm: sheet card (5/4 photo, 24px quick-add) · md: 4-up rows (square photo) ·
+	 * lg: 3-up rows (9/8 photo, name and price on one line).
+	 */
+	size?: 'sm' | 'md' | 'lg';
 	/** Average review rating. Omit when there is no review data: no stars are shown. */
 	rating?: number;
 	href?: string;
@@ -18,39 +23,49 @@ interface Props {
 	class?: string;
 }
 
-const { product, tile = 'sand', rating, href = `/products/${product.slug}`, class: className } = Astro.props;
+const { product, tile = 'sand', size = 'sm', rating, href = `/products/${product.slug}`, class: className } = Astro.props;
 
-const amount = (price: string) => Number(price.replace(/[^0-9.]/g, ''));
-const onSale = product.compareAtPrice !== null;
-const discount = onSale ? Math.round((1 - amount(product.price) / amount(product.compareAtPrice!)) * 100) : 0;
+// Prices are formatted strings ("$229"). Bad or missing data must never break the page:
+// no price → no price row; a sale only counts when both prices read as numbers.
+const amount = (price: unknown) => (typeof price === 'string' ? Number(price.replace(/[^0-9.]/g, '')) : NaN);
+const hasPrice = typeof product.price === 'string' && product.price.trim() !== '';
+const onSale = hasPrice && typeof product.compareAtPrice === 'string' && product.compareAtPrice.trim() !== '';
+const ratio = onSale ? amount(product.price) / amount(product.compareAtPrice) : NaN;
+const discount = Number.isFinite(ratio) ? Math.round((1 - ratio) * 100) : 0;
 const badge = onSale && discount > 0 ? `${discount}% off` : product.ribbon;
+const addIcon = { sm: 14, md: 18, lg: 20 }[size];
+const photo = { sm: [360, 288], md: [640, 640], lg: [840, 747] }[size];
 ---
 
-<article class:list={['product-card', className]}>
+<article class:list={['product-card', `product-card-${size}`, className]}>
 	<div class:list={['product-card-media', `tile-${tile}`]}>
-		<Photo src={product.imageUrl} alt={product.name} width={360} height={288} />
+		<Photo src={product.imageUrl} alt={product.name} width={photo[0]} height={photo[1]} />
 		{badge && <Badge tone="card" class="product-card-badge">{badge}</Badge>}
 		<button type="button" class="product-card-add" aria-label={`Add ${product.name} to bag`}>
-			<Icon name="shopping-bag" size={14} />
+			<Icon name="shopping-bag" size={addIcon} />
 		</button>
 	</div>
-	<h3 class="product-card-name">
-		<a class="product-card-link" href={href}>{product.name}</a>
-	</h3>
-	<p class="product-card-price">
+	<div class="product-card-body">
+		<h3 class="product-card-name">
+			<a class="product-card-link" href={href}>{product.name}</a>
+		</h3>
 		{
-			onSale ? (
-				<>
-					<span class="product-card-price-sale">{product.price}</span>
-					<s class="product-card-price-compare">
-						<span class="sr-only">Was </span>
-						{product.compareAtPrice}
-					</s>
-				</>
-			) : (
-				<span>{product.price}</span>
+			hasPrice && (
+				<p class="product-card-price">
+					{onSale ? (
+						<>
+							<span class="product-card-price-sale">{product.price}</span>
+							<s class="product-card-price-compare">
+								<span class="sr-only">Was </span>
+								{product.compareAtPrice}
+							</s>
+						</>
+					) : (
+						<span>{product.price}</span>
+					)}
+				</p>
 			)
 		}
-	</p>
+	</div>
 	{rating !== undefined && <StarRating rating={rating} />}
 </article>

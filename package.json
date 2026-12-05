@@ -5,10 +5,10 @@
   "scripts": {
     "astro": "astro",
     "dev": "wix dev",
-    "build": "wix build",
+    "build": "astro check && wix build",
     "wix": "wix",
     "preview": "wix preview",
-    "release": "wix release",
+    "release": "astro check && wix release",
     "generate": "wix generate",
     "env": "wix env",
     "skills": "wix skills",

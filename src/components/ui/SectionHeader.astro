@@ -1,0 +1,25 @@
+---
+interface Props {
+	title: string;
+	/** id for the section's aria-labelledby. */
+	id?: string;
+	/** "View All" target; omit for no link. */
+	href?: string;
+	linkLabel?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { title, id, href, linkLabel = 'View All', class: className } = Astro.props;
+---
+
+<div class:list={['section-header', className]}>
+	<h2 class="section-title" id={id}>{title}</h2>
+	{
+		href && (
+			<a class="section-link" href={href} aria-label={`${linkLabel}: ${title}`}>
+				{linkLabel}
+			</a>
+		)
+	}
+</div>

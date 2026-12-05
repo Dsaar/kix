@@ -1,0 +1,109 @@
+---
+import IconButton from './IconButton.astro';
+import type { Tile } from './ProductCard.astro';
+
+interface Props {
+	/** Accessible name, e.g. "Featured shoes". */
+	label: string;
+	/** Number of slides in the slot (one CarouselSlide each). */
+	count: number;
+	/** dark: ink dot on light gray (light backgrounds) · light: ink dot on white (darker backgrounds). */
+	dots?: 'dark' | 'light';
+	/** Previous/next round buttons at the end of the controls row. */
+	arrows?: boolean;
+	/** From 768px, float the controls over the bottom of the slides instead of below them. */
+	overlay?: boolean;
+	/** Background tile behind the slides. */
+	tile?: Tile | 'cream' | 'rose';
+	/** Layout classes only. Insets via --carousel-controls-start / -end / -bottom. */
+	class?: string;
+}
+
+const { label, count, dots = 'dark', arrows = false, overlay = false, tile, class: className } = Astro.props;
+---
+
+<section
+	class:list={['carousel', overlay && 'carousel-overlay', tile && `tile-${tile}`, className]}
+	aria-roledescription="carousel"
+	aria-label={label}
+	data-carousel
+>
+	<div class="carousel-track" data-carousel-track>
+		<slot />
+	</div>
+	<div class:list={['carousel-controls', !arrows && 'carousel-controls-end']}>
+		<div class:list={['carousel-dots', `carousel-dots-${dots}`]}>
+			{
+				Array.from({ length: count }, (_, i) => (
+					<button
+						type="button"
+						class="carousel-dot"
+						aria-label={`Show slide ${i + 1}`}
+						aria-current={i === 0 ? 'true' : undefined}
+						data-carousel-dot={i}
+					>
+						<span class="carousel-dot-mark" />
+					</button>
+				))
+			}
+		</div>
+		{
+			arrows && (
+				<div class="carousel-arrows">
+					<IconButton variant="round" icon="arrow-left" label="Previous slide" data-carousel-step="-1" />
+					<IconButton variant="round" icon="arrow-right" label="Next slide" data-carousel-step="1" />
+				</div>
+			)
+		}
+	</div>
+</section>
+
+<script>
+	// No autoplay: slides change only on swipe, arrows, dots or Left/Right keys.
+	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+	function setup(root: HTMLElement) {
+		const track = root.querySelector<HTMLElement>('[data-carousel-track]')!;
+		const slides = Array.from(track.children) as HTMLElement[];
+		const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]'));
+		let current = 0;
+
+		const mark = (index: number) => {
+			current = index;
+			slides.forEach((slide, i) => (slide.inert = i !== index));
+			dots.forEach((dot, i) => (i === index ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
+		};
+		const go = (index: number) => {
+			const next = (index + slides.length) % slides.length;
+			track.scrollTo({ left: next * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+			mark(next);
+		};
+		const sync = () => {
+			const index = Math.round(track.scrollLeft / track.clientWidth);
+			if (index !== current && slides[index]) mark(index);
+		};
+
+		let timer: number | undefined;
+		if ('onscrollend' in window) track.addEventListener('scrollend', sync);
+		else
+			track.addEventListener('scroll', () => {
+				clearTimeout(timer);
+				timer = window.setTimeout(sync, 120);
+			});
+
+		dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+		root.querySelectorAll<HTMLElement>('[data-carousel-step]').forEach((button) =>
+			button.addEventListener('click', () => go(current + Number(button.dataset.carouselStep))),
+		);
+		root.addEventListener('keydown', (event) => {
+			if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+			if ((event.target as Element).closest('input, textarea, select')) return;
+			event.preventDefault();
+			go(current + (event.key === 'ArrowRight' ? 1 : -1));
+		});
+		// Keep the visible slide in place when the viewport resizes.
+		new ResizeObserver(() => track.scrollTo({ left: current * track.clientWidth })).observe(track);
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(setup);
+</script>

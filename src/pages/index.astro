@@ -1,8 +1,52 @@
 ---
-import Hero from '../components/Hero.astro';
+import CategoryRow from '../components/home/CategoryRow.astro';
+import MemberPerks from '../components/home/MemberPerks.astro';
+import ProductRow from '../components/home/ProductRow.astro';
+import PromoCarousel from '../components/home/PromoCarousel.astro';
+import Footer from '../components/site/Footer.astro';
+import Header from '../components/site/Header.astro';
 import Layout from '../layouts/Layout.astro';
+// Mock data shaped like the kit's DTOs. Wiring swaps these for kit calls (see mock.ts comments).
+import {
+	categories,
+	featureSlides,
+	heroSlides,
+	memberPerks,
+	memberPerksConfirmed,
+	newArrivals,
+	popularProducts,
+} from '../data/mock';
 ---
 
-<Layout>
-	<Hero />
+<Layout
+	title="Kix | Sneakers you spin, recolor and make yours"
+	description="Shop Kix sneakers. Spin every shoe in 3D, recolor each part and order the pair you designed."
+	surface="card"
+>
+	<Header layout="page" />
+	<main class="home">
+		<h1 class="sr-only">Kix sneakers: spin, recolor, wear</h1>
+		<PromoCarousel variant="hero" slides={heroSlides} label="Featured shoes" />
+		<CategoryRow categories={categories} class="home-after-hero" />
+		<ProductRow
+			title="New Arrivals"
+			id="home-new"
+			href="/shop?sort=newest"
+			products={newArrivals}
+			size="lg"
+			tiles={['sand', 'sky', 'clay']}
+		/>
+		<PromoCarousel variant="feature" slides={featureSlides} label="Collections" />
+		<ProductRow
+			title="Popular Right Now"
+			class="home-after-banner"
+			id="home-popular"
+			href="/category/popular"
+			products={popularProducts}
+			size="md"
+			tiles={['mint', 'peach', 'lavender', 'lilac']}
+		/>
+		{memberPerksConfirmed && <MemberPerks perks={memberPerks} />}
+	</main>
+	<Footer />
 </Layout>

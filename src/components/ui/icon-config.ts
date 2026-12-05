@@ -28,4 +28,8 @@ export type IconName =
   | 'share'
   | 'bookmark'
   | 'eye'
-  | 'eye-off';
+  | 'eye-off'
+  | 'arrow-left'
+  | 'arrow-right'
+  | 'refresh-ccw'
+  | 'lock';
