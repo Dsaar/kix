@@ -613,9 +613,37 @@
     font-weight: 700;
     text-transform: uppercase;
   }
+  .auth-card-note {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-foreground-soft);
+    text-align: center;
+  }
+  /* Auth panel (cream, left of the card): same type ramp as the home promo slides. */
+  .auth-panel-title {
+    font-family: var(--font-display);
+    font-stretch: var(--font-stretch-condensed);
+    font-size: var(--text-h1);
+    line-height: var(--text-h1);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .auth-panel-subtitle {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-foreground-soft);
+  }
   @media (width >= 64rem) {
     .auth-card {
       padding: 2.5rem;
+    }
+    .auth-panel-title {
+      font-size: var(--text-display);
+      line-height: var(--text-display--line-height-tight);
+    }
+    .auth-panel-subtitle {
+      font-size: var(--text-title);
+      line-height: 1.75rem;
     }
     .auth-card-title {
       font-size: var(--text-h1);

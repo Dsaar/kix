@@ -9,9 +9,11 @@ interface Props {
 	message?: string;
 	/** Layout classes only. */
 	class?: string;
+	/** data-* hooks for form scripts. */
+	[key: `data-${string}`]: unknown;
 }
 
-const { variant, id, message, class: className } = Astro.props;
+const { variant, id, message, class: className, ...rest } = Astro.props;
 const icon = variant === 'error' ? 'circle-exclamation-point' : 'info';
 ---
 
@@ -24,6 +26,7 @@ const icon = variant === 'error' ? 'circle-exclamation-point' : 'info';
 	tabindex={variant === 'error' ? '-1' : undefined}
 	role={variant === 'info' ? 'status' : undefined}
 	hidden={!message}
+	{...rest}
 >
 	<Icon name={icon} size={20} class="alert-icon" />
 	<p class="alert-text" data-alert-text>{message}</p>

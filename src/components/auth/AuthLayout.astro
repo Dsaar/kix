@@ -1,0 +1,39 @@
+---
+import Footer from '../site/Footer.astro';
+import Header from '../site/Header.astro';
+import Photo from '../ui/Photo.astro';
+import Layout from '../../layouts/Layout.astro';
+import { stockImage, type StockImageKey } from '../../data/image-credits';
+
+interface Props {
+	title: string;
+	description: string;
+	/** Panel headline, one entry per drawn line (each wraps further on phones). */
+	headline: string[];
+	/** Panel subtitle, one entry per drawn line. */
+	subtitle: string[];
+	photo: StockImageKey;
+}
+
+const { title, description, headline, subtitle, photo } = Astro.props;
+---
+
+{/* noindex until sign-in is wired (plan 03). */}
+<Layout title={title} description={description} surface="card" noindex>
+	<Header layout="page" />
+	<main class="auth">
+		<div class="auth-panel tile-cream">
+			{/* Decorative headline: the card title is the page's h1. */}
+			<p class="auth-panel-title">{headline.map((line) => <span class="auth-line">{line}</span>)}</p>
+			<p class="auth-panel-subtitle">{subtitle.map((line) => <span class="auth-line">{line}</span>)}</p>
+			{/* Decorative photo (alt=""); hidden below 1024. */}
+			<div class="auth-panel-media">
+				<Photo src={stockImage(photo)} alt="" loading="eager" />
+			</div>
+		</div>
+		<div class="auth-main">
+			<slot />
+		</div>
+	</main>
+	<Footer />
+</Layout>
