@@ -77,20 +77,23 @@ export const imageCredits = {
 	'card-kickflip': { file: null, source: null, photographer: null, license: null, note: 'Card: tan high-top, gum sole' },
 	'card-aero': { file: null, source: null, photographer: null, license: null, note: 'Card: white/black high-top' },
 	'card-drift': { file: null, source: null, photographer: null, license: null, note: 'Card: purple/white high-top' },
-	// Auth panels (plan 03). Fallback reuse of credited home photos until step 6's search.
+	// Auth panels (plan 03). Searched Burst, Pexels and Unsplash; no unbranded shoe on a cream plinth exists,
+	// so both use Matthew Henry's plain-background high-top series. Rejected: Burst new-shoes and
+	// sneakers-on-ladder (Air Jordan 1/4 designs), womans-sneakers (Vans checkerboard), Pexels 18155790
+	// (Louis Vuitton) and 29853661 (Jordan logos).
 	'auth-sign-in': {
 		file: '/images/stock/strata-high.jpg',
 		source: 'https://www.shopify.com/stock-photos/photos/hightop-sneaker',
 		photographer: 'Matthew Henry (Burst)',
 		license: 'Creative Commons Zero via Burst (free commercial use, no attribution required; https://www.shopify.com/stock-photos/licenses/creative-commons)',
-		note: 'Sign-in panel: one high-top (reuses the Strata High photo)',
+		note: 'Sign-in panel: one high-top (same photo as the Strata High hero and card)',
 	},
 	'auth-create': {
-		file: '/images/stock/card-torque.jpg',
-		source: 'https://www.shopify.com/stock-photos/photos/right-foot-all-black-sneaker',
-		photographer: 'Shopify Partners (Burst)',
-		license: 'Burst Some Rights Reserved (free commercial use, no attribution required; https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved)',
-		note: 'Create-account panel: sneakers (reuses the Torque High photo)',
+		file: '/images/stock/auth-pair.jpg',
+		source: 'https://www.shopify.com/stock-photos/photos/hightop-lighted-sneakers',
+		photographer: 'Matthew Henry (Burst)',
+		license: 'Creative Commons Zero via Burst (free commercial use, no attribution required; https://www.shopify.com/stock-photos/licenses/creative-commons)',
+		note: 'Create-account panel: an unbranded pair of red high-tops with LED soles, plain light background',
 	},
 } satisfies Record<string, StockImage>;
 
