@@ -641,9 +641,16 @@
     font-weight: 700;
     text-transform: uppercase;
   }
-  .account-lead,
   .account-text {
     color: var(--color-foreground-soft);
+  }
+  /* Verify step: the address the code went to, once the script knows it. */
+  .auth-verify-email[data-filled] {
+    font-weight: 600;
+  }
+  .account-static-value {
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
   }
   .account-meta {
     font-size: var(--text-small);

@@ -85,7 +85,7 @@ header AccountMenu (every page) ── account-menu.ts ── subscribeMember �
 - [x] 5. `recovery.ts` + `/forgot-password`. Read and, if needed, update the OAuth allow-list. (check: case 7; the allow-list read shows both origins)
 - [x] 6. `profile.ts` `updateMyProfile()`. Try it as the probe member. If it gets a 403, build the pre-approved `/api/account/profile` fallback instead. (check: the member's first and last name and nickname read back through the Wix MCP)
 - [x] 7. `Menu` primitive + sheet row, `AccountMenu`, `/account` with its gate and `account-page.ts`. (check: cases 8–12; the sheet row screenshot)
-- [ ] 8. Compare loop at 1440px and 390px: `/sign-in` (including the verify step and the `?reset=done` alert), `/create-account`, `/forgot-password` (before and after sending), `/account`, and the header menu open on home. Fix and repeat. (check: screenshots in the report, with differences listed)
+- [x] 8. Compare loop at 1440px and 390px: `/sign-in` (including the verify step and the `?reset=done` alert), `/create-account`, `/forgot-password` (before and after sending), `/account`, and the header menu open on home. Fix and repeat. (check: screenshots in the report, with differences listed)
 - [ ] 9. `npm run check` and `npm run build`. Delete the probe member and confirm it's gone. Close out. (check: command output; a Members query by the probe email returns none)
 
 ## Files

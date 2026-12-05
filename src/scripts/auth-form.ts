@@ -188,7 +188,10 @@ function showVerify(card: HTMLElement, address: string) {
 	const title = card.querySelector<HTMLElement>('.auth-card-title');
 	if (title) title.textContent = 'Check your email';
 	const slot = verify.querySelector<HTMLElement>('[data-verify-email]');
-	if (slot && address) slot.textContent = address;
+	if (slot && address) {
+		slot.textContent = address;
+		slot.dataset.filled = '';
+	}
 	verify.querySelector<HTMLInputElement>('input[name="verificationCode"]')?.focus();
 }
 

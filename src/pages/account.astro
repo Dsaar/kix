@@ -64,7 +64,6 @@ const memberSince = member.memberSince
 	<main class="account">
 		<div class="account-head">
 			<h1 class="page-title">Account</h1>
-			{member.loginEmail && <p class="account-lead">Signed in as <strong>{member.loginEmail}</strong>.</p>}
 		</div>
 
 		<section class="account-card" aria-labelledby="account-profile-title">
@@ -95,8 +94,15 @@ const memberSince = member.memberSince
 						required
 					/>
 				</div>
-				{/* The login email can't be changed here (Wix: loginEmail isn't updatable). Not submitted. */}
-				<FormField id="account-email" label="Email" showLabel type="email" value={member.loginEmail} readonly />
+				{/* The login email can't be changed (Wix: loginEmail isn't updatable), so it's text, not a field. */}
+				{
+					member.loginEmail && (
+						<div class="account-static">
+							<p class="form-label">Email</p>
+							<p class="account-static-value">{member.loginEmail}</p>
+						</div>
+					)
+				}
 				{memberSince && <p class="account-meta">Member since {memberSince}</p>}
 				<Button type="submit" caps loadingLabel="Saving…" class="account-submit">Save changes</Button>
 			</form>

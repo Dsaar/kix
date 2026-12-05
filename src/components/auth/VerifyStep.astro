@@ -20,7 +20,7 @@ const { idPrefix, pageUrl, shown = false } = Astro.props;
     cookie, so this form sends only the code. auth-form.ts shows it and fills in the address. */}
 <div class="auth-verify" data-verify data-page-url={pageUrl} hidden={!shown}>
 	<p class="auth-verify-text">
-		Enter the code we sent to <strong data-verify-email>your email</strong>.
+		Enter the code we sent to <span class="auth-verify-email" data-verify-email>your email</span>.
 	</p>
 	<form class="auth-form" method="post" action="/api/auth/verify-email" data-verify-form>
 		<Alert variant="error" data-auth-error />

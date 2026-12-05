@@ -255,6 +255,10 @@
 .auth-verify-text {
   margin-bottom: 1.25rem;
 }
+/* The invisible widget's box stays empty while the checkbox is in use: no extra gap. */
+.auth-captcha-invisible:empty {
+  display: none;
+}
 /* reCAPTCHA's checkbox is a fixed 304px iframe: keep it from widening the card on phones. */
 .auth-captcha {
   max-width: 100%;
