@@ -60,6 +60,15 @@ const RULES: Record<AuthForm | 'verify', Record<string, Rule>> = {
 	},
 };
 
+/** Forms that post natively to their own page (the server does the Wix call): rules per form. */
+const POST_RULES: Record<string, Record<string, Rule>> = {
+	'forgot-password': { email },
+	profile: {
+		firstName: name('Enter your first name.'),
+		lastName: name('Enter your last name.'),
+	},
+};
+
 /** Only same-site paths, as @wix/astro's isSafeReturnUrl requires. */
 function returnToUrl(): string {
 	return safeReturnTo(new URLSearchParams(location.search).get('returnTo'));
@@ -325,4 +334,30 @@ function initForm(form: HTMLFormElement) {
 
 export function initAuthForm() {
 	for (const form of document.querySelectorAll<HTMLFormElement>('form[data-auth-form]')) initForm(form);
+}
+
+/**
+ * Native-submit forms (`data-post-form="<rules>"`): validate, then let the browser post and show
+ * the busy button until the next page loads. Forms without rules only get the busy state.
+ */
+export function initPostForms() {
+	for (const form of document.querySelectorAll<HTMLFormElement>('form[data-post-form]')) {
+		const check = wireValidation(form, POST_RULES[form.dataset.postForm ?? ''] ?? {});
+		const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+		form.addEventListener('submit', (event) => {
+			if (form.hasAttribute('data-busy')) {
+				event.preventDefault();
+				return;
+			}
+			const invalid = check();
+			if (invalid.length) {
+				event.preventDefault();
+				invalid[0].focus();
+				return;
+			}
+			setBusy(form, submit, true);
+			// readOnly inputs still post. Coming back through the back/forward cache: idle again.
+			window.addEventListener('pageshow', () => setBusy(form, submit, false), { once: true });
+		});
+	}
 }
