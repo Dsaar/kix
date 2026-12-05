@@ -628,6 +628,12 @@
     font-weight: 700;
     text-transform: uppercase;
   }
+  /* The stock photos sit on white or light gray; multiply lets the panel's cream show through,
+     so the shoe reads as standing on the panel, as drawn. */
+  .auth-panel-media img {
+    mix-blend-mode: multiply;
+    mask-image: linear-gradient(to bottom, transparent, black 30%); /* no hard top edge */
+  }
   .auth-panel-subtitle {
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);

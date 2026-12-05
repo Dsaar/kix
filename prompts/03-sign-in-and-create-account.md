@@ -1,6 +1,6 @@
 # 03 · Sign in and create account
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -221,8 +221,8 @@ Commit after each step.
 - [x] 5. Read Google's sign-in branding guidelines and add `google-g.svg` unchanged. (check: the button meets the guidelines; the report cites the page)
 - [x] 6. Stock photo search and download, with credits, or the fallback reuse. (check: each file has a credit with a license, is under 200 KB, and shows no brand marks at 2×)
 - [x] 7. Phone and tablet layouts. (check: no horizontal scroll at 390 or 768; the form starts within the first screen at 390×844)
-- [ ] 8. Visual compare loop against both designs at 1440 and 390 until no fixable differences remain. (check: the report lists every remaining difference and every estimated value)
-- [ ] 9. `npm run check` and `npm run build`. (check: both pass, output shown)
+- [x] 8. Visual compare loop against both designs at 1440 and 390 until no fixable differences remain. (check: the report lists every remaining difference and every estimated value)
+- [x] 9. `npm run check` and `npm run build`. (check: both pass, output shown)
 
 ## Files
 
@@ -280,4 +280,58 @@ Commit after each step.
 
 ## Result
 
-Filled at close-out.
+**Shipped** on branch `auth-pages`, not released, as the plan said.
+- **Pages:** `/sign-in` and `/create-account` (`noindex`), matching both designs at design-system sizes, stacked on phones.
+- **Primitives:** new `FormField`, `Checkbox`, `Alert`, `Divider`, `TextLink`, `GoogleButton` and `AuthCard`. `Input` gets `invalid`/`labelled`, and `Button` gets `caps`/`loadingLabel`. All of them are on `/design-system` in a new Forms row.
+- **Behavior:** `src/scripts/auth-form.ts` handles validation, the busy state, form errors and the preview notice. It talks only to `src/scripts/auth-client.ts`. That file is a mock, and holds `fromWixResponse()`, which maps `@wix/astro`'s JSON for the wiring plan.
+- **Header:** the account icon goes to `/sign-in`.
+
+**Checks:**
+- 21 of 21 interaction checks pass, with zero requests to `/api/auth/*`.
+- No horizontal scroll at 390, 768 or 1024. At 390×844 the form starts at 312px (sign in) and 272px (create account).
+- Every new color pair passes contrast.
+- `npm run check` reports 0 errors, and `npm run build` passes.
+
+**Differences from the plan:**
+- **Icon name:** Lucide 1.87 renamed `circle-alert` to `circle-exclamation-point`, so both registries use the new name.
+- **Google G:**
+  - Google's current bundle (`signin-assets.zip`) holds only the new gradient G. The guidelines call the classic four-color G outdated.
+  - The bundle's SVG draws the gradient with `foreignObject`, which Safari renders unreliably in `<img>`. So the file is the bundle's unmodified light, icon-only button PNG (`public/images/brand/google-signin-light-icon@3x.png`), shown through a 20×20 window around its G, not `google-g.svg`.
+  - The border uses Google's light-theme stroke #747775 (new token `--color-google-stroke`), not `--color-border`.
+  - The text stays Archivo, not Google Sans, to avoid a new font. Its color stays ink, not #1F1F1F.
+- **Error alert:** it takes focus but isn't also a live region, which would announce it twice. The info notice is `role="status"`.
+- **Preview notice placement:** it sits under the Google button, above the cross-link, next to the button that triggers it.
+- **Panel photos:** `mix-blend-mode: multiply` and a top fade mask (not planned) remove the seam between the light stock backdrops and the cream panel.
+  - Sign in reuses `strata-high.jpg`.
+  - Create account uses a new Burst CC0 photo, `auth-pair.jpg` ("Hightop Lighted Sneakers", Matthew Henry).
+- **Rejected photos** (recognizable brand designs or logos): Burst `new-shoes` and `sneakers-on-ladder` (Air Jordan 1 and 4), Burst `womans-sneakers` (Vans checkerboard), Pexels 18155790 (Louis Vuitton) and Pexels 29853661 (Jordan).
+- **Empty new password:** it shows "Use at least 8 characters." There's no separate "enter a password" message.
+- **Contrast figure:** error red on white is 4.97:1, not the 6.4:1 the plan estimated. It still passes.
+- **Commits:** step 3's commit already included the scripts, because the pages import them.
+- **Sheet check:** existing sheet rows were checked by eye on a full-page screenshot, with no pixel diff before and after.
+
+**Remaining differences from the design (all decisions or brand swaps):**
+- Header 60px (designs: 90 and 120). Headlines 56 and 40 (drawn: about 72 and 52). Controls 48 (drawn: 58–68).
+- No nav item marked current.
+- KIX wordmark instead of the swoosh.
+- No Remember me.
+- Cross-links added. The create-account subtitle is rewritten.
+- The password toggle shows `eye` while the password is hidden. Create account draws `eye-off`.
+- New gradient Google G with a darker border.
+- Checkbox border darker than drawn, for 3:1 contrast.
+- Footer below both pages.
+- Stock photos of red LED high-tops instead of the drawn shoes on plinths.
+- Archivo is slightly wider than the design's condensed face.
+- The right column is white; the design samples #FDFCFB.
+
+**Still estimated:** `--shadow-card`, card padding (40) and width (480), panel insets (88 top, 80 sides), field gaps (20), the photo crop and fade (30%), and the card's vertical position. The position follows from centering, and lands within about 25px of both designs.
+
+**Lessons:**
+- Lucide 1.x renames icons (`circle-alert` became `circle-exclamation-point`). List `node_modules/@lucide/astro/src/icons` before adding a name.
+- Google's sign-in bundle now ships only the gradient G, and its SVGs use `foreignObject`. Use the bundle's PNG and crop with CSS, without editing the file.
+- `@wix/astro` sets the `wixSession` cookie with no `maxAge` in production, so Remember me needs a custom route.
+- Light-backdrop stock photos sit on a tinted panel with `mix-blend-mode: multiply` plus a mask fade.
+- Headless Chrome's `--screenshot` ignores a `#hash`. Take a tall window and crop. `npx astro dev logs` streams and never exits, so don't run it in the foreground.
+- Form interactions can be tested with no new dependency: Node 24's global `WebSocket` talking to Chrome's DevTools protocol, with focus emulation and real key events.
+
+**One-pass prompt:** "Build plan 03's sign-in and create-account pages at design-system sizes: no Remember me, cross-links, truthful subtitle, mocked auth client shaped like @wix/astro's JSON, Google G from Google's bundle PNG, Burst photos blended into the cream panel; don't release."
