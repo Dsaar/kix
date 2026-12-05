@@ -1,6 +1,6 @@
 # 04 · Members sign-in, account menu and account page
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -86,7 +86,7 @@ header AccountMenu (every page) ── account-menu.ts ── subscribeMember �
 - [x] 6. `profile.ts` `updateMyProfile()`. Try it as the probe member. If it gets a 403, build the pre-approved `/api/account/profile` fallback instead. (check: the member's first and last name and nickname read back through the Wix MCP)
 - [x] 7. `Menu` primitive + sheet row, `AccountMenu`, `/account` with its gate and `account-page.ts`. (check: cases 8–12; the sheet row screenshot)
 - [x] 8. Compare loop at 1440px and 390px: `/sign-in` (including the verify step and the `?reset=done` alert), `/create-account`, `/forgot-password` (before and after sending), `/account`, and the header menu open on home. Fix and repeat. (check: screenshots in the report, with differences listed)
-- [ ] 9. `npm run check` and `npm run build`. Delete the probe member and confirm it's gone. Close out. (check: command output; a Members query by the probe email returns none)
+- [x] 9. `npm run check` and `npm run build`. Delete the probe member and confirm it's gone. Close out. (check: command output; a Members query by the probe email returns none)
 
 ## Files
 
@@ -137,4 +137,25 @@ Also: `npm run check`, `npm run build`, screenshots from step 8, GetSiteContext 
 
 ## Result
 
-Filled at close-out.
+**Shipped (branch `members-sign-in`, not released):** Wix Members on the existing sign-in and create-account pages: email and password, Google (link to the built-in route), the email-code step, owner approval, reset-password and no-JS outcomes, and reCAPTCHA on create account. Also `/forgot-password` (Send Recovery Email), a header account menu (new `Menu` primitive), and a server-gated `/account` (edit names, email a reset link, sign out). Kit data layer deployed (`src/wix/**`, `@wix/members`); Members Area app installed; OAuth allow-list gained `/sign-in?reset=done` for three origins.
+
+**Verification:** `npm run check` 0 errors; `npm run build` exit 0. Interaction scripts: signed-out sign-in states 18/18, reCAPTCHA gating 4/4, forgot password 4/4, signed-in 22/22, names after signup 5/5 (lands on `/account`) and 4/4 (lands on `/`). Screenshots at 1440px and 390px for every surface, with no horizontal scroll. Test member deleted (Members query: 1 member left, the owner's).
+
+**Differences from the plan:**
+- **reCAPTCHA is in scope.** The step 2 probe showed this site requires it for signup ("Always"). It's a visible checkbox shown with the form, plus `captcha.ts` (signup with a token) and `recaptcha.ts` (lazy loader, Wix's site keys).
+- **Forgot password runs on the server** (form POST to its own page), not from the browser. It works without JS and is checked with a same-origin rule, because `checkOrigin` is off.
+- **The name-save fallback wasn't needed.** Update Member works with the member's own session.
+- **Pending names live in a cookie, not `sessionStorage`.** You found that a signup returning to `/account` rendered before the header saved them. `/account` now saves them on the server before rendering.
+- **`/account` shows the login email as text** under an "Email" label, and drops the "Signed in as" line. A read-only field looked editable.
+- **The test member** came from you ticking the checkbox once in a visible window. Sign-in needs no reCAPTCHA, so later runs signed in headlessly.
+
+**Lessons:**
+- `@wix/astro` 2.75 routes: no reset-password route (it arrives in 3.x, which needs Astro 7). Signup answers `missingCaptchaToken` when the site requires reCAPTCHA. A no-JS failure redirects to `failureUrl` with `loginState`, `errorCode` and `error`. Logout must be a native form POST.
+- Signup reCAPTCHA set to "Always" ignores an invisible token. Wix's site keys are constants in `@wix/sdk` (`OAuthStrategy.js`).
+- `Astro.redirect()` drops headers set on `Astro.response`. Per-visitor redirects need their own `Cache-Control`.
+- Data a page needs on its first render after an auth redirect must be readable on the server (a cookie), not only in browser storage.
+- Send Recovery Email answers `404 Identity not found` for unknown addresses. Treat it as sent, so the page can't be used to discover who has an account.
+- Astro 5.18's CLI has no `astro dev stop`/`--background`: those commands start a server instead. Stop a stale dev server by its PID.
+- A later `deploy.mjs` run restores the deleted kit UI files (`pages/login.astro`, `layouts/SiteLayout.astro`, `components/members/`).
+
+**One-pass prompt:** "Wire plan 03's sign-in and create-account pages to Wix Members with the kit's members data layer on @wix/astro 2.75: Google link, email-code step, visible reCAPTCHA on signup with Wix's SDK site keys, server-side forgot password via Send Recovery Email (allow-list the return URL), names saved from a pending cookie before /account renders, a disclosure account menu in the header, and a server-gated /account; install Members Area; test with one human-ticked signup, then delete it; don't release."
