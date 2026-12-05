@@ -6,6 +6,7 @@ import Button from '../components/ui/Button.astro';
 import FormField from '../components/ui/FormField.astro';
 import Layout from '../layouts/Layout.astro';
 import { isSameOriginPost, publicOrigin, redirectNoStore, requireMember } from '../server/auth-page';
+import { applyPendingProfile } from '../server/pending-profile';
 import { cleanNames, NAME_MAX, updateMyProfile } from '../wix/members/profile';
 import { sendPasswordResetEmail } from '../wix/members/recovery';
 
@@ -13,7 +14,8 @@ import { sendPasswordResetEmail } from '../wix/members/recovery';
 // The two forms post here (same origin only) and redirect back with ?saved= (post/redirect/get).
 const gate = await requireMember(Astro);
 if (gate instanceof Response) return gate;
-const member = gate;
+// A signup that returns here: save the names typed on create account before rendering them.
+const member = await applyPendingProfile(Astro, gate);
 
 let names = { firstName: member.firstName, lastName: member.lastName };
 let profileError: string | undefined;

@@ -5,7 +5,7 @@
 // once that new member is signed in.
 
 import { getMemberState, refreshMember, subscribeMember, type MemberState } from '../wix/members/member-store';
-import { clearPendingProfile, readPendingProfile } from './pending-profile';
+import { clearPendingProfile, pendingAppliesTo, readPendingProfile } from './pending-profile';
 import { initMenus } from './menu';
 
 let savingNames = false;
@@ -14,7 +14,7 @@ let savingNames = false;
 async function applyPendingProfile({ member }: MemberState) {
 	const pending = readPendingProfile();
 	if (!pending || !member || savingNames) return;
-	if (pending.email.toLowerCase() !== member.loginEmail.toLowerCase() || member.firstName || member.lastName) {
+	if (!pendingAppliesTo(pending, member)) {
 		clearPendingProfile();
 		return;
 	}

@@ -1,9 +1,14 @@
-// Names typed on create account, kept until the new member's first signed-in page (plan 04).
-// @wix/astro 2.75's signup route takes only email and password, so the header script saves these
-// to the member afterwards (account-menu.ts → /api/account/profile → profile.ts). sessionStorage:
-// this tab only, gone when it closes; sent only to our own /api/account/profile.
+// Names typed on create account, kept until the new member's first signed-in request (plan 04).
+// @wix/astro 2.75's signup route takes only email and password, so the names are saved to the member
+// afterwards, by whichever runs first:
+//   - /account's frontmatter (server), before it renders, so a signup that returns to /account
+//     shows the names at once (src/server/pending-profile.ts);
+//   - the header script on any other page (account-menu.ts → POST /api/account/profile).
+// A first-party cookie, so the server can read it: 30 minutes, this site only, cleared once saved.
+// Parsing has no DOM access, so server code imports it too.
 
-const KEY = 'kix:pending-profile';
+export const PENDING_PROFILE_COOKIE = 'kix_pending_profile';
+const MAX_AGE_SECONDS = 30 * 60;
 
 export interface PendingProfile {
 	/** The address the account was created with: names apply only to that member. */
@@ -12,18 +17,10 @@ export interface PendingProfile {
 	lastName: string;
 }
 
-export function savePendingProfile(profile: PendingProfile): void {
+/** A cookie value (already URI-decoded) → the profile, or null when it isn't one. */
+export function parsePendingProfile(raw: string | undefined | null): PendingProfile | null {
+	if (!raw) return null;
 	try {
-		sessionStorage.setItem(KEY, JSON.stringify(profile));
-	} catch {
-		/* storage off: the member can add their name on /account */
-	}
-}
-
-export function readPendingProfile(): PendingProfile | null {
-	try {
-		const raw = sessionStorage.getItem(KEY);
-		if (!raw) return null;
 		const value = JSON.parse(raw) as Partial<PendingProfile>;
 		if (typeof value.email !== 'string' || typeof value.firstName !== 'string' || typeof value.lastName !== 'string') return null;
 		return { email: value.email, firstName: value.firstName, lastName: value.lastName };
@@ -32,10 +29,32 @@ export function readPendingProfile(): PendingProfile | null {
 	}
 }
 
-export function clearPendingProfile(): void {
+/** True when the pending names belong to this member and the member has no names yet. */
+export function pendingAppliesTo(pending: PendingProfile, member: { loginEmail: string; firstName: string; lastName: string }): boolean {
+	return pending.email.toLowerCase() === member.loginEmail.toLowerCase() && !member.firstName && !member.lastName;
+}
+
+// ---- browser ----------------------------------------------------------------------------------
+
+function write(value: string, maxAge: number) {
+	const secure = location.protocol === 'https:' ? '; Secure' : '';
+	document.cookie = `${PENDING_PROFILE_COOKIE}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure}`;
+}
+
+export function savePendingProfile(profile: PendingProfile): void {
+	write(JSON.stringify(profile), MAX_AGE_SECONDS);
+}
+
+export function readPendingProfile(): PendingProfile | null {
+	const row = document.cookie.split('; ').find((part) => part.startsWith(`${PENDING_PROFILE_COOKIE}=`));
+	if (!row) return null;
 	try {
-		sessionStorage.removeItem(KEY);
+		return parsePendingProfile(decodeURIComponent(row.slice(PENDING_PROFILE_COOKIE.length + 1)));
 	} catch {
-		/* nothing to clear */
+		return null;
 	}
+}
+
+export function clearPendingProfile(): void {
+	write('', 0);
 }
