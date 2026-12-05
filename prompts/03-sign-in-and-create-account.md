@@ -220,7 +220,7 @@ Commit after each step.
 - [x] 4. `auth-client.ts` (mock) and `auth-form.ts`: validation, loading, form errors, the preview notice and the Google preview. (check: the interaction script in Verification passes every case)
 - [x] 5. Read Google's sign-in branding guidelines and add `google-g.svg` unchanged. (check: the button meets the guidelines; the report cites the page)
 - [x] 6. Stock photo search and download, with credits, or the fallback reuse. (check: each file has a credit with a license, is under 200 KB, and shows no brand marks at 2×)
-- [ ] 7. Phone and tablet layouts. (check: no horizontal scroll at 390 or 768; the form starts within the first screen at 390×844)
+- [x] 7. Phone and tablet layouts. (check: no horizontal scroll at 390 or 768; the form starts within the first screen at 390×844)
 - [ ] 8. Visual compare loop against both designs at 1440 and 390 until no fixable differences remain. (check: the report lists every remaining difference and every estimated value)
 - [ ] 9. `npm run check` and `npm run build`. (check: both pass, output shown)
 
