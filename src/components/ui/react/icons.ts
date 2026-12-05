@@ -29,6 +29,10 @@ import {
   ArrowRight,
   RefreshCcw,
   Lock,
+  Check,
+  LoaderCircle,
+  CircleExclamationPoint,
+  Info,
   type LucideIcon,
 } from 'lucide-react';
 import type { IconName } from '../icon-config';
@@ -63,4 +67,8 @@ export const icons: Record<IconName, LucideIcon> = {
   'arrow-right': ArrowRight,
   'refresh-ccw': RefreshCcw,
   'lock': Lock,
+  'check': Check,
+  'loader-circle': LoaderCircle,
+  'circle-exclamation-point': CircleExclamationPoint,
+  'info': Info,
 };

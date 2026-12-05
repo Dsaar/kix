@@ -30,6 +30,10 @@ import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import RefreshCcw from '@lucide/astro/icons/refresh-ccw';
 import Lock from '@lucide/astro/icons/lock';
+import Check from '@lucide/astro/icons/check';
+import LoaderCircle from '@lucide/astro/icons/loader-circle';
+import CircleExclamationPoint from '@lucide/astro/icons/circle-exclamation-point';
+import Info from '@lucide/astro/icons/info';
 import type { IconName } from './icon-config';
 
 export const icons: Record<IconName, typeof Search> = {
@@ -62,5 +66,9 @@ export const icons: Record<IconName, typeof Search> = {
   'arrow-right': ArrowRight,
   'refresh-ccw': RefreshCcw,
   'lock': Lock,
+  'check': Check,
+  'loader-circle': LoaderCircle,
+  'circle-exclamation-point': CircleExclamationPoint,
+  'info': Info,
 };
 

@@ -60,6 +60,7 @@
 
   /* Shadows (est.) */
   --shadow-control: 0 1px 3px rgb(17 17 17 / 0.12);
+  --shadow-card: 0 1px 2px rgb(17 17 17 / 0.04), 0 8px 24px rgb(17 17 17 / 0.05); /* auth card (plan 03) */
 
   /* Type scale (given, except title/price/specimen: est.) */
   --text-specimen: 6rem;
@@ -105,6 +106,7 @@
   /* Motion */
   --duration-fast: 120ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-spin: 800ms; /* loading spinner, one turn */
 }
 
 @layer base {
