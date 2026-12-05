@@ -96,17 +96,20 @@ export class InvisibleCaptcha {
 export class VisibleCaptcha {
 	#id: number | null = null;
 	#api: Enterprise | null = null;
+	#wanted = false;
 
 	constructor(
 		private container: HTMLElement,
 		private onChange: (solved: boolean) => void,
 	) {}
 
+	/** True from the moment show() is called, so a submit during loading waits for the checkbox. */
 	get shown(): boolean {
-		return this.#id !== null;
+		return this.#wanted;
 	}
 
 	async show(): Promise<void> {
+		this.#wanted = true;
 		this.container.hidden = false;
 		if (this.#id !== null) return this.reset();
 		this.#api = await loadRecaptcha();

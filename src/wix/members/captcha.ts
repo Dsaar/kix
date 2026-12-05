@@ -20,6 +20,15 @@ export const WIX_CAPTCHA_SITE_KEYS = {
 	visible: '6Ld0J8IcAAAAANyrnxzrRlX1xrrdXsOmsepUYosy',
 } as const;
 
+/**
+ * Which challenge this site's signup asks for. Set in the dashboard: Settings › Site Member
+ * Settings › Signup & Login Security › "Add reCAPTCHA to signup": Always = 'visible' (the
+ * checkbox), For suspected bots = 'invisible'. Plan 04's probe found Always: an invisible token was
+ * answered with missingCaptchaToken. Change this if the setting changes. Either way, a visible
+ * checkbox appears whenever Wix asks for one.
+ */
+export const SIGNUP_CAPTCHA_MODE: 'visible' | 'invisible' = 'visible';
+
 export type CaptchaToken = { mode: 'invisible' | 'visible'; token: string };
 
 export interface SignupResult extends LoginResult {

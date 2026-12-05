@@ -7,7 +7,7 @@ import { APPROVAL_MESSAGE, errorMessage, type AuthForm, type AuthMessage } from 
 import { savePendingProfile } from './pending-profile';
 import { InvisibleCaptcha, VisibleCaptcha, loadRecaptcha } from './recaptcha';
 import { safeReturnTo } from './return-to';
-import type { CaptchaToken } from '../wix/members/captcha';
+import { SIGNUP_CAPTCHA_MODE, type CaptchaToken } from '../wix/members/captcha';
 
 type Control = HTMLInputElement;
 /** Returns an error message, or '' when valid. */
@@ -237,7 +237,12 @@ function initForm(form: HTMLFormElement) {
 		const visibleBox = card.querySelector<HTMLElement>('[data-captcha]');
 		if (invisibleBox) invisible = new InvisibleCaptcha(invisibleBox);
 		if (visibleBox) visible = new VisibleCaptcha(visibleBox, () => hideAlert(errorAlert));
-		form.addEventListener('focusin', () => void loadRecaptcha().catch(() => undefined), { once: true });
+		if (visible && SIGNUP_CAPTCHA_MODE === 'visible') {
+			// This site asks every new member for the checkbox: show it with the form.
+			visible.show().catch(() => showMessage(errorAlert, statusAlert, errorMessage('captchaUnavailable', kind)));
+		} else {
+			form.addEventListener('focusin', () => void loadRecaptcha().catch(() => undefined), { once: true });
+		}
 	}
 
 	/** A token for this submit, or the error to show instead. */
