@@ -1339,6 +1339,10 @@
       font-size: var(--text-title);
       line-height: 1.75rem;
     }
+    /* The banner is wide and short: show the whole photo instead of cropping through the shoe. */
+    .promo-feature .promo-media img {
+      object-fit: contain;
+    }
   }
 
   /* ── Site footer ── */
