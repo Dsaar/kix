@@ -1,6 +1,6 @@
 # 05 · Store data: data map, catalog seed and storefront data layer
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -193,9 +193,10 @@ Server cost when pages use this later: a category page is 2–3 sub-requests (ca
 - [x] 6. `deploy.mjs storefront --stack astro`, one `install.mjs`; delete `src/layouts/SiteLayout.astro` and `src/components/storefront/`. (check: deploy JSON lists `depsAdded`; `npm ls @wix/stores @wix/categories @wix/ecom @wix/redirects @wix/seo` resolves; no existing file changed in `git diff --stat` except `package.json` and `package-lock.json`)
   - *(result)* `depsAdded`: `@wix/stores`, `@wix/categories`, `@wix/ecom`, `@wix/redirects`, `@wix/seo`; `install.mjs` ran `npm install` (4 not in the lock), status 0, 155 packages. Resolved: `@wix/stores` 1.0.1016, `@wix/categories` 1.0.235, `@wix/ecom` 1.0.2727, `@wix/redirects` 1.0.134, `@wix/seo` 1.0.119; `astro` 5.18.2 and `@wix/astro` 2.75.5 unchanged. Deleted the deploy's `SiteLayout.astro` and `components/storefront/` (5 files).
 - [x] 7. Point the 8 importers and `mock.ts` at `src/wix/storefront/types`, delete `src/data/types.ts`. (check: `npm run check` passes)
-- [ ] 8. Smoke test: a temporary page calls `fetchCategories()`, `fetchCategoryBySlug('lifestyle')`, `fetchProductsByCategory(popular.id)`, `fetchProductBySlug('kix-meridian-premium')` and `searchCatalog({ search: 'high' })` on `npx astro dev --port 4321`, and prints counts and fields. Delete the page. (check: 11 categories, Lifestyle with parent Sports and 4 products, 4 popular products, Meridian at $159 with compare-at $185, 2 color choices with photos, 10 sizes, Design code modifier, 3 info sections; search returns the High models)
-- [ ] 9. `npm run build`. (check: passes; output shown)
-- [ ] 10. Close-out: Result, status, index, proposed AGENTS.md edits.
+- [x] 8. Smoke test: a temporary page calls `fetchCategories()`, `fetchCategoryBySlug('lifestyle')`, `fetchProductsByCategory(popular.id)`, `fetchProductBySlug('kix-meridian-premium')` and `searchCatalog({ search: 'high' })` on `npx astro dev --port 4321`, and prints counts and fields. Delete the page. (check: 11 categories, Lifestyle with parent Sports and 4 products, 4 popular products, Meridian at $159 with compare-at $185, 2 color choices with photos, 10 sizes, Design code modifier, 3 info sections; search returns the High models)
+  - *(result)* All as expected (Popular: Sandlot Suede $119, Orbit High $119, Nightshift High $189 was $220, Meridian $159 was $185; Court 1 Retro: empty gallery, null choice photos). Search for "high" returned the 4 High models but `total: 12`: the kit's `searchCatalog` counts with `filter` only and drops the search text (`catalog.ts` line 61). Also seen: info sections come back Care, Materials, Features (reverse of the catalog), and `breadcrumbs` is `[all-products]`, because Wix set each product's main category to All Products. The page was deleted; dev server stopped.
+- [x] 9. `npm run build`. (check: passes; output shown)
+- [x] 10. Close-out: Result, status, index, proposed AGENTS.md edits.
 
 ## Files
 
@@ -232,4 +233,21 @@ Server cost when pages use this later: a category page is 2–3 sub-requests (ca
 
 ## Result
 
-Filled at close-out.
+**Shipped.** Every element of the seven designs has a source or is listed as a gap (Data map above). The Kix site runs Wix Stores (Catalog V3) with the 12 Kix sneakers in USD: hex swatches with each colorway's photo linked (22 photos; Court 1 Retro none), catalog sizes, the optional 20-character Design code, three compare-at prices, 36 per-product info sections, and 11 categories with the catalog's slugs and nesting (5 sport images, Lifestyle's from Meridian Premium). Wix's 12 sample products are deleted. The kit's storefront data layer and hooks are in `src/wix/storefront/` and `src/hooks/storefront/`; `src/data/types.ts` is gone. `npm run check` and `npm run build` pass. No page changed; nothing was released.
+
+**Differed from the plan:**
+- Bulk Add Info Sections answered `429 {}` on back-to-back calls. The wrapper got backoff, pacing and a guard that skips the kit's `setupStore` once the products exist (a re-run would attach photos twice); photo checks moved to a read-back (`verify.mjs`).
+- Currency: the kit's `setSiteCurrency` (an undocumented `PATCH /site-properties/v4/properties`) set `paymentCurrency: USD`, yet products created right after it read ILS for minutes. After the documented Update Business Region (same value), all products read USD within about 3 minutes. I can't tell whether the second call or plain lag fixed it; next time, use Update Business Region and re-read the products.
+- Choice photos live in `choices[].media.items`, not `linkedMedia` (which stays empty). Not a problem; it's what the kit reads.
+
+**Found for later plans:**
+- Kit bug: `searchCatalog`'s `total` ignores the search text (counts the whole filtered catalog). The explore plan must not show `total` for a text search until the kit fixes it, or pass the search to the count via a documented field.
+- Each product's main category is All Products, so `ProductDetail.breadcrumbs` is `[All Products]`. The product plan sets `mainCategoryId` to the sport category (Update Product), or builds breadcrumbs from `categoryIds`.
+- Info sections read Care, Materials, Features. The product plan picks them by title, or reorders them with one Update Product per product.
+
+**Lessons:**
+- The kit's seed shares info sections by title and creates flat categories; nested categories with fixed slugs must exist before `setupStore`, which reuses them by name.
+- Wix bulk product endpoints rate-limit back-to-back calls (429 with an empty body); pace them.
+- A product's currency follows the site's after a delay; re-read products, not only Site Properties.
+
+**One-pass prompt:** "Map every design element to Wix Stores, CMS or Members with a gaps list; seed .seed/kix-catalog via the kit's storefront seed with a wrapper for nested categories, per-product info sections (paced) and slugs, currency via Update Business Region, delete Wix samples after I OK the list; deploy the storefront data layer and hooks only."
