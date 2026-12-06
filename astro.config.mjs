@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import wix from "@wix/astro";
 import wixPages from "@wix/astro-pages";
 
@@ -19,4 +19,13 @@ export default defineConfig({
   },
 
   output: "server",
+
+  // Public PostHog project values (not secrets): inlined into the browser snippet. Set with
+  // `wix env set`, pulled into .env.local with `wix env pull`.
+  env: {
+    schema: {
+      PUBLIC_POSTHOG_PROJECT_TOKEN: envField.string({ context: "client", access: "public", optional: true }),
+      PUBLIC_POSTHOG_HOST: envField.string({ context: "client", access: "public", default: "https://us.i.posthog.com" }),
+    },
+  },
 });

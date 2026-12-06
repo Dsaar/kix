@@ -22,8 +22,8 @@ const panelId = `account-menu-${crypto.randomUUID().slice(0, 8)}`;
 		hidden
 	/>
 	<Fragment slot="header">
-		<p class="menu-header-title" data-member-name>Your account</p>
-		<p class="menu-header-detail" data-member-email hidden></p>
+		<p class="menu-header-title ph-no-capture" data-member-name>Your account</p>
+		<p class="menu-header-detail ph-no-capture" data-member-email hidden></p>
 	</Fragment>
 	<a class="menu-item" href="/account">Account</a>
 	{/* Logout must be a native form POST: it redirects through Wix (docs: "Log out"). */}

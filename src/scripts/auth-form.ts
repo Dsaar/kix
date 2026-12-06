@@ -4,6 +4,7 @@
 
 import { signIn, signUp, verifyCode, type AuthResult } from './auth-client';
 import { APPROVAL_MESSAGE, errorMessage, type AuthForm, type AuthMessage } from './auth-messages';
+import { log, track } from './analytics';
 import { savePendingProfile } from './pending-profile';
 import { InvisibleCaptcha, VisibleCaptcha, loadRecaptcha } from './recaptcha';
 import { safeReturnTo } from './return-to';
@@ -215,7 +216,16 @@ function initVerify(card: HTMLElement, kind: AuthForm) {
 		}
 		setBusy(form, submit, true);
 		const result = await verifyCode(kind, value(form, 'verificationCode').trim());
-		if (result.status === 'redirecting') return; // navigating through Wix
+		if (result.status === 'redirecting') {
+			// Navigating through Wix: the code was accepted.
+			track(kind === 'create-account' ? 'user_signed_up' : 'user_signed_in', { method: 'email_code' });
+			return;
+		}
+		if (result.status === 'verify' || result.status === 'error') {
+			const errorCode = result.status === 'error' ? result.code : 'verificationFailed';
+			track('auth_failed', { form: kind, step: 'verify', error_code: errorCode });
+			log('warn', 'auth verification failed', { form: kind, error_code: errorCode });
+		}
 		setBusy(form, submit, false);
 		if (result.status === 'approval') showMessage(errorAlert, statusAlert, APPROVAL_MESSAGE);
 		// Asked for a code again: the one sent didn't match.
@@ -299,7 +309,16 @@ function initForm(form: HTMLFormElement) {
 				if (visible?.shown) visible.reset();
 			}
 		}
-		if (result.status === 'redirecting') return; // navigating through Wix: stay busy
+		if (result.status === 'redirecting') {
+			// Navigating through Wix: the credentials were accepted. Stay busy.
+			track(kind === 'create-account' ? 'user_signed_up' : 'user_signed_in', { method: 'password' });
+			log('info', 'auth credentials accepted', { form: kind, method: 'password' });
+			return;
+		}
+		if (result.status === 'error') {
+			track('auth_failed', { form: kind, step: 'credentials', error_code: result.code });
+			log('warn', 'auth credentials rejected', { form: kind, error_code: result.code });
+		}
 		setBusy(form, submit, false);
 
 		switch (result.status) {
@@ -329,7 +348,11 @@ function initForm(form: HTMLFormElement) {
 
 	// Continue with Google is a plain link to /api/auth/login?idp=google; ignore it mid-submit.
 	google?.addEventListener('click', (event) => {
-		if (form.hasAttribute('data-busy')) event.preventDefault();
+		if (form.hasAttribute('data-busy')) {
+			event.preventDefault();
+			return;
+		}
+		track('google_auth_clicked', { form: kind });
 	});
 
 	initVerify(card, kind);
@@ -358,6 +381,10 @@ export function initPostForms() {
 				invalid[0].focus();
 				return;
 			}
+			const postForm = form.dataset.postForm;
+			if (postForm === 'forgot-password' || postForm === 'reset') track('password_reset_requested', { source: postForm === 'reset' ? 'account' : 'forgot_password' });
+			else if (postForm === 'profile') track('profile_update_submitted');
+			else if (postForm === 'signout') track('user_signed_out', { source: 'account_page' });
 			setBusy(form, submit, true);
 			// readOnly inputs still post. Coming back through the back/forward cache: idle again.
 			window.addEventListener('pageshow', () => setBusy(form, submit, false), { once: true });

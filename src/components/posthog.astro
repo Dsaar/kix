@@ -1,0 +1,41 @@
+---
+// PostHog analytics snippet. is:inline keeps Astro from bundling it; values come from astro:env.
+// Privacy (AGENTS.md): no personal data. before_send strips query strings and hashes from every
+// URL property (PostHog's own masking skips $referrer), and elements showing a member's name or
+// email carry ph-no-capture.
+import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN } from 'astro:env/client';
+---
+<script is:inline define:vars={{ apiKey: PUBLIC_POSTHOG_PROJECT_TOKEN, apiHost: PUBLIC_POSTHOG_HOST, isDev: import.meta.env.DEV }}>
+  // POSTHOG_BROWSER_SNIPPET_START
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys getNextSurveyStep onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  // POSTHOG_BROWSER_SNIPPET_END
+  // Leave the client uninitialized when the token is missing instead of passing an empty or placeholder key.
+  if (apiKey && apiKey.trim()) {
+    posthog.init(apiKey, {
+      api_host: apiHost,
+      defaults: '2026-08-30',
+      mask_personal_data_properties: true,
+      before_send: function (event) {
+        if (!event) return null;
+        var URL_KEYS = ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer'];
+        ['properties', '$set', '$set_once'].forEach(function (bag) {
+          var props = event[bag];
+          if (!props) return;
+          URL_KEYS.forEach(function (key) {
+            if (typeof props[key] === 'string') props[key] = props[key].split(/[?#]/)[0];
+          });
+        });
+        return event;
+      },
+      // Capture uncaught errors and unhandled promise rejections as $exception events
+      capture_exceptions: true,
+      // Structured logs sent with posthog.logger (see scripts/analytics.ts). Console output is not forwarded.
+      logs: {
+        serviceName: 'kix-web',
+        environment: isDev ? 'development' : 'production'
+      }
+    })
+  } else if (isDev) {
+    console.error('PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once PUBLIC_POSTHOG_PROJECT_TOKEN is configured')
+  }
+</script>

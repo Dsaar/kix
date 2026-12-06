@@ -61,7 +61,8 @@ const memberSince = member.memberSince
 
 <Layout title="Account | Kix" description="Your Kix account." noindex>
 	<Header layout="page" />
-	<main class="account">
+	{/* ph-no-capture: PostHog never records this page's names and email (autocapture or replay). */}
+	<main class="account ph-no-capture">
 		<div class="account-head">
 			<h1 class="page-title">Account</h1>
 		</div>
