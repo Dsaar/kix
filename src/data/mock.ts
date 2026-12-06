@@ -4,7 +4,7 @@
 
 import { stockImage } from './image-credits';
 import type { Perk, Slide } from './content-types';
-import type { Category, ProductOption, ProductSummary } from './types';
+import type { Category, ProductOption, ProductSummary } from '../wix/storefront/types';
 
 function product(fields: Pick<ProductSummary, 'id' | 'slug' | 'name' | 'price'> & Partial<ProductSummary>): ProductSummary {
 	return {

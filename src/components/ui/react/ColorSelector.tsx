@@ -1,6 +1,6 @@
 // React twin of ../ColorSelector.astro — same classes; keep them in step.
 import type { CSSProperties } from 'react';
-import type { ProductOption } from '../../../data/types';
+import type { ProductOption } from '../../../wix/storefront/types';
 
 interface Props {
 	name: string;
