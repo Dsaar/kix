@@ -1,6 +1,6 @@
 # 06 · Home page on Wix data, with product and promotion click tracking
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -93,8 +93,8 @@ The home page (`/`) reads everything it shows from Wix: the five Shop by Categor
 - [x] 8. `ProductCard` bag link and `data-product-*`; `PromoCarousel` `data-promotion-*`; `home-tracking.ts`. (check: `npm run check`; the design-system sheet's cards still render the bag icon at 24/36/40 px)
 - [x] 9. Capture test in headless Chrome via the DevTools protocol on `npx astro dev --port 4321`: click a New Arrivals card, a Popular bag button, a hero CTA, a banner CTA (navigation blocked so the page stays), and record requests to the PostHog host. (check: 4 requests whose decoded bodies hold `product_clicked` ×2 with the right `list`/`position`/`target` and `promotion_clicked` ×2 with `placement`/`position`; no `$referrer` with a query string; no email anywhere in the bodies)
 - [x] 10. Design check at 1440 and 390 (screenshots), compare with the design, list every difference, fix, repeat. (check: differences listed are only photos, product names/prices, the sale badge, missing stars and perks)
-- [ ] 11. `npm run build`. (check: passes; output shown)
-- [ ] 12. Close-out: Result, status, index, proposed AGENTS.md edits (CMS vertical in "Who owns what", the `Slides` collection, the event catalog).
+- [x] 11. `npm run build`. (check: passes; output shown)
+- [x] 12. Close-out: Result, status, index, proposed AGENTS.md edits (CMS vertical in "Who owns what", the `Slides` collection, the event catalog).
 
 ## Files
 
@@ -130,4 +130,19 @@ The home page (`/`) reads everything it shows from Wix: the five Shop by Categor
 
 ## Result
 
-Filled at close-out.
+**Shipped.** `/` reads everything from Wix: the hero and banner carousels from the new CMS `Slides` collection (8 items, public read, seeded by the kit's `seed-cms.mjs` with 8 catalog photos uploaded), the five Sports tiles with their Wix images, New Arrivals (3) and Popular (4) from their curated categories, at Wix prices. It makes 7 sub-requests in two parallel waves (`src/server/home-data.ts`). A failed read hides its section; if every store read fails, an alert shows instead. Product cards and their bag links send `product_clicked`, and slide CTAs send `promotion_clicked`, through one typed `track()` with an `EventMap` catalog. The PostHog setup is committed: identify by member id only, `ph-no-capture` on member name and email, `mask_personal_data_properties`, URL stripping in `before_send`, and values from `astro:env` set in Wix env. `npm run check` and `npm run build` pass. Nothing released.
+
+**Differed from the plan:**
+- `before_send` strips the query and hash from **every absolute URL at any depth**, not only the four named keys. The capture test found the entry URL's query (an email in the test) in `$session_entry_url` and in nested web-vitals properties (`navigationURL`, `$current_url`).
+- Added `ph-no-capture` to the account menu's name and email and to `/account`'s `<main>`. Autocapture records element text, and replay records the page; the plan had covered only event properties.
+- Prices drop Wix's `.00` (`$139.00` → `$139`) in `ProductCard`, to match the design. Other amounts show as Wix formats them.
+- The desktop banner photo uses `object-fit: contain`. A square photo cover-fitted into the wide, short banner cut through the shoe. The hero keeps `cover` (its frame is taller).
+
+**Lessons:**
+- PostHog drops every event from a `HeadlessChrome` user agent as a bot (console warning). Capture tests override the UA with `Network.setUserAgentOverride`.
+- CDP's Network domain shows `sendBeacon` requests with empty bodies. Wrap `navigator.sendBeacon` with `Page.addScriptToEvaluateOnNewDocument` to read payloads.
+- PostHog copies the landing URL into session properties (`$session_entry_url`) and web-vitals payloads, so masking must walk nested values, not a key list.
+- `Page.navigate`'s `referrer` didn't reach PostHog (`$direct`). Navigate from a real page instead.
+- The kit's CMS vertical deploys alongside storefront without touching shared files; its seed reports `itemsInCollection` as a built-in verify.
+
+**One-pass prompt:** "Wire the home page to Wix: Sports subcategories, the new-arrivals and popular categories, and a CMS Slides collection seeded via the kit's CMS vertical from catalog photos. Bag button links to the product page. Track product_clicked and promotion_clicked through a typed PostHog event catalog; identify by id only; strip queries from every URL in before_send at any depth; ph-no-capture on member name/email; test with a non-headless UA and a sendBeacon wrapper."

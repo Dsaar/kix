@@ -9,4 +9,4 @@ One line per plan. THe agent adds a line when it writes a plan and updates the s
 | 03 | [Sign in and create account](03-sign-in-and-create-account.md) | done |
 | 04 | [Members sign-in, account menu and account page](04-members-sign-in.md) | done |
 | 05 | [Store data: data map, catalog seed and storefront data layer](05-store-data.md) | done |
-| 06 | [Home page on Wix data, with click tracking](06-home-wix-data.md) | approved |
+| 06 | [Home page on Wix data, with click tracking](06-home-wix-data.md) | done |
