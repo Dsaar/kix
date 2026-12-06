@@ -30,7 +30,7 @@ const { title, id, list, href, products, size, tiles, class: className } = Astro
 			<ul class:list={[size === 'lg' ? 'home-scroll-row home-arrivals' : 'home-popular']}>
 				{products.map((product, i) => (
 					<li>
-						<ProductCard product={product} size={size} tile={tiles[i % tiles.length]} />
+						<ProductCard product={product} size={size} tile={tiles[i % tiles.length]} list={list} position={i + 1} />
 					</li>
 				))}
 			</ul>

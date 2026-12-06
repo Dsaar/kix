@@ -1,4 +1,5 @@
 ---
+import type { ProductList } from '../../scripts/analytics';
 import type { ProductSummary } from '../../wix/storefront/types';
 import Badge from './Badge.astro';
 import Icon from './Icon.astro';
@@ -19,11 +20,14 @@ interface Props {
 	/** Average review rating. Omit when there is no review data: no stars are shown. */
 	rating?: number;
 	href?: string;
+	/** Analytics: the row this card sits in, and its 1-based position (product_clicked). Omit off-row. */
+	list?: ProductList;
+	position?: number;
 	/** Layout classes only. */
 	class?: string;
 }
 
-const { product, tile = 'sand', size = 'sm', rating, href = `/products/${product.slug}`, class: className } = Astro.props;
+const { product, tile = 'sand', size = 'sm', rating, href = `/products/${product.slug}`, list, position, class: className } = Astro.props;
 
 // Prices are formatted strings ("$229"). Bad or missing data must never break the page:
 // no price → no price row; a sale only counts when both prices read as numbers.
@@ -33,17 +37,30 @@ const onSale = hasPrice && typeof product.compareAtPrice === 'string' && product
 const ratio = onSale ? amount(product.price) / amount(product.compareAtPrice) : NaN;
 const discount = Number.isFinite(ratio) ? Math.round((1 - ratio) * 100) : 0;
 const badge = onSale && discount > 0 ? `${discount}% off` : product.ribbon;
+// Wix formats whole prices with cents ("$229.00"); the design shows "$229". Other amounts stay as Wix wrote them.
+const shown = (price: string | null) => price?.replace(/\.00(?!\d)/, '') ?? '';
+// Each Kix shoe needs a color and a size, so the bag control opens the product page to pick them.
+const tracking = list
+	? {
+			'data-product-id': product.id,
+			'data-product-slug': product.slug,
+			'data-product-name': product.name,
+			'data-product-list': list,
+			'data-product-position': position,
+			'data-product-on-sale': String(onSale),
+		}
+	: {};
 const addIcon = { sm: 14, md: 18, lg: 20 }[size];
 const photo = { sm: [360, 288], md: [640, 640], lg: [840, 747] }[size];
 ---
 
-<article class:list={['product-card', `product-card-${size}`, className]}>
+<article class:list={['product-card', `product-card-${size}`, className]} {...tracking}>
 	<div class:list={['product-card-media', `tile-${tile}`]}>
 		<Photo src={product.imageUrl} alt={product.name} width={photo[0]} height={photo[1]} />
 		{badge && <Badge tone="card" class="product-card-badge">{badge}</Badge>}
-		<button type="button" class="product-card-add" aria-label={`Add ${product.name} to bag`}>
+		<a class="product-card-add" href={href} aria-label={`Choose a size for ${product.name}`} data-product-target="bag_button">
 			<Icon name="shopping-bag" size={addIcon} />
-		</button>
+		</a>
 	</div>
 	<div class="product-card-body">
 		<h3 class="product-card-name">
@@ -54,14 +71,14 @@ const photo = { sm: [360, 288], md: [640, 640], lg: [840, 747] }[size];
 				<p class="product-card-price">
 					{onSale ? (
 						<>
-							<span class="product-card-price-sale">{product.price}</span>
+							<span class="product-card-price-sale">{shown(product.price)}</span>
 							<s class="product-card-price-compare">
 								<span class="sr-only">Was </span>
-								{product.compareAtPrice}
+								{shown(product.compareAtPrice)}
 							</s>
 						</>
 					) : (
-						<span>{product.price}</span>
+						<span>{shown(product.price)}</span>
 					)}
 				</p>
 			)

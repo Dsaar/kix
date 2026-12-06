@@ -1,8 +1,8 @@
 ---
 // PostHog analytics snippet. is:inline keeps Astro from bundling it; values come from astro:env.
 // Privacy (AGENTS.md): no personal data. before_send strips query strings and hashes from every
-// URL property (PostHog's own masking skips $referrer), and elements showing a member's name or
-// email carry ph-no-capture.
+// absolute URL in an event (PostHog's own masking skips $referrer and $session_entry_url), and
+// elements showing a member's name or email carry ph-no-capture.
 import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN } from 'astro:env/client';
 ---
 <script is:inline define:vars={{ apiKey: PUBLIC_POSTHOG_PROJECT_TOKEN, apiHost: PUBLIC_POSTHOG_HOST, isDev: import.meta.env.DEV }}>
@@ -15,15 +15,19 @@ import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN } from 'astro:env/cli
       api_host: apiHost,
       defaults: '2026-08-30',
       mask_personal_data_properties: true,
+      // Strip the query string and hash from every absolute URL in the event, at any depth
+      // ($current_url, $referrer, $session_entry_url, web-vitals navigation URLs, $set_once…).
       before_send: function (event) {
         if (!event) return null;
-        var URL_KEYS = ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer'];
+        var clean = function (value, depth) {
+          if (typeof value === 'string') return /^https?:\/\//i.test(value) ? value.split(/[?#]/)[0] : value;
+          if (value && typeof value === 'object' && depth < 4) {
+            for (var key in value) value[key] = clean(value[key], depth + 1);
+          }
+          return value;
+        };
         ['properties', '$set', '$set_once'].forEach(function (bag) {
-          var props = event[bag];
-          if (!props) return;
-          URL_KEYS.forEach(function (key) {
-            if (typeof props[key] === 'string') props[key] = props[key].split(/[?#]/)[0];
-          });
+          if (event[bag]) clean(event[bag], 0);
         });
         return event;
       },
