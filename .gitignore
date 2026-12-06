@@ -29,3 +29,6 @@ pnpm-debug.log*
 
 # wix-headless-kit install marker
 .install-exit
+
+# Kix catalog export, seed inputs and scripts (large, never committed)
+.seed/
