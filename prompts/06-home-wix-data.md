@@ -138,10 +138,12 @@ The home page (`/`) reads everything it shows from Wix: the five Shop by Categor
 - Prices drop Wix's `.00` (`$139.00` → `$139`) in `ProductCard`, to match the design. Other amounts show as Wix formats them.
 - The desktop banner photo uses `object-fit: contain`. A square photo cover-fitted into the wide, short banner cut through the shoe. The hero keeps `cover` (its frame is taller).
 
+- **After the release:** the live capture test once found the test email inside a `$$heatmap` event, whose `$heatmap_data` is keyed by page URL (with its query). `before_send` now strips URL keys too. Verified by calling `before_send` on a heatmap-shaped event and by a real `$$heatmap` flush on dev, then released again.
+
 **Lessons:**
 - PostHog drops every event from a `HeadlessChrome` user agent as a bot (console warning). Capture tests override the UA with `Network.setUserAgentOverride`.
 - CDP's Network domain shows `sendBeacon` requests with empty bodies. Wrap `navigator.sendBeacon` with `Page.addScriptToEvaluateOnNewDocument` to read payloads.
-- PostHog copies the landing URL into session properties (`$session_entry_url`) and web-vitals payloads, so masking must walk nested values, not a key list.
+- PostHog copies the landing URL into session properties (`$session_entry_url`), web-vitals payloads and heatmap keys, so masking must walk nested values *and keys*, not a key list. Heatmaps flush on a timer: wait about 20 s in capture tests.
 - `Page.navigate`'s `referrer` didn't reach PostHog (`$direct`). Navigate from a real page instead.
 - The kit's CMS vertical deploys alongside storefront without touching shared files; its seed reports `itemsInCollection` as a built-in verify.
 

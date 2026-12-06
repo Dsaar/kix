@@ -15,14 +15,24 @@ import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN } from 'astro:env/cli
       api_host: apiHost,
       defaults: '2026-08-30',
       mask_personal_data_properties: true,
-      // Strip the query string and hash from every absolute URL in the event, at any depth
-      // ($current_url, $referrer, $session_entry_url, web-vitals navigation URLs, $set_once…).
+      // Strip the query string and hash from every absolute URL in the event, at any depth, in
+      // values ($current_url, $referrer, $session_entry_url, web-vitals URLs, $set_once…) and in
+      // keys ($$heatmap's $heatmap_data is keyed by page URL).
       before_send: function (event) {
         if (!event) return null;
+        var isUrl = function (text) { return /^https?:\/\//i.test(text); };
+        var strip = function (text) { return text.split(/[?#]/)[0]; };
         var clean = function (value, depth) {
-          if (typeof value === 'string') return /^https?:\/\//i.test(value) ? value.split(/[?#]/)[0] : value;
+          if (typeof value === 'string') return isUrl(value) ? strip(value) : value;
           if (value && typeof value === 'object' && depth < 4) {
-            for (var key in value) value[key] = clean(value[key], depth + 1);
+            Object.keys(value).forEach(function (key) {
+              var cleaned = clean(value[key], depth + 1);
+              var safeKey = isUrl(key) ? strip(key) : key;
+              if (safeKey === key) { value[key] = cleaned; return; }
+              delete value[key];
+              var existing = value[safeKey];
+              value[safeKey] = Array.isArray(existing) && Array.isArray(cleaned) ? existing.concat(cleaned) : cleaned;
+            });
           }
           return value;
         };
