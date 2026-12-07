@@ -1603,10 +1603,16 @@
   .listing-title {
     font-family: var(--font-display);
     font-stretch: var(--font-stretch-condensed);
-    font-size: var(--text-h1);
-    line-height: var(--text-h1--line-height);
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
     font-weight: 700;
     text-transform: uppercase;
+  }
+  @media (width >= 48rem) {
+    .listing-title {
+      font-size: var(--text-h1);
+      line-height: var(--text-h1--line-height);
+    }
   }
   .side-title {
     font-family: var(--font-display);
