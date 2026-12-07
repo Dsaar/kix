@@ -9,7 +9,21 @@ import wixHostingAdapter from "@wix/astro-wix-hosting-adapter";
 
 // https://astro.build/config
 export default defineConfig({
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // The product 3D viewer is imported lazily; without pre-bundling, the dev server discovers these on
+    // first use and reloads mid-request (plan 09).
+    optimizeDeps: {
+      include: [
+        'three',
+        '@react-three/fiber',
+        'three/examples/jsm/loaders/GLTFLoader.js',
+        'three/examples/jsm/libs/meshopt_decoder.module.js',
+        'three/examples/jsm/controls/OrbitControls.js',
+        'three/examples/jsm/environments/RoomEnvironment.js',
+      ],
+    },
+  },
   integrations: [wix(), wixPages(), react()],
   security: { checkOrigin: false },
   adapter: wixHostingAdapter(),

@@ -129,7 +129,8 @@ On `/products/<slug>`, a shopper presses the "3D" pill on the photo or the "3D V
 ## Steps
 
 - [x] 1. Add this plan to `prompts/README.md`; on approval, set `approved`. (check: the index lists 09)
-- [ ] 2. Install `three`, `@react-three/fiber@^8.18.0`, `@types/three`; add `vite.optimizeDeps.include`. (check: `npm ls three @react-three/fiber react` shows one copy of each, R3F 8.18.x, no peer warnings; `npm run check` passes)
+- [x] 2. Install `three`, `@react-three/fiber@^8.18.0`, `@types/three`; add `vite.optimizeDeps.include`. (check: `npm ls three @react-three/fiber react` shows one copy of each, R3F 8.18.x, no peer warnings; `npm run check` passes)
+  - *(result)* `npm ls`: react 18.3.1, @react-three/fiber 8.18.0, three 0.187.0, @types/three 0.187.0, each deduped to one copy; no peer warnings. npm re-sorted `package.json`'s dependency keys. `npm run check` 0 errors (137 files).
 - [ ] 3. `product-model.ts` and wave-1 read; `model` reaches the island. (check: `npm run check`; `curl` dev: `/products/kix-court-1-retro` HTML has the island prop with a `static.wixstatic.com/3d/` URL and 2 presets; a slug whose row I fake as invalid in a unit run of `validateModel` → null; sub-request count in the file's header comment updated)
 - [ ] 4. Analytics: `EventMap` events, `viewed_3d`, `reportError()`, `useProduct3dTracking`. (check: `npm run check`)
 - [ ] 5. `ShoeViewer.tsx` and the island wiring (pill, thumbnail, arrows, loading, boundary, fallbacks, aria). (check on CDP, Chrome with `--use-angle=swiftshader --enable-unsafe-swiftshader`:
