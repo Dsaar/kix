@@ -1,6 +1,6 @@
 # 07 · Explore page: category pages with filters, search and tracking
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -119,8 +119,9 @@ New tokens (proposed): `--size-range-thumb: 12px`, `--size-range-track: 2px`, `-
   - *(result)* Decoded PostHog batches (gzip `sendBeacon` bodies, UA overridden), in order: `product_list_viewed` (4, filters off) → `product_list_filtered` price (3, max 165) → color (2, [Purple]) → search (1, has_search) → reload: `product_list_viewed` (1, filters on) → `product_clicked` (list category, position 1) → clear (4) → search (0) → clear (4). Neither typed word ("orbit" outside the product slug/name, "zzqx") nor any URL with a query appears in any payload. Home: `product_clicked` (new_arrivals) and `promotion_clicked` (hero) still sent. Two runs identical.
 - [x] 7. Design check at 1440 and 390 (screenshots of `/category/lifestyle`), compare with the design, list every difference, fix, repeat. (check: the remaining differences are only the listed ones: brand marks, product data and photos, no stars, the price labels, the header divider, family swatches)
   - *(result)* Pass 1 at 390: the 2-column cards put name and price on one line, wrapping "KIX MERIDIAN PREMIUM" to three lines and squeezing the sale price, and the 40px heading took two lines. Fixed: explore cards stack name over price below the 3-column grid (64rem), and `.listing-title` is `--text-h2` on phones, `--text-h1` from 48rem. Pass 2 matches. The phone's Filter disclosure opens on a filtered link and toggles closed. Remaining differences at 1440 (estimated from the image unless noted): the Kix wordmark sits in the shared full-width header, so the sidebar divider starts below it, not at the top; the nav says MEMBERSHIP (existing) and no nav item is active on sport pages (one category per page); product names, prices, photos and the placeholder are catalog data; no stars or review counts; the price labels show the category's real bounds ($69/$229) where the design shows $40/$450; 7 family swatches for Lifestyle instead of 15 generic ones; Meridian Premium shows its sale price and "14% off" badge (plan 06's flag); tiles are larger because the grid stretches (your scale choice); a Clear filters button appears under the filters when any are active (not in the design).
-- [ ] 8. `npm run build`. (check: passes; output shown)
-- [ ] 9. Close-out: Result, status, index, proposed AGENTS.md edits (explore routes, color families, the explore event catalog, the server URL-filter rule).
+- [x] 8. `npm run build`. (check: passes; output shown)
+  - *(result)* Exit 0; `astro check` 131 files, 0 errors, 0 warnings. Vite warns that `ExploreView` is 568 kB raw (47.6 kB gzip): the browser-side Wix Stores SDK the kit's store queries with.
+- [x] 9. Close-out: Result, status, index, proposed AGENTS.md edits (explore routes, color families, the explore event catalog, the server URL-filter rule).
 
 ## Files
 
@@ -158,4 +159,30 @@ New tokens (proposed): `--size-range-thumb: 12px`, `--size-range-track: 2px`, `-
 
 ## Result
 
-Filled at close-out.
+**Shipped.** `/category/<slug>` (all 11 categories, the kit's owner-editable SEO pieces, a real 404 for unknown slugs) and `/shop` render the explore design on live Wix data:
+- the five sports with their counts in the sidebar;
+- a price range over the category's real bounds;
+- 11 color families as swatches;
+- name search, and a 3-column grid (2 on phones) of our product card;
+- loading, dimmed, empty, no-match and error states, and load more.
+
+The kit's shop store runs every query and writes the selection into the address (`?min&max&q&choice`). The server reads the same address, so a shared link arrives filtered. Men/Women/Kids in the header and footer now link to their category pages. The store's Color option has 11 family choices, with each of the 24 colorways linked to one. PostHog receives `product_list_viewed`, `product_list_filtered` (after results arrive, with the true count), `product_list_paged` and `product_clicked` (now also from the grid), with no typed text and no URL queries. `npm run check` and `npm run build` pass. Nothing released.
+
+**Differed from the plan:**
+- The color families were set through the Wix MCP's `ExecuteWixAPI` (one idempotent function; source in `.seed/scripts/color-families.js`) rather than a CLI-token script. The calls are the same documented ones.
+- The server reads the category's facets on every load, not only for a color in the URL. The slider and swatches are in the first paint, disabled until the store's own facets load.
+- **The kit's `loading` flag can't detect a query in flight.** The store marks a selection current before its response arrives, so `loading` is false during every query. The island instead watches the products array, which every response replaces.
+- **A shared link with a color family** made the store's first query run before its facets loaded. It couldn't expand the family and briefly showed "No sneakers match". The island keeps the server's results until the store re-queries.
+- **Malformed bounds** (`?min=200&max=100`) made the store throw on every Try again. `explore-url.ts` (shared with the server) now cleans them out of the address before the store reads it.
+- Phones: the cards stack name over price and the heading uses `--text-h2` (from the 390 comparison).
+- The footer's gender links also moved to `/category/*`. A "Clear filters" button sits under the filters when any are active.
+
+**Lessons:**
+- With the kit's shop store, judge a pending query by `products` identity, not `loading`. `loading` is only true before `start()`.
+- The store expands linked choices (Wix color groups) only after its facets load, so a URL picking a primary choice needs the server's expanded first page, and the island has to hold it.
+- Wix ignores a malformed category id in Search Products (0 results, no error). To test an error state, block the request in CDP (`Network.setBlockedURLs`).
+- PostHog `sendBeacon` bodies are gzip `{ batch: [...] }`. Wix's own `frog.wix.com` beacons go through the same wrapper and should be skipped.
+- Every page carries a second, Wix-injected `<title wix-seo-tag>` (already true on home and sign-in).
+- Running `astro check` while `astro dev` runs re-optimizes Vite deps, and islands fail to hydrate ("504 Outdated Optimize Dep") until the dev server restarts.
+
+**One-pass prompt:** "Build /category/[slug] and /shop from the explore design on the kit's useShop. Our own sidebar: sports with counts, a two-handle price slider committing on change, and color families made by linking the Color option's colorways to family choices in Wix. Search on submit. Server-render the URL's filters with facets. Detect in-flight queries by products identity, not `loading`. Hold the server results until the store's facets load when a linked color is in the URL. Clean bad bounds from the URL before start. Track list viewed, filtered (after results, with the count), paged and product clicks, without search text."
