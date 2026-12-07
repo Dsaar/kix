@@ -179,6 +179,8 @@ The kit's shop store runs every query and writes the selection into the address 
 
 **After close-out:** you asked for an "All" option. The sidebar list now opens with "All (n)" → `/shop`, highlighted there. n is every visible product, unaffected by filters: one extra unfiltered search + count on category pages and filtered `/shop` (at most 10 sub-requests), or the page's own total on an unfiltered `/shop`.
 
+**Court 1 Retro photos (after close-out):** at your request, the two catalog photos withheld in plan 05 were uploaded and linked to their colorways with the kit's seed functions (`.seed/scripts/court1-photos.mjs`), as a deliberate exception to the no-real-brand-designs rule. Read-back: gallery of 2 (Team Red / White main), each colorway linked, all 20 variants carry their colorway's photo. Home, Lifestyle, Men and New Arrivals now show the photo instead of the placeholder.
+
 **Lessons:**
 - With the kit's shop store, judge a pending query by `products` identity, not `loading`. `loading` is only true before `start()`.
 - The store expands linked choices (Wix color groups) only after its facets load, so a URL picking a primary choice needs the server's expanded first page, and the island has to hold it.
