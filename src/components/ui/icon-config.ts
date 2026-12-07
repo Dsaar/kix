@@ -38,4 +38,5 @@ export type IconName =
   | 'circle-exclamation-point'
   | 'info'
   | 'box'
-  | 'maximize';
+  | 'maximize'
+  | 'image';

@@ -35,6 +35,7 @@ import {
   Info,
   Box,
   Maximize,
+  Image as ImageIcon,
   type LucideIcon,
 } from 'lucide-react';
 import type { IconName } from '../icon-config';
@@ -75,4 +76,5 @@ export const icons: Record<IconName, LucideIcon> = {
   'info': Info,
   'box': Box,
   'maximize': Maximize,
+  'image': ImageIcon,
 };

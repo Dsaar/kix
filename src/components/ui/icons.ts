@@ -36,6 +36,7 @@ import CircleExclamationPoint from '@lucide/astro/icons/circle-exclamation-point
 import Info from '@lucide/astro/icons/info';
 import Box from '@lucide/astro/icons/box';
 import Maximize from '@lucide/astro/icons/maximize';
+import ImageIcon from '@lucide/astro/icons/image';
 import type { IconName } from './icon-config';
 
 export const icons: Record<IconName, typeof Search> = {
@@ -74,5 +75,6 @@ export const icons: Record<IconName, typeof Search> = {
   'info': Info,
   'box': Box,
   'maximize': Maximize,
+  'image': ImageIcon,
 };
 

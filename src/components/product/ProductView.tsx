@@ -1,9 +1,10 @@
-// Product page island (plan 08): gallery, buy column, About This Product and Product Details, on
+// Product page island (plan 08; 3D view, plan 09): gallery, buy column, About This Product and Product Details, on
 // the kit's useProductDetail. Selection, variant resolution, canAdd and the add itself all go
 // through the hook; this file only decides how they look. Rendered on the server too (client:load
 // SSRs), so nothing in the render path may throw.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useProductDetail } from '../../hooks/storefront/useProductDetail';
+import type { Viewer3dFailure } from '../../scripts/analytics';
 import type { ProductPageView } from '../../server/product-data';
 import type { ProductModel } from '../../server/product-model';
 import type { ProductDetail } from '../../wix/storefront/types';
@@ -15,7 +16,9 @@ import { Icon } from '../ui/react/Icon';
 import { IconButton } from '../ui/react/IconButton';
 import { SizeSelector } from '../ui/react/SizeSelector';
 import { ThumbnailStrip, type ThumbItem } from '../ui/react/ThumbnailStrip';
+import { useProduct3dTracking } from './useProduct3dTracking';
 import { useProductTracking } from './useProductTracking';
+import { Viewer3dBoundary } from './Viewer3dBoundary';
 
 interface Props {
 	product: ProductDetail;
@@ -24,7 +27,44 @@ interface Props {
 	model: ProductModel | null;
 }
 
-const NO_3D = "3D view isn't available yet";
+const NO_3D = "3D view isn't available for this shoe";
+
+// three.js loads only when a shopper opens the 3D view, and never in the server build.
+const loadViewer = () => import('./ShoeViewer');
+const ShoeViewer = import.meta.env.SSR ? null : lazy(loadViewer);
+
+type StageMode = 'photos' | 'loading' | '3d';
+
+/** One plain line per fallback; the photos always come back. */
+const FAILURE_COPY: Record<Viewer3dFailure, string> = {
+	webgl_unavailable: '3D view needs WebGL, which this browser has turned off. Here are the photos.',
+	load_failed: "We couldn't load the 3D view. Here are the photos.",
+	context_lost: '3D view stopped. Here are the photos.',
+	render_error: "We couldn't load the 3D view. Here are the photos.",
+};
+
+let webglChecked: boolean | null = null;
+/** A throwaway context, released at once; the answer is cached for the page. */
+function hasWebGL(): boolean {
+	if (webglChecked !== null) return webglChecked;
+	try {
+		const canvas = document.createElement('canvas');
+		const gl = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGLRenderingContext | null;
+		gl?.getExtension('WEBGL_lose_context')?.loseContext();
+		webglChecked = gl !== null;
+	} catch {
+		webglChecked = false;
+	}
+	return webglChecked;
+}
+
+/** What a thrown viewer error means: its code chunk failed, WebGL couldn't start, or a render bug. */
+function failureOf(error: unknown): Viewer3dFailure {
+	const message = error instanceof Error ? error.message : String(error);
+	if (/dynamically imported module|importing a module script|module script failed|loading chunk/i.test(message)) return 'load_failed';
+	if (/webgl/i.test(message) && /context/i.test(message)) return 'webgl_unavailable';
+	return 'render_error';
+}
 
 /** Same media file regardless of the size/crop part of a Wix static URL. */
 const mediaKey = (url: string) => url.split('/v1/')[0];
@@ -59,6 +99,16 @@ export default function ProductView({ product, view, model }: Props) {
 	const openerRef = useRef<HTMLElement | null>(null);
 	const sizesRef = useRef<HTMLDivElement>(null);
 	const tracking = useProductTracking(p, view);
+	const tracking3d = useProduct3dTracking(p, view);
+
+	// 3D view (plan 09): shown in the photo tile; the photo stays underneath until the first frame.
+	const [mode, setMode] = useState<StageMode>('photos');
+	const [failure, setFailure] = useState<Viewer3dFailure | null>(null);
+	const [webglOff, setWebglOff] = useState(false);
+	const [turn, setTurn] = useState(0);
+	/** Remounts the viewer (and its boundary) on each open, so a retry starts clean. */
+	const [attempt, setAttempt] = useState(0);
+	const can3d = model !== null && !webglOff;
 
 	// The page opens on the colorway in the main photo (rendered checked on the server too).
 	useEffect(() => {
@@ -74,11 +124,51 @@ export default function ProductView({ product, view, model }: Props) {
 	const shownColor = shownUrl ? colorOf(shownUrl) : null;
 	const photoAlt = shownColor ? `${p.name} in ${shownColor}` : p.name;
 
+	const note3d = !model ? NO_3D : webglOff ? FAILURE_COPY.webgl_unavailable : undefined;
 	const thumbs: ThumbItem[] = [
 		...gallery.map((url, i) => ({ key: String(i), label: colorOf(url) ?? `Photo ${i + 1} of ${gallery.length}`, imageUrl: url })),
-		{ key: '3d', label: '3D View', icon: 'box' as const, disabled: true, note: NO_3D },
+		{ key: '3d', label: '3D View', icon: 'box' as const, disabled: !can3d, note: note3d },
 	];
 	const step = (by: number) => setPhotoIndex((currentIndex + by + gallery.length) % gallery.length);
+	const pickedName = pickedColor?.name ?? null;
+
+	function open3d(source: 'button' | 'thumbnail') {
+		if (!model || mode !== 'photos') return;
+		setFailure(null);
+		if (!hasWebGL()) {
+			setWebglOff(true);
+			setFailure('webgl_unavailable');
+			tracking3d.failed('webgl_unavailable', pickedName);
+			return;
+		}
+		tracking3d.opened(source, pickedName);
+		setTurn(0);
+		setAttempt((n) => n + 1);
+		setMode('loading');
+	}
+
+	function turnShoe(by: number) {
+		setTurn((t) => t + by);
+		tracking3d.interacted('arrow');
+	}
+
+	/** Start fetching the viewer's code (not the model) when the shopper reaches for 3D. */
+	function prefetchViewer() {
+		if (can3d) loadViewer().catch(() => {});
+	}
+
+	function close3d(via: 'button' | 'thumbnail') {
+		if (mode === 'photos') return;
+		tracking3d.closed(via);
+		setMode('photos');
+	}
+
+	function fail3d(reason: Viewer3dFailure, error: unknown) {
+		tracking3d.failed(reason, pickedName, error);
+		if (reason === 'webgl_unavailable') setWebglOff(true);
+		setFailure(reason);
+		setMode('photos');
+	}
 
 	const compare = d.compareAtPrice;
 	const ratio = compare ? amount(d.price) / amount(compare) : NaN;
@@ -93,6 +183,8 @@ export default function ProductView({ product, view, model }: Props) {
 
 	function pick(optionId: string, choiceId: string, isColor: boolean) {
 		if (isColor) setPhotoIndex(null);
+		if (isColor && mode === '3d' && choiceId !== pickedColor?.choiceId)
+			tracking3d.colorChanged(colorGroup?.choices.find((c) => c.choiceId === choiceId)?.name ?? null);
 		setAdded(false);
 		setGuide(false);
 		d.selectOption(optionId, choiceId);
@@ -109,7 +201,7 @@ export default function ProductView({ product, view, model }: Props) {
 		try {
 			await d.add();
 			setAdded(true);
-			tracking.added(d, false);
+			tracking.added(d, tracking3d.wasShown());
 		} catch {
 			// The hook recorded d.error; the Alert below shows it.
 		}
@@ -128,12 +220,16 @@ export default function ProductView({ product, view, model }: Props) {
 						name="product-photo"
 						label="Product photos"
 						items={thumbs}
-						value={String(currentIndex)}
-						onChange={(key) => setPhotoIndex(Number(key))}
+						value={mode === 'photos' ? String(currentIndex) : '3d'}
+						onChange={(key) => {
+							if (key === '3d') return open3d('thumbnail');
+							close3d('thumbnail');
+							setPhotoIndex(Number(key));
+						}}
 						orientation="vertical"
 						className="product-thumbs"
 					/>
-					<div className="product-stage tile-cream">
+					<div className="product-stage tile-cream" data-mode={mode}>
 						{shownUrl ? (
 							<img className="product-stage-photo" src={shownUrl} alt={photoAlt} width={1024} height={1024} fetchPriority="high" />
 						) : (
@@ -142,21 +238,70 @@ export default function ProductView({ product, view, model }: Props) {
 								<span>Photo placeholder</span>
 							</div>
 						)}
-						{shownUrl && (
+						{model && ShoeViewer && mode !== 'photos' && (
+							<div
+								className="product-stage-viewer"
+								role="img"
+								aria-label={`3D view of ${p.name}${pickedName ? ` in ${pickedName}` : ''}. Drag to spin, or use the arrows.`}
+							>
+								<Viewer3dBoundary key={attempt} onError={(error) => fail3d(failureOf(error), error)}>
+									<Suspense fallback={null}>
+										<ShoeViewer
+											model={model}
+											choiceId={pickedColor?.choiceId ?? null}
+											turn={turn}
+											onReady={() => {
+												setMode('3d');
+												tracking3d.loaded(pickedName);
+											}}
+											onInteract={(kind) => tracking3d.interacted(kind)}
+											onFail={fail3d}
+										/>
+									</Suspense>
+								</Viewer3dBoundary>
+							</div>
+						)}
+						{shownUrl && mode === 'photos' && (
 							<IconButton variant="bare" icon="maximize" label="View photo full screen" className="product-stage-fullscreen" onClick={openFullscreen} />
 						)}
-						{gallery.length > 1 && (
+						{mode === 'photos' && gallery.length > 1 && (
 							<>
 								<IconButton variant="round" icon="chevron-left" label="Previous photo" className="product-stage-prev" onClick={() => step(-1)} />
 								<IconButton variant="round" icon="chevron-right" label="Next photo" className="product-stage-next" onClick={() => step(1)} />
 							</>
 						)}
-						<Button variant="secondary" size="sm" icon="box" className="product-stage-3d" disabled title={NO_3D} aria-describedby="product-3d-note">
-							3D
+						{mode === '3d' && (
+							<>
+								<IconButton variant="round" icon="chevron-left" label="Turn shoe left" className="product-stage-prev" onClick={() => turnShoe(-1)} />
+								<IconButton variant="round" icon="chevron-right" label="Turn shoe right" className="product-stage-next" onClick={() => turnShoe(1)} />
+							</>
+						)}
+						<Button
+							variant="secondary"
+							size="sm"
+							icon={mode === '3d' ? 'image' : 'box'}
+							loading={mode === 'loading'}
+							className="product-stage-3d"
+							disabled={!can3d}
+							title={note3d}
+							aria-pressed={can3d ? mode !== 'photos' : undefined}
+							aria-describedby={note3d ? 'product-3d-note' : undefined}
+							onPointerEnter={prefetchViewer}
+							onFocus={prefetchViewer}
+							onClick={() => (mode === 'photos' ? open3d('button') : close3d('button'))}
+						>
+							{mode === 'loading' ? 'Loading 3D…' : mode === '3d' ? 'Photos' : '3D'}
 						</Button>
-						<span id="product-3d-note" className="sr-only">
-							{NO_3D}
-						</span>
+						{note3d && (
+							<span id="product-3d-note" className="sr-only">
+								{note3d}
+							</span>
+						)}
+						{failure && (
+							<p className="product-3d-note text-caption" role="status">
+								{FAILURE_COPY[failure]}
+							</p>
+						)}
 					</div>
 				</div>
 

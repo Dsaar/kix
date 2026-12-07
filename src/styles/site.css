@@ -797,6 +797,36 @@
   left: 50%;
   transform: translateX(-50%);
 }
+/* 3D view (plan 09): the canvas covers the tile; the photo stays under it until the first frame. */
+.product-stage-viewer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.product-stage[data-mode='3d'] .product-stage-viewer {
+  opacity: 1;
+}
+.product-stage[data-mode='3d'] .product-stage-photo {
+  visibility: hidden;
+}
+.shoe-viewer-canvas {
+  cursor: grab;
+}
+.shoe-viewer-canvas:active {
+  cursor: grabbing;
+}
+/* A fallback's one line, on the tile so the phone layout doesn't shift. */
+.product-3d-note {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  max-width: calc(100% - 4.5rem);
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  box-shadow: var(--shadow-control);
+}
 /* Below the three-column layout the rail is a row under the photo. */
 .product-thumbs.thumbs-vertical {
   grid-auto-flow: column;

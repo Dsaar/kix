@@ -9,6 +9,8 @@ interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className
 	icon?: IconName;
 	chevron?: boolean;
 	block?: boolean;
+	/** Busy: shows the spinner in place of the icon (the Astro twin's data-loading state). */
+	loading?: boolean;
 	/** Layout classes only. */
 	className?: string;
 	children: ReactNode;
@@ -20,6 +22,7 @@ export function Button({
 	icon,
 	chevron = false,
 	block = false,
+	loading = false,
 	type = 'button',
 	className,
 	children,
@@ -30,8 +33,9 @@ export function Button({
 		.join(' ');
 	const iconSize = size === 'sm' ? 16 : 20;
 	return (
-		<button type={type} className={classes} {...rest}>
-			{icon && <Icon name={icon} size={iconSize} />}
+		<button type={type} className={classes} data-loading={loading || undefined} aria-busy={loading || undefined} {...rest}>
+			{loading && <Icon name="loader-circle" size={iconSize} className="btn-spinner" />}
+			{icon && !loading && <Icon name={icon} size={iconSize} />}
 			<span>{children}</span>
 			{chevron && <Icon name="chevron-right" size={iconSize} className="btn-chevron" />}
 		</button>

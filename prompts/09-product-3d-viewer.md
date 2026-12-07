@@ -135,13 +135,31 @@ On `/products/<slug>`, a shopper presses the "3D" pill on the photo or the "3D V
   - *(result)* `npm run check` 0 errors (138 files). On dev, all 12 product pages answer 200 and each island receives a model whose presets cover exactly the product's Color choice ids (parts 3–9; Nightshift High upper/sole only; laces on Circuit Trainer, Court 1 Retro, Meridian Premium). `validateModel` (bundled with esbuild, CMS read stubbed): a good row passes; null row, foreign host, URL with a query, a non-hex color, a preset zone no part has, a part without a zone and no parts all give null; a non-number rotation falls back to 0. Wave 1 is now 4 reads; the header says at most 11.
 - [x] 4. Analytics: `EventMap` events, `viewed_3d`, `reportError()`, `useProduct3dTracking`. (check: `npm run check`)
   - *(result)* `npm run check` 0 errors. `reportError()` waits for the loaded SDK: the snippet's stub is an array until `array.js` replaces `window.posthog`, and has no `captureException`. Until step 5, the island passes `viewed_3d: false`.
-- [ ] 5. `ShoeViewer.tsx` and the island wiring (pill, thumbnail, arrows, loading, boundary, fallbacks, aria). (check on CDP, Chrome with `--use-angle=swiftshader --enable-unsafe-swiftshader`:
+- [x] 5. `ShoeViewer.tsx` and the island wiring (pill, thumbnail, arrows, loading, boundary, fallbacks, aria). (check on CDP, Chrome with `--use-angle=swiftshader --enable-unsafe-swiftshader`:
   - before any press, no `three` chunk and no `/3d/` request has loaded;
   - the pill and the thumbnail each open 3D; one GLB request returns 200 `model/gltf-binary` under 5 MB; a canvas renders non-blank pixels; the "3D View" thumb is checked and the pill says "Photos";
   - picking the other swatch changes the shoe's sampled upper/accent pixels toward that preset's hex, with no new GLB request;
   - drag, wheel and both arrows change the rendered pixels; "Photos" and a photo thumbnail go back;
   - with `static.wixstatic.com/3d/*` blocked → photos, the `load_failed` line, the pill enabled; with `--disable-webgl` → the `webgl_unavailable` line, the pill disabled; `WEBGL_lose_context.loseContext()` → photos, the `context_lost` line;
   - on Court 1 Retro, Meridian Premium (laces), Nightshift High (2 zones) and Mini Court; no console errors)
+  - *(result)* CDP, Chrome on SwiftShader, Court 1 Retro:
+    - before the press, 0 viewer or three requests and 0 `/3d/` requests;
+    - the press shows "Loading 3D…" (`aria-pressed` true, 3D thumb checked, photo arrows and full-screen hidden), then 3D after 1.8–2.7 s;
+    - one GLB: 200, `model/gltf-binary`, 2.28 MB; only then do the viewer chunks load (`ShoeViewer`, R3F, three, the four addons);
+    - Team Red / White: 26% of shoe pixels are red, 0.2% dark. Black / Sail: 0% red, 15% dark, with no new GLB request;
+    - the shoe holds still after a drag (0% change between still frames). A wheel changes 27% of pixels, the right arrow 40%, and the left arrow returns to within 3.6%;
+    - the "Photos" pill and a photo thumbnail go back; the 3D thumbnail opens it again.
+    - Fallbacks: `loseContext()` → photos plus "3D view stopped. Here are the photos."; the model blocked → photos plus "We couldn't load the 3D view…", pill still enabled, and a retry after unblocking opens 3D. In a separate run with `--disable-webgl`, the press shows the WebGL line, disables the pill and thumbnail, and makes 0 `/3d/` requests.
+    - Meridian Premium (Sail / Black → White / Sage), Nightshift High (2 zones) and Mini Court (Royal Purple → Sky Blue) open, recolor with no new request, settle and respond to wheel and arrows. Nightshift's Black / Crimson shows without crimson (known limit: the accent is fused).
+    - The console shows two errors on every run, even with WebGL off and 3D never opened, so both were there before this plan: React's `fetchPriority` prop warning (plan 08) and Wix's "AppId 196175ca… Client 404".
+
+    Fixed on the way:
+    - R3F forces a context loss when it disposes the canvas on close, and the listener read that as a failure. Context loss is now ignored once the viewer has unmounted.
+    - The fit factor went from 0.92 to 0.78, because the shoe filled only 15% of the tile.
+    - The GLB loads with `GLTFLoader.loadAsync` in an effect, not `useLoader`, which makes the timeout, the retry and the load-versus-render split explicit.
+    - The failure line sits on the tile (top left) instead of under it, so the phone layout doesn't shift.
+    - The React `Button` twin gained `loading` (the Astro twin's `data-loading` spinner).
+    - Lucide `image` was added to the three icon registries.
 - [ ] 6. Events and errors on CDP (UA override, `sendBeacon` wrapper, and request bodies for PostHog's fetch posts): open → `product_3d_opened`, `product_3d_loaded` with `load_ms`; first drag → one `product_3d_interacted`; swatch → `product_3d_color_changed`; back → `product_3d_closed`; an add after 3D → `product_added_to_cart` with `viewed_3d: true`, and without 3D `false`; each forced failure → `product_3d_failed` with its reason, plus `$exception` for `load_failed` and `context_lost` and none for `webgl_unavailable`. No URL query or personal data in any payload. (check: decoded payloads)
 - [ ] 7. Design check at 1440 and 390: screenshots of photos mode (pill as drawn), loading, 3D, and a fallback line; compare with the design, list differences, fix, repeat. At 390, Add to Cart still ends in the first 844px screen. (check: remaining differences are listed ones)
 - [ ] 8. `npm run build`. (check: passes; the 3D chunk's size gzip is reported; `ProductView`'s chunk grows by under 5 kB gzip; no `WebGLRenderer` in the server output: `grep -r WebGLRenderer dist/server` finds nothing)
