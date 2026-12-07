@@ -281,6 +281,7 @@ export default function ProductView({ product, view, model }: Props) {
 							size="sm"
 							icon={mode === '3d' ? 'image' : 'box'}
 							loading={mode === 'loading'}
+							pill
 							className="product-stage-3d"
 							disabled={!can3d}
 							title={note3d}

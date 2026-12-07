@@ -27,6 +27,10 @@ export default function TwinsDemo() {
 			<Button icon="shopping-bag" chevron block>Add to Cart</Button>
 			<Button variant="secondary" chevron block>Shop Now</Button>
 			<Button variant="outline" icon="bookmark" chevron block>Save Design</Button>
+			<div className="ds-states">
+				<Button variant="secondary" size="sm" icon="box" pill>3D</Button>
+				<Button variant="secondary" size="sm" icon="image" pill>Photos</Button>
+			</div>
 			<div className="ds-icon-row">
 				<IconButton icon="heart" label="Add to wishlist" />
 				<IconButton icon="shopping-bag" label="Add to bag" variant="solid" />

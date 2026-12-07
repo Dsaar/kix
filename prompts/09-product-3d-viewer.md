@@ -177,7 +177,18 @@ On `/products/<slug>`, a shopper presses the "3D" pill on the photo or the "3D V
     With WebGL off: only `product_3d_failed` {webgl_unavailable}, and no `$exception`. No email-like strings anywhere.
 
     Fixed on the way: the first run found 9 URLs with a query in `$exception` stack frames (Vite's dev cache-busters). `before_send` cleaned only 4 levels deep, and frames sit at level 6. `components/posthog.astro` now cleans to depth 10, and the rerun found 0.
-- [ ] 7. Design check at 1440 and 390: screenshots of photos mode (pill as drawn), loading, 3D, and a fallback line; compare with the design, list differences, fix, repeat. At 390, Add to Cart still ends in the first 844px screen. (check: remaining differences are listed ones)
+- [x] 7. Design check at 1440 and 390: screenshots of photos mode (pill as drawn), loading, 3D, and a fallback line; compare with the design, list differences, fix, repeat. At 390, Add to Cart still ends in the first 844px screen. (check: remaining differences are listed ones)
+  - *(result)* Court 1 Retro at 1440×900 and 390×844, in photos, loading, 3D and fallback modes. The layout doesn't move between modes. At 1440 the stage is 850×704 and Add to Cart ends at y=532. At 390 Add to Cart ends at y=813 of 844 in every mode, with no sideways scroll.
+
+    Pass 1 found two differences, both fixed:
+    - **Pill shape.** The drawn pill is fully rounded, white, with a soft shadow, no visible border and a bold label; ours was the secondary button (4px corners, gray border). `Button` gained `pill` in both twins (`.btn-pill`: `--radius-pill`, transparent border, `--shadow-control`, weight 600), with a sample on `/design-system` and the twins page. Both twins measure 70×32 with the same radius, weight and shadow.
+    - **Blown-out whites.** White parts lost detail in 3D, so the lights went down: environment 0.7 → 0.6, ambient 0.35 → 0.25, key light 1.1 → 0.9.
+
+    Remaining differences:
+    - The design shows only the photo state. The "Photos" label, the loading pill and the fallback line are ours.
+    - In 3D the tile is `tile-cream`, where each catalog photo has its own tan backdrop. The canvas is transparent over the tile.
+    - The pill is 60×32 ("3D") and 79×32 ("Photos"), estimated against the drawn ≈70×32.
+    - Plan 08's listed differences still apply.
 - [ ] 8. `npm run build`. (check: passes; the 3D chunk's size gzip is reported; `ProductView`'s chunk grows by under 5 kB gzip; no `WebGLRenderer` in the server output: `grep -r WebGLRenderer dist/server` finds nothing)
 - [ ] 9. Close-out: Result, status, index, proposed `AGENTS.md` edits.
 

@@ -286,6 +286,14 @@
   .btn-outline[data-state='pressed'] {
     background: var(--color-background);
   }
+  /* Pill: a floating control over a photo (the product page's 3D toggle, plan 09). After the variants so
+     its border wins at rest; hover still shows the ink border. */
+  .btn-pill {
+    border-radius: var(--radius-pill);
+    border-color: transparent;
+    box-shadow: var(--shadow-control);
+    font-weight: 600;
+  }
   /* Google sign-in (see GoogleButton.astro), after .btn-outline so it wins: white fill and #747775 1px stroke per Google's
      light theme; a 20×20 window onto the bundle's 40px icon button shows only its G. */
   .btn-google {

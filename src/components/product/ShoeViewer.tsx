@@ -124,7 +124,7 @@ function Lights() {
 		const room = new RoomEnvironment();
 		const env = pmrem.fromScene(room, 0.04).texture;
 		scene.environment = env;
-		scene.environmentIntensity = 0.7;
+		scene.environmentIntensity = 0.6;
 		return () => {
 			scene.environment = null;
 			env.dispose();
@@ -134,8 +134,8 @@ function Lights() {
 	}, [gl, scene]);
 	return (
 		<>
-			<ambientLight intensity={0.35} />
-			<directionalLight position={[3, 6, 4]} intensity={1.1} />
+			<ambientLight intensity={0.25} />
+			<directionalLight position={[3, 6, 4]} intensity={0.9} />
 		</>
 	);
 }
