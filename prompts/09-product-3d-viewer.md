@@ -160,7 +160,23 @@ On `/products/<slug>`, a shopper presses the "3D" pill on the photo or the "3D V
     - The failure line sits on the tile (top left) instead of under it, so the phone layout doesn't shift.
     - The React `Button` twin gained `loading` (the Astro twin's `data-loading` spinner).
     - Lucide `image` was added to the three icon registries.
-- [ ] 6. Events and errors on CDP (UA override, `sendBeacon` wrapper, and request bodies for PostHog's fetch posts): open → `product_3d_opened`, `product_3d_loaded` with `load_ms`; first drag → one `product_3d_interacted`; swatch → `product_3d_color_changed`; back → `product_3d_closed`; an add after 3D → `product_added_to_cart` with `viewed_3d: true`, and without 3D `false`; each forced failure → `product_3d_failed` with its reason, plus `$exception` for `load_failed` and `context_lost` and none for `webgl_unavailable`. No URL query or personal data in any payload. (check: decoded payloads)
+- [x] 6. Events and errors on CDP (UA override, `sendBeacon` wrapper, and request bodies for PostHog's fetch posts): open → `product_3d_opened`, `product_3d_loaded` with `load_ms`; first drag → one `product_3d_interacted`; swatch → `product_3d_color_changed`; back → `product_3d_closed`; an add after 3D → `product_added_to_cart` with `viewed_3d: true`, and without 3D `false`; each forced failure → `product_3d_failed` with its reason, plus `$exception` for `load_failed` and `context_lost` and none for `webgl_unavailable`. No URL query or personal data in any payload. (check: decoded payloads)
+  - *(result)* The test decoded PostHog's `sendBeacon`, `fetch` and XHR bodies (gzip), with the UA overridden. On Court 1 Retro, in order:
+    - load: `product_viewed`;
+    - pill: `product_3d_opened` {source button, color "Team Red / White"}, then `product_3d_loaded` {load_ms 502};
+    - two drags and a wheel: one `product_3d_interacted` {drag};
+    - the other swatch: `product_3d_color_changed` {"Black / Sail"};
+    - the Photos pill: `product_3d_closed` {via button, seconds_open 12};
+    - an add: `product_added_to_cart` {size 9, Black / Sail, viewed_3d true};
+    - after a reload, an add: `viewed_3d` false;
+    - the thumbnail: `opened` {source thumbnail}, `loaded` {368 ms}; two arrow turns: one `interacted` {arrow};
+    - a photo thumbnail: `closed` {via thumbnail};
+    - `loseContext()`: `product_3d_failed` {context_lost} plus `$exception` "Error: WebGL context lost" with `feature`, `reason`, `product_slug`, `color`;
+    - the model blocked: `failed` {load_failed} plus `$exception` "TypeError: Failed to fetch".
+
+    With WebGL off: only `product_3d_failed` {webgl_unavailable}, and no `$exception`. No email-like strings anywhere.
+
+    Fixed on the way: the first run found 9 URLs with a query in `$exception` stack frames (Vite's dev cache-busters). `before_send` cleaned only 4 levels deep, and frames sit at level 6. `components/posthog.astro` now cleans to depth 10, and the rerun found 0.
 - [ ] 7. Design check at 1440 and 390: screenshots of photos mode (pill as drawn), loading, 3D, and a fallback line; compare with the design, list differences, fix, repeat. At 390, Add to Cart still ends in the first 844px screen. (check: remaining differences are listed ones)
 - [ ] 8. `npm run build`. (check: passes; the 3D chunk's size gzip is reported; `ProductView`'s chunk grows by under 5 kB gzip; no `WebGLRenderer` in the server output: `grep -r WebGLRenderer dist/server` finds nothing)
 - [ ] 9. Close-out: Result, status, index, proposed `AGENTS.md` edits.

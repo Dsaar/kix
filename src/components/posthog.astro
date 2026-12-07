@@ -17,14 +17,15 @@ import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN } from 'astro:env/cli
       mask_personal_data_properties: true,
       // Strip the query string and hash from every absolute URL in the event, at any depth, in
       // values ($current_url, $referrer, $session_entry_url, web-vitals URLs, $set_once…) and in
-      // keys ($$heatmap's $heatmap_data is keyed by page URL).
+      // keys ($$heatmap's $heatmap_data is keyed by page URL). Depth 10 reaches $exception stack frames
+      // (properties.$exception_list[i].stacktrace.frames[j].filename sits at depth 6).
       before_send: function (event) {
         if (!event) return null;
         var isUrl = function (text) { return /^https?:\/\//i.test(text); };
         var strip = function (text) { return text.split(/[?#]/)[0]; };
         var clean = function (value, depth) {
           if (typeof value === 'string') return isUrl(value) ? strip(value) : value;
-          if (value && typeof value === 'object' && depth < 4) {
+          if (value && typeof value === 'object' && depth < 10) {
             Object.keys(value).forEach(function (key) {
               var cleaned = clean(value[key], depth + 1);
               var safeKey = isUrl(key) ? strip(key) : key;
