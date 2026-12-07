@@ -11,3 +11,4 @@ One line per plan. THe agent adds a line when it writes a plan and updates the s
 | 05 | [Store data: data map, catalog seed and storefront data layer](05-store-data.md) | done |
 | 06 | [Home page on Wix data, with click tracking](06-home-wix-data.md) | done |
 | 07 | [Explore page: category pages with filters, search and tracking](07-explore-page.md) | done |
+| 08 | [Product page: gallery, pickers, add to cart, details and recommendations](08-product-page.md) | approved |
