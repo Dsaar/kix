@@ -177,6 +177,8 @@ The kit's shop store runs every query and writes the selection into the address 
 - Phones: the cards stack name over price and the heading uses `--text-h2` (from the 390 comparison).
 - The footer's gender links also moved to `/category/*`. A "Clear filters" button sits under the filters when any are active.
 
+**After close-out:** you asked for an "All" option. The sidebar list now opens with "All (n)" → `/shop`, highlighted there. n is every visible product, unaffected by filters: one extra unfiltered search + count on category pages and filtered `/shop` (at most 10 sub-requests), or the page's own total on an unfiltered `/shop`.
+
 **Lessons:**
 - With the kit's shop store, judge a pending query by `products` identity, not `loading`. `loading` is only true before `start()`.
 - The store expands linked choices (Wix color groups) only after its facets load, so a URL picking a primary choice needs the server's expanded first page, and the island has to hold it.

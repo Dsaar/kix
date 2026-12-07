@@ -5,8 +5,9 @@
 //
 // Sub-requests: categories (2) and the category's facets (2: price bounds and colors for the first
 // paint, and to expand a color family in the URL), in parallel; then the product page (2: search +
-// count). The category page adds its own lookup (1) and SEO
-// config (1). At most 8, well under the 20-per-request limit. Failures are logged without
+// count). The sidebar's "All" count is one more unfiltered search + count (2), in the first wave,
+// skipped on an unfiltered /shop (its own total is that count). The category page adds its own
+// lookup (1) and SEO config (1). At most 10, well under the 20-per-request limit. Failures are logged without
 // shopper data and render the island's error state.
 
 import type { SideNavItem } from '../components/ui/react/SideNav';
@@ -66,6 +67,13 @@ export async function loadExploreData(category: Category | null, url: URL): Prom
 	const selection = readUrlSelection(url.searchParams);
 	const categoryId = category?.id ?? null;
 
+	const filtersActive =
+		selection.minPrice !== undefined || selection.maxPrice !== undefined || selection.inStockOnly || !!selection.search || selection.choices.length > 0;
+	// The sidebar's "All": every visible product. An unfiltered /shop reads it from its own query below.
+	const allCount = !category && !filtersActive ? null : searchCatalog({ limit: 1 }).then((r) => r.total).catch((error) => {
+		logFailure('all-products count', error);
+		return null;
+	});
 	// Neither read throws: an empty result is their failure.
 	const [categories, facetData] = await Promise.all([fetchCategories(), fetchFacetData({ categoryId })]);
 	if (categories.length === 0) logFailure('categories', 'empty result');
@@ -96,12 +104,15 @@ export async function loadExploreData(category: Category | null, url: URL): Prom
 	}
 
 	const sportsParent = categories.find((c) => c.slug === SPORTS_SLUG);
-	const sports = sportsParent
-		? categories
-				.filter((c) => c.parentId === sportsParent.id)
-				.sort((a, b) => a.index - b.index || a.name.localeCompare(b.name))
-				.map((c) => ({ label: c.name, href: `/category/${c.slug}`, count: c.productCount }))
-		: [];
+	const sports: SideNavItem[] = [
+		{ label: 'All', href: '/shop', count: allCount === null ? (failed ? null : total) : await allCount },
+		...(sportsParent
+			? categories
+					.filter((c) => c.parentId === sportsParent.id)
+					.sort((a, b) => a.index - b.index || a.name.localeCompare(b.name))
+					.map((c) => ({ label: c.name, href: `/category/${c.slug}`, count: c.productCount }))
+			: []),
+	];
 
 	return {
 		context: {
@@ -114,8 +125,7 @@ export async function loadExploreData(category: Category | null, url: URL): Prom
 		initialCategoryId: categoryId,
 		initialTotal: total,
 		initialFacets: facetData,
-		filtersActive:
-			selection.minPrice !== undefined || selection.maxPrice !== undefined || selection.inStockOnly || !!selection.search || selection.choices.length > 0,
+		filtersActive,
 		sports,
 		failed,
 	};

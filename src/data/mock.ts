@@ -145,6 +145,7 @@ export const sizeOption: ProductOption = {
 
 /** Explore primitives on the design-system sheet and twins page (plan 07): sample sidebar links and color families. */
 export const sideNavSample: { label: string; href: string; count: number }[] = [
+	{ label: 'All', href: '#all', count: 12 },
 	{ label: 'Lifestyle', href: '#lifestyle', count: 4 },
 	{ label: 'Running', href: '#running', count: 2 },
 	{ label: 'Basketball', href: '#basketball', count: 2 },
