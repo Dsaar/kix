@@ -6,8 +6,14 @@ import ColorSelector from '../../components/ui/ColorSelector.astro';
 import IconButton from '../../components/ui/IconButton.astro';
 import QuantityStepper from '../../components/ui/QuantityStepper.astro';
 import SizeSelector from '../../components/ui/SizeSelector.astro';
+import Alert from '../../components/ui/Alert.astro';
+import ProductCard from '../../components/ui/ProductCard.astro';
+import RangeSlider from '../../components/ui/RangeSlider.astro';
+import SearchField from '../../components/ui/SearchField.astro';
+import SideNav from '../../components/ui/SideNav.astro';
+import SwatchFilter from '../../components/ui/SwatchFilter.astro';
 import TwinsDemo from '../../components/ui/react/TwinsDemo';
-import { colorOption, sizeOption } from '../../data/mock';
+import { colorFamilySample, colorOption, products, sideNavSample, sizeOption } from '../../data/mock';
 ---
 
 <Layout title="React twins · Kix design system" noindex>
@@ -34,6 +40,12 @@ import { colorOption, sizeOption } from '../../data/mock';
 					<ColorSelector name="color" option={colorOption} selected="red" />
 					<SizeSelector name="size" option={sizeOption} selected="8" />
 					<p class="text-small text-muted-foreground">Selected: red, size 8</p>
+					<SideNav label="Sample categories" items={sideNavSample} current="#lifestyle" />
+					<RangeSlider label="Price" min={69} max={229} value={[89, 199]} prefix="$" />
+					<SwatchFilter label="Color" choices={colorFamilySample} selected={['blue']} />
+					<SearchField label="Search sneakers" />
+					<Alert variant="error" message="We couldn't load the sneakers. Try again." />
+					<ProductCard product={products[0]} size="lg" tile="mint" />
 				</div>
 			</section>
 			<section class="panel" aria-label="React twins">

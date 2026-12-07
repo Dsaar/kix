@@ -1,6 +1,12 @@
 // Island for /design-system/twins: every React twin, interactive, for comparison with the Astro originals.
 import { useState } from 'react';
-import { colorOption, sizeOption } from '../../../data/mock';
+import { colorFamilySample, colorOption, products, sideNavSample, sizeOption } from '../../../data/mock';
+import { Alert } from './Alert';
+import { ProductCard } from './ProductCard';
+import { RangeSlider } from './RangeSlider';
+import { SearchField } from './SearchField';
+import { SideNav } from './SideNav';
+import { SwatchFilter } from './SwatchFilter';
 import { Badge } from './Badge';
 import { Button } from './Button';
 import { ColorSelector } from './ColorSelector';
@@ -11,6 +17,9 @@ import { SizeSelector } from './SizeSelector';
 export default function TwinsDemo() {
 	const [color, setColor] = useState('red');
 	const [size, setSize] = useState('8');
+	const [price, setPrice] = useState<[number, number]>([89, 199]);
+	const [colors, setColors] = useState(['blue']);
+	const [search, setSearch] = useState('');
 	return (
 		<div className="ds-stack" data-twins="react">
 			<Button icon="shopping-bag" chevron block>Add to Cart</Button>
@@ -29,6 +38,20 @@ export default function TwinsDemo() {
 			<SizeSelector name="twin-size" option={sizeOption} value={size} onChange={setSize} />
 			<p className="text-small text-muted-foreground">
 				Selected: {color}, size {size}
+			</p>
+			<SideNav label="Sample categories" items={sideNavSample} current="#lifestyle" />
+			<RangeSlider label="Price" min={69} max={229} value={price} prefix="$" onCommit={setPrice} />
+			<SwatchFilter
+				label="Color"
+				choices={colorFamilySample}
+				selected={colors}
+				onToggle={(id) => setColors((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))}
+			/>
+			<SearchField label="Search sneakers" value={search} onSearch={setSearch} />
+			<Alert variant="error" message="We couldn't load the sneakers. Try again." />
+			<ProductCard product={products[0]} size="lg" tile="mint" />
+			<p className="text-small text-muted-foreground" data-twins-commits>
+				Committed: ${price[0]}–${price[1]} · {colors.join(', ') || 'no colors'} · search “{search}”
 			</p>
 		</div>
 	);

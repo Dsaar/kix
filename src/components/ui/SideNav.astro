@@ -1,0 +1,37 @@
+---
+// Sidebar link list with optional counts (explore design: "LIFESTYLE (632)"). The current item
+// gets the ink bar. React twin: ./react/SideNav.tsx — same classes; keep them in step.
+export interface SideNavItem {
+	label: string;
+	href: string;
+	/** Shown as "(n)" after the label; omit or null to hide. */
+	count?: number | null;
+}
+
+interface Props {
+	/** Accessible name for the nav, e.g. "Sneaker categories". */
+	label: string;
+	items: SideNavItem[];
+	/** href of the active item. */
+	current?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { label, items, current, class: className } = Astro.props;
+---
+
+<nav class:list={['side-nav', className]} aria-label={label}>
+	<ul class="side-nav-list">
+		{
+			items.map((item) => (
+				<li>
+					<a class="side-nav-link" href={item.href} aria-current={item.href === current ? 'page' : undefined}>
+						{item.label}
+						{typeof item.count === 'number' && <span class="side-nav-count">({item.count})</span>}
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</nav>

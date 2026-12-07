@@ -1,0 +1,27 @@
+---
+// Search box with an attached ink button (explore design). Without JS it is a plain GET form
+// (?q=…) on the current page. React twin: ./react/SearchField.tsx — same classes; keep them in step.
+import Icon from './Icon.astro';
+
+interface Props {
+	/** Accessible name, e.g. "Search sneakers". */
+	label: string;
+	placeholder?: string;
+	value?: string;
+	/** Query-string key. */
+	name?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { label, placeholder = 'Search', value = '', name = 'q', class: className } = Astro.props;
+---
+
+<form class:list={['search-field', className]} role="search" method="get">
+	<div class="field search-field-box">
+		<input class="field-input search-field-input" type="search" name={name} value={value} placeholder={placeholder} aria-label={label} maxlength="100" />
+	</div>
+	<button class="icon-btn icon-btn-solid search-field-submit" type="submit" aria-label="Search">
+		<Icon name="search" size={20} />
+	</button>
+</form>

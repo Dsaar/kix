@@ -142,3 +142,24 @@ export const sizeOption: ProductOption = {
 		imageUrl: null,
 	})),
 };
+
+/** Explore primitives on the design-system sheet and twins page (plan 07): sample sidebar links and color families. */
+export const sideNavSample: { label: string; href: string; count: number }[] = [
+	{ label: 'Lifestyle', href: '#lifestyle', count: 4 },
+	{ label: 'Running', href: '#running', count: 2 },
+	{ label: 'Basketball', href: '#basketball', count: 2 },
+	{ label: 'Skate', href: '#skate', count: 2 },
+	{ label: 'Training', href: '#training', count: 2 },
+];
+export const colorFamilySample: { id: string; name: string; colorCode: string; count: number }[] = [
+	{ id: 'white', name: 'White', colorCode: '#F4F4F2', count: 1 },
+	{ id: 'beige', name: 'Beige', colorCode: '#E6DAC3', count: 2 },
+	{ id: 'orange', name: 'Orange', colorCode: '#F08A3E', count: 1 },
+	{ id: 'green', name: 'Green', colorCode: '#4F8A5B', count: 2 },
+	{ id: 'blue', name: 'Blue', colorCode: '#2F6FC0', count: 3 },
+	{ id: 'purple', name: 'Purple', colorCode: '#7E57C2', count: 3 },
+	{ id: 'brown', name: 'Brown', colorCode: '#7A5236', count: 2 },
+	{ id: 'black', name: 'Black', colorCode: '#151515', count: 3 },
+	{ id: 'gray', name: 'Gray', colorCode: '#9A9EA4', count: 2 },
+	{ id: 'pink', name: 'Pink', colorCode: '#F2A7BC', count: 2 },
+];

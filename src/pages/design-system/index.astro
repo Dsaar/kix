@@ -25,11 +25,15 @@ import FormField from '../../components/ui/FormField.astro';
 import GoogleButton from '../../components/ui/GoogleButton.astro';
 import TextLink from '../../components/ui/TextLink.astro';
 import ProductCard, { type Tile } from '../../components/ui/ProductCard.astro';
+import RangeSlider from '../../components/ui/RangeSlider.astro';
+import SearchField from '../../components/ui/SearchField.astro';
+import SideNav from '../../components/ui/SideNav.astro';
+import SwatchFilter from '../../components/ui/SwatchFilter.astro';
 import QuantityStepper from '../../components/ui/QuantityStepper.astro';
 import Select from '../../components/ui/Select.astro';
 import SizeSelector from '../../components/ui/SizeSelector.astro';
 import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
-import { categories as shopCategories, colorOption, galleryViews, products, sizeOption } from '../../data/mock';
+import { categories as shopCategories, colorFamilySample, colorOption, galleryViews, products, sideNavSample, sizeOption } from '../../data/mock';
 
 // Hex labels are read from the tokens themselves, so the sheet can't drift from global.css.
 const tokenValue = (name: string) =>
@@ -300,6 +304,33 @@ const sizes = [
 							))
 						}
 					</Carousel>
+				</div>
+			</section>
+		</div>
+		<div class="ds-row ds-row-4">
+			<section class="panel" aria-labelledby="ds-explore">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-explore">Explore</h2>
+					<p class="panel-subtitle">Listing title, search field, sidebar links with counts, price range and color-family filter, loading skeleton (plan 07).</p>
+				</div>
+				<div class="ds-explore">
+					<div class="ds-explore-side">
+						<p class="side-title">Sneakers</p>
+						<SideNav label="Sample categories" items={sideNavSample} current="#lifestyle" />
+						<p class="side-title">Filter</p>
+						<p class="filter-label">Price</p>
+						<RangeSlider label="Price" min={69} max={229} value={[89, 199]} prefix="$" />
+						<p class="filter-label">Color</p>
+						<SwatchFilter label="Color" choices={colorFamilySample} selected={['blue']} />
+					</div>
+					<div class="ds-stack">
+						<p class="listing-title">4 Lifestyle sneakers</p>
+						<SearchField label="Search sneakers" class="ds-explore-search" />
+						<div class="ds-explore-skeleton">
+							<div class="skeleton ds-explore-skeleton-photo"></div>
+							<div class="skeleton ds-explore-skeleton-line"></div>
+						</div>
+					</div>
 				</div>
 			</section>
 		</div>
