@@ -12,4 +12,4 @@ One line per plan. THe agent adds a line when it writes a plan and updates the s
 | 06 | [Home page on Wix data, with click tracking](06-home-wix-data.md) | done |
 | 07 | [Explore page: category pages with filters, search and tracking](07-explore-page.md) | done |
 | 08 | [Product page: gallery, pickers, add to cart, details and recommendations](08-product-page.md) | done |
-| 09 | [Product 3D viewer: spin the shoe in the picked color, with photo fallback and tracking](09-product-3d-viewer.md) | approved |
+| 09 | [Product 3D viewer: spin the shoe in the picked color, with photo fallback and tracking](09-product-3d-viewer.md) | done |

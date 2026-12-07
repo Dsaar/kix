@@ -1,6 +1,6 @@
 # 09 · Product 3D viewer: spin the shoe in the picked color, with photo fallback and tracking
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -194,7 +194,7 @@ On `/products/<slug>`, a shopper presses the "3D" pill on the photo or the "3D V
     - `ProductView` is 59.07 kB (14.04 kB gzip), up 2 kB gzip from plan 08's 12 kB.
     - The lazy `ShoeViewer` chunk is 988.96 kB (265.34 kB gzip). Vite warns above 500 kB; R3F 8 imports all of three (`* as THREE`), so tree-shaking can't trim it. It loads only on a press or hover, never with the page.
     - The first build still had a `ShoeViewer` chunk with `WebGLRenderer` in `dist/_worker.js`: the prefetch `import()` sat outside the `import.meta.env.SSR` guard. With both the import and `lazy()` behind it, the server bundle has `const ShoeViewer = null`. No server file contains `WebGLRenderer`; the only other mention is the manifest's client asset name.
-- [ ] 9. Close-out: Result, status, index, proposed `AGENTS.md` edits.
+- [x] 9. Close-out: Result, status, index, proposed `AGENTS.md` edits.
 
 ## Files
 
@@ -228,4 +228,30 @@ On `/products/<slug>`, a shopper presses the "3D" pill on the photo or the "3D V
 
 ## Result
 
-Filled at close-out.
+**Shipped.** On `/products/<slug>`, the "3D" pill on the photo and the "3D View" thumbnail open a React Three Fiber viewer inside the photo tile.
+- **Loading.** The server reads the product's `ProductModels` row beside the product (by slug, confirmed by product id, validated) and hands it to the island. three.js and the model load only on the press; hovering the pill prefetches the code (7 chunks), never the model.
+- **Color.** The shoe shows in the picked color from the CMS presets, and recolors in place when a swatch changes, with no new download.
+- **Controls.** Drag spins it, scroll or pinch zooms, and the tile's arrows turn it 45°. "Photos" or a photo thumbnail goes back.
+- **Fallbacks.** WebGL off, a failed or slow model (20 s), a lost GPU context or a render error each bring back the photos with one plain line.
+- **Tracking.** PostHog receives `product_3d_opened`, `product_3d_loaded` (with `load_ms`), `product_3d_interacted`, `product_3d_color_changed`, `product_3d_closed` and `product_3d_failed`, and `product_added_to_cart` gains `viewed_3d`. Real failures also send `$exception` through a new `reportError()`.
+- **Packages:** `three` 0.187, `@react-three/fiber` 8.18 and `@types/three`. Nothing was released.
+
+**Differed from the plan:**
+- **Model loading.** The GLB loads with `GLTFLoader.loadAsync` in an effect, not `useLoader`. That makes the 20 s timeout, the retry and the load-versus-render split explicit.
+- **Failure line placement.** It sits on the tile (top left), not under it, so the phone layout doesn't move.
+- **Pill design.** It needed a design-system change: `Button` gained `pill` (both twins, on the sheet and the twins page). The React `Button` also gained `loading`, mirroring the Astro twin's spinner. Lucide `image` was added to the registries.
+- **`before_send` depth.** `components/posthog.astro` now cleans URLs to depth 10, not 4. `$exception` stack frames sit at depth 6, so their query strings were getting through.
+- **Unplanned fixes.** R3F forces a context loss when it disposes the canvas on close. The first build left three in the server bundle (the prefetch `import()` sat outside the SSR guard).
+- **Tuning.** Framing tighter (0.78 of the fit distance) and lights softer than first written.
+- **No new token.** The fade uses `--duration-fast`.
+- **Commits.** Steps were committed one by one; step 8 changed `ProductView` after steps 5–6 were tested, so the core viewer and hover tests were rerun on a restarted dev server.
+
+**Lessons:**
+- R3F 8's `Canvas` re-throws any error from inside the scene to the nearest outer error boundary. Its `fallback` prop only fills the `<canvas>` element, so it isn't a WebGL fallback. Disposing it fires `webglcontextlost`: ignore that event once the viewer has unmounted.
+- `import.meta.env.SSR` must guard every `import()` of a browser-only module, prefetch helpers included, or the server bundle keeps it.
+- R3F 8 imports all of three, so the viewer chunk is ~265 kB gzip whatever we import. Keep it lazy.
+- Headless Chrome renders WebGL only with `--use-angle=swiftshader --enable-unsafe-swiftshader`. OrbitControls' damping decays per frame, and SwiftShader frames are slow, so a test must wait ~9 s before treating the frame as still.
+- PostHog's `captureException` posts through fetch or XHR (gzip), not `sendBeacon`, so tests must wrap those too. Our snippet's stub predates `captureException`: calls must wait for the loaded SDK, which replaces the stub array.
+- The `ProductModels` presets were saved against live choice ids, so `choiceId` matches the island's color choices directly on all 12 products.
+
+**One-pass prompt:** "Turn on the product page's 3D button and 3D View thumbnail. Read the ProductModels row on the server by slug (check productId, validate URL and hex). Lazily import an R3F 8 viewer (three addons only: GLTFLoader with MeshoptDecoder, OrbitControls, RoomEnvironment; `flat`, `frameloop="demand"`), with both the `import()` and `lazy()` behind `import.meta.env.SSR`. Show it in the photo tile with the photo underneath until the first frame. Recolor part materials from presets by choiceId; drag, zoom, 45° arrow turns. Make the pill a rounded `Button pill`. Fall back to photos with one line for no WebGL, a load failure or a 20 s timeout, context loss (ignored after unmount) and render errors. Track opened, loaded, interacted, color_changed, closed and failed, plus `viewed_3d` on add to cart; send `$exception` via a `reportError()` that waits for the SDK, and clean `before_send` deep enough for stack frames."
