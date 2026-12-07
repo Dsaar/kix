@@ -570,3 +570,159 @@
     grid-template-columns: 13rem minmax(0, 1fr);
   }
 }
+
+/* ── Explore (/category/[slug], /shop; plan 07) ──
+   Phones: heading and search, the sports as one scrolling row, a Filter disclosure, a 2-column grid.
+   48rem+: sidebar beside the content. 64rem+: 3-column grid. */
+.explore {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'head'
+    'side'
+    'results';
+  gap: 1.5rem;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 4rem;
+}
+.explore-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  grid-area: head;
+}
+.explore-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  grid-area: side;
+  min-width: 0;
+}
+.explore-results {
+  grid-area: results;
+  min-width: 0;
+}
+.explore-sports .side-nav-list {
+  flex-direction: row;
+  gap: 1.5rem;
+  overflow-x: auto;
+  padding-block: 0.25rem;
+  scrollbar-width: none;
+}
+.explore-sports .side-nav-link[aria-current='page'] {
+  padding-left: 0.5rem;
+}
+.explore-filter-title {
+  display: none;
+}
+.explore-filter-panel {
+  display: none;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 1rem;
+}
+.explore-filter-panel[data-open] {
+  display: flex;
+}
+.explore-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.explore-clear {
+  align-self: flex-start;
+}
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1rem;
+}
+.explore-card .product-card-media {
+  aspect-ratio: 1 / 1;
+}
+.explore-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.explore-skeleton-photo {
+  aspect-ratio: 1 / 1;
+}
+.explore-skeleton-line {
+  height: 1.5rem;
+}
+.explore-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 2rem;
+}
+.explore-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+@media (width >= 48rem) {
+  .explore {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'side head'
+      'side results';
+    gap: 0;
+    padding: 0 2.5rem 5rem;
+  }
+  .explore-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3rem 0 2.5rem 1.5rem;
+  }
+  .explore-search {
+    flex: none;
+    width: 20rem;
+  }
+  .explore-side {
+    gap: 0;
+    padding: 3.5rem 1.5rem 3rem 0;
+  }
+  .explore-sports {
+    margin-top: 2rem;
+  }
+  .explore-sports .side-nav-list {
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow: visible;
+    padding-block: 0;
+  }
+  .explore-sports .side-nav-link[aria-current='page'] {
+    padding-left: 1rem;
+  }
+  .explore-filters {
+    margin-top: 3.5rem;
+  }
+  .explore-filter-title {
+    display: block;
+  }
+  .explore-filter-toggle {
+    display: none;
+  }
+  .explore-filter-panel,
+  .explore-filter-panel[data-open] {
+    display: flex;
+    gap: 2.75rem;
+    padding-top: 2rem;
+  }
+  .explore-results {
+    padding-left: 1.5rem;
+  }
+}
+@media (width >= 64rem) {
+  .explore-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem 1.5rem;
+  }
+}

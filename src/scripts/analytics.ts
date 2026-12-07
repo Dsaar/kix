@@ -16,13 +16,13 @@ export interface EventMap {
 	google_auth_clicked: { form: AuthForm };
 	password_reset_requested: { source: 'account' | 'forgot_password' };
 	profile_update_submitted: Record<string, never>;
-	/** A product card (photo or name) or its bag link, in a home row. */
+	/** A product card (photo or name) or its bag link, in a home row or an explore grid. */
 	product_clicked: {
 		product_id: string;
 		product_slug: string;
 		product_name: string;
 		list: ProductList;
-		/** 1-based position in the row. */
+		/** 1-based position in the row or grid. */
 		position: number;
 		target: 'card' | 'bag_button';
 		on_sale: boolean;
@@ -37,9 +37,40 @@ export interface EventMap {
 		position: number;
 		href: string;
 	};
+	/** An explore page's first results, once per page load (a shared filtered link counts as filtered). */
+	product_list_viewed: {
+		list: Listing;
+		/** null on /shop. */
+		category_slug: string | null;
+		/** null when the count isn't known (a search with more than one page). */
+		results_count: number | null;
+		filters_active: boolean;
+	};
+	/** A shopper's filter change, sent when its results arrive; a change superseded first isn't sent. Never the search text. */
+	product_list_filtered: {
+		list: Listing;
+		category_slug: string | null;
+		filter: 'price' | 'color' | 'search' | 'clear';
+		results_count: number | null;
+		price_min: number | null;
+		price_max: number | null;
+		/** Color family names (catalog data). */
+		colors: string[];
+		has_search: boolean;
+	};
+	/** "Load more" results arrived. */
+	product_list_paged: {
+		list: Listing;
+		category_slug: string | null;
+		/** 2 for the first "Load more". */
+		page: number;
+		results_shown: number;
+	};
 }
 
-export type ProductList = 'new_arrivals' | 'popular';
+/** Explore pages: a category's (/category/<slug>) or every sneaker (/shop). */
+export type Listing = 'category' | 'shop';
+export type ProductList = 'new_arrivals' | 'popular' | Listing;
 export type AnalyticsEvent = keyof EventMap;
 
 type LogLevel = 'info' | 'warn' | 'error';

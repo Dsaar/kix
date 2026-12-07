@@ -1800,6 +1800,35 @@
     border-radius: 0 var(--radius-control) var(--radius-control) 0;
   }
 
+  /* ── Disclosure toggle (a heading that opens a panel on phones) ── */
+  .disclosure-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  /* ── Listing states ── */
+  .empty-text {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-foreground-soft);
+  }
+  /* A list waiting on the shopper's own change: dimmed, never blanked. */
+  .busy {
+    opacity: 0.5;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  /* ── Explore sidebar divider (desktop; the sidebar stacks above the grid on phones) ── */
+  @media (width >= 48rem) {
+    .explore-side {
+      border-inline-end: var(--border-width) solid var(--color-border);
+    }
+  }
+
   /* ── Skeleton (loading placeholder blocks) ── */
   .skeleton {
     background: var(--color-neutral-tint);
