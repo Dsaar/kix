@@ -1,0 +1,63 @@
+---
+// The product page. A Wix item page: its title, description and social tags are the owner's,
+// edited in the dashboard (wixMetadata + loadSEOTagsServiceConfig + <SEO.Tags>, exactly as the
+// kit's PDP skeleton). An unknown slug is a real 404.
+import { WIX_APPS } from '@wix/essentials';
+import { seoTags } from '@wix/seo';
+import { SEO } from '@wix/seo/components';
+import { loadSEOTagsServiceConfig } from '@wix/seo/services';
+import ProductRow from '../../components/home/ProductRow.astro';
+import ProductView from '../../components/product/ProductView';
+import Footer from '../../components/site/Footer.astro';
+import Header from '../../components/site/Header.astro';
+import Layout from '../../layouts/Layout.astro';
+import { loadProductPage, type ProductPageData } from '../../server/product-data';
+
+export const wixMetadata = {
+	appDefId: WIX_APPS.checkoutAndOrders.id,
+	pageIdentifier: WIX_APPS.checkoutAndOrders.productPageMetadata.pageIdentifier,
+	identifiers: { slug: WIX_APPS.checkoutAndOrders.productPageMetadata.identifiers.handle },
+};
+
+const slug = Astro.params.slug!;
+// Behind Wix's proxy the request URL is the internal one; the SEO service needs the public one.
+const forwardedUrl = Astro.request.headers.get('x-wix-forwarded-url');
+const pageUrl =
+	forwardedUrl && URL.canParse(forwardedUrl) && /^https?:$/.test(new URL(forwardedUrl).protocol) ? forwardedUrl : Astro.url.href;
+
+let data: ProductPageData | null = null;
+let seoTagsServiceConfig = null;
+try {
+	[data, seoTagsServiceConfig] = await Promise.all([
+		loadProductPage(slug),
+		loadSEOTagsServiceConfig({ pageUrl, itemType: seoTags.ItemType.STORES_PRODUCT, itemData: { slug } }),
+	]);
+} catch (error) {
+	// Guarded: an unhandled SSR throw truncates the response mid-stream.
+	console.error('[product] page failed:', error instanceof Error ? error.message : String(error));
+}
+
+if (!data) {
+	return new Response(null, { status: 404 });
+}
+const { product, view, recommendations } = data;
+---
+
+<Layout title={`${product.name} | Kix`} surface="card">
+	{seoTagsServiceConfig && <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />}
+	<Header layout="page" current={view.genderHref} />
+	<main class="product-page">
+		<ProductView client:load product={product} view={view} />
+		<ProductRow
+			title="You Might Also Like"
+			class="product-recommended"
+			id="product-recommended"
+			list="recommended"
+			href={view.sport ? `/category/${view.sport.slug}` : '/shop'}
+			products={recommendations}
+			size="md"
+			tiles={['mint', 'peach', 'lavender', 'lilac']}
+		/>
+	</main>
+	<Footer />
+</Layout>

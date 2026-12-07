@@ -70,7 +70,8 @@ export interface EventMap {
 
 /** Explore pages: a category's (/category/<slug>) or every sneaker (/shop). */
 export type Listing = 'category' | 'shop';
-export type ProductList = 'new_arrivals' | 'popular' | Listing;
+/** Where a product card sits: a home row, an explore grid, or the product page's "You Might Also Like". */
+export type ProductList = 'new_arrivals' | 'popular' | Listing | 'recommended';
 export type AnalyticsEvent = keyof EventMap;
 
 type LogLevel = 'info' | 'warn' | 'error';
