@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProductDetail } from '../../hooks/storefront/useProductDetail';
 import type { ProductPageView } from '../../server/product-data';
+import type { ProductModel } from '../../server/product-model';
 import type { ProductDetail } from '../../wix/storefront/types';
 import { Alert } from '../ui/react/Alert';
 import { Badge } from '../ui/react/Badge';
@@ -19,6 +20,8 @@ import { useProductTracking } from './useProductTracking';
 interface Props {
 	product: ProductDetail;
 	view: ProductPageView;
+	/** The 3D model row (plan 09); null when the product has none. */
+	model: ProductModel | null;
 }
 
 const NO_3D = "3D view isn't available yet";
@@ -40,7 +43,7 @@ function mainColorway(product: ProductDetail): string | null {
 	return (color.choices.find((c) => c.imageUrl && mediaKey(c.imageUrl) === main) ?? color.choices[0])?.choiceId ?? null;
 }
 
-export default function ProductView({ product, view }: Props) {
+export default function ProductView({ product, view, model }: Props) {
 	const d = useProductDetail({ initial: product });
 	const p = d.product ?? product;
 	const colorGroup = d.optionGroups.find((g) => g.isColor) ?? null;

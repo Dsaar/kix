@@ -1,13 +1,14 @@
 // Server-only data for the product page (/products/[slug]): the product itself, what the page derives
 // from it (gender label, sport, description split, info-section text) and the recommendations.
 //
-// Sub-requests: the product (1) and the categories (2), in parallel with the page's SEO config (1);
-// then the sport and gender searches (2 each: search + count), in parallel, and a whole-shop search
-// (2) only when those two hold fewer than 4 other products. At most 10, well under the 20-per-request
-// limit. Failures are logged without shopper data; the page renders without recommendations.
+// Sub-requests: the product (1), the categories (2) and the 3D model row (1, plan 09), in parallel with
+// the page's SEO config (1); then the sport and gender searches (2 each: search + count), in parallel,
+// and a whole-shop search (2) only when those two hold fewer than 4 other products. At most 11, well
+// under the 20-per-request limit. Failures are logged without shopper data; the page renders without recommendations.
 
 import { fetchCategories, fetchProductBySlug, searchCatalog } from '../wix/storefront/catalog';
 import type { Category, ProductDetail, ProductSummary } from '../wix/storefront/types';
+import { loadProductModel, type ProductModel } from './product-model';
 
 /** The parent of the sport categories (catalog slugs, plan 05). */
 const SPORTS_SLUG = 'sports';
@@ -38,6 +39,8 @@ export interface ProductPageData {
 	product: ProductDetail;
 	view: ProductPageView;
 	recommendations: ProductSummary[];
+	/** The product's 3D model; null when it has none (the 3D controls render disabled). */
+	model: ProductModel | null;
 }
 
 function logFailure(what: string, error: unknown) {
@@ -119,11 +122,14 @@ async function loadRecommendations(product: ProductDetail, categories: Category[
 
 /** null when the slug matches no product (the kit's read also returns null on a failed read). */
 export async function loadProductPage(slug: string): Promise<ProductPageData | null> {
-	const [product, categories] = await Promise.all([fetchProductBySlug(slug), fetchCategories()]);
+	const [product, categories, found] = await Promise.all([fetchProductBySlug(slug), fetchCategories(), loadProductModel(slug)]);
 	if (!product) return null;
+	// Read by slug to stay in wave 1; a row for another product (a renamed slug) doesn't count.
+	const model = found?.productId === product.id ? found : null;
+	if (found && !model) logFailure('3D model match', `row ${found.productId} is not product ${product.id}`);
 	// fetchCategories never throws: an empty result is its failure.
 	if (categories.length === 0) logFailure('categories', 'empty result');
 	const view = buildView(product, categories);
 	const recommendations = await loadRecommendations(product, categories, view);
-	return { product, view, recommendations };
+	return { product, view, recommendations, model };
 }

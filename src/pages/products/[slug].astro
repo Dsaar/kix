@@ -40,14 +40,14 @@ try {
 if (!data) {
 	return new Response(null, { status: 404 });
 }
-const { product, view, recommendations } = data;
+const { product, view, recommendations, model } = data;
 ---
 
 <Layout title={`${product.name} | Kix`} surface="card">
 	{seoTagsServiceConfig && <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />}
 	<Header layout="page" current={view.genderHref} />
 	<main class="product-page">
-		<ProductView client:load product={product} view={view} />
+		<ProductView client:load product={product} view={view} model={model} />
 		<ProductRow
 			title="You Might Also Like"
 			class="product-recommended"
