@@ -57,6 +57,7 @@
   --color-tile-lavender: #ced1e8;
   --color-tile-lilac: #efdcfe;
   --color-tile-clay: #e7c5b4;
+  --color-scrim: rgb(17 17 17 / 0.8); /* full-screen photo backdrop (plan 08) */
   /* Third-party spec (plan 03): Google sign-in button stroke, light theme (branding guidelines) */
   --color-google-stroke: #747775;
 
@@ -112,7 +113,7 @@
 
   /* Product page (plan 08, est. from the product design) */
   --size-thumb-rail: 4.625rem; /* vertical thumbnail column */
-  --size-gallery-max: 40rem; /* main photo height cap on desktop */
+  --size-gallery-max: 44rem; /* main photo height cap on desktop: the photo fills the tile, shoe and shadow uncropped */
 
   /* Motion */
   --duration-fast: 120ms;

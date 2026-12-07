@@ -58,6 +58,16 @@ export interface EventMap {
 		colors: string[];
 		has_search: boolean;
 	};
+	/** A product page loaded (once per page load, on hydration). Catalog data only. */
+	product_viewed: ProductEventBase;
+	/** Wix accepted an Add to Cart from the product page (never sent for a blocked press or a refusal). */
+	product_added_to_cart: ProductEventBase & {
+		variant_id: string;
+		/** Choice names (catalog data). */
+		color: string | null;
+		size: string | null;
+		quantity: number;
+	};
 	/** "Load more" results arrived. */
 	product_list_paged: {
 		list: Listing;
@@ -66,6 +76,18 @@ export interface EventMap {
 		page: number;
 		results_shown: number;
 	};
+}
+
+/** The product every product-page event describes. */
+export interface ProductEventBase {
+	product_id: string;
+	product_slug: string;
+	product_name: string;
+	/** The product's sport category (lifestyle, running…); null when none. */
+	category_slug: string | null;
+	/** Site currency (USD): the resolved variant's price, else the cheapest variant's; null when unknown. */
+	price: number | null;
+	on_sale: boolean;
 }
 
 /** Explore pages: a category's (/category/<slug>) or every sneaker (/shop). */

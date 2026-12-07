@@ -116,7 +116,7 @@ Colors come from existing tokens: the photo tile is `--color-tile-cream`, the ar
   - *(result)* `npm run check` 0 errors (132 files). CDP on `/design-system/twins`: both rails 74×251, each thumb 68×76; the 3D input is disabled in both. In the React twin a click on "front" commits it, a click on 3D changes nothing, and ArrowDown twice from "side" goes to front and wraps back to side, skipping 3D. Icons `box` and `maximize` were added to the three registries. The sheet shows the rail under the horizontal strip.
 - [x] 3. `src/server/product-data.ts`, `src/pages/products/[slug].astro` (kit SEO pieces, header current, recommendations row), with a stub island that renders the name. (check: `npm run check`; `curl` on dev: `/products/kix-meridian-premium` 200, name and "$159" in the HTML, the Women nav item has `aria-current`, 4 recommendation names in the HTML without Meridian; `/products/nope` 404)
   - *(result)* `npm run check` 0 errors (135 files). `curl` on dev: `/products/kix-meridian-premium` 200, `<h1>Kix Meridian Premium</h1>`, $159.00 and $185.00 in the HTML, "Women's Shoe", the Women nav item `aria-current="page"`; recommendations Orbit High, Mini Court, Court 1 Retro (Lifestyle) then Tempo Run (women's), without Meridian. `/products/nope` 404. Two `<title>`s as on every page (ours plus Wix's injected one). The live product's breadcrumbs are just "All Products" (the seeded main category), which supports leaving them out.
-- [ ] 4. `ProductView`: gallery (thumbs, arrows, full-screen dialog, disabled 3D button and thumb, photo follows color), buy column (label, name, price, struck price, badge, short description, color, sizes, Add to Cart with guidance, confirmation, error), About This Product and Product Details. (check, on CDP:
+- [x] 4. `ProductView`: gallery (thumbs, arrows, full-screen dialog, disabled 3D button and thumb, photo follows color), buy column (label, name, price, struck price, badge, short description, color, sizes, Add to Cart with guidance, confirmation, error), About This Product and Product Details. (check, on CDP:
   - the first paint has the main colorway checked and the photo matching;
   - picking the other color swaps the photo, the checked thumbnail and the Colorway row;
   - Add to Cart with no size shows "Choose Size", focuses size 1 and sends no cart request;
@@ -124,7 +124,27 @@ Colors come from existing tokens: the photo tile is `--color-tile-cream`, the ar
   - the full-screen dialog opens, closes on Escape and returns focus;
   - the 3D button and thumbnail stay disabled;
   - a blocked cart request shows the error Alert)
-- [ ] 5. Events: `EventMap` (`product_viewed`, `product_added_to_cart`, `recommended` list), `useProductTracking`, recommendation click script. (check: `npm run check`; CDP with the UA override and the `sendBeacon` wrapper. Load → one `product_viewed`. A blocked press → nothing. An add → one `product_added_to_cart` with color, size and variant id. A recommendation click → `product_clicked` with `list: recommended`. No payload carries a URL query or personal data. Home and explore click events are still sent)
+  - *(result)* CDP on `/products/kix-meridian-premium`:
+    - the server HTML has Sail / Black checked and the photo alt "in Sail / Black";
+    - after hydration the color, photo, thumb 0 and the Colorway row agree;
+    - White / Sage swaps the photo, the thumb (1), the label and the Colorway row;
+    - the next arrow shows photo 0 again while the color stays White / Sage;
+    - Add to Cart with no size shows "Choose Size", focuses size 5 and sends 0 cart requests;
+    - with size 8, Wix's `POST /ecom/v2/carts/current/add-line-items` answers with one IN_STOCK line: Kix Meridian Premium, variant `aef87798…` (White / Sage, 8), quantity 1, and "Added to your bag." shows;
+    - the full-screen dialog opens, closes on Escape and returns focus to its button;
+    - the 3D button and thumb are disabled, and clicking the thumb changes nothing;
+    - with add-line-items blocked, the kit's error was the SDK's "System error occurred: {}", so the island now shows "We couldn't add this to your bag. Check your connection and try again." for transport failures and keeps the kit's refusal copy as is.
+
+    Design-led changes found on the way: the photo fills its tile (`object-fit: cover`; catalog photos are squares on flat backdrops), the height cap went from 40rem to 44rem so the shoe's shadow isn't cropped, the full-screen button is hidden when there's no photo, and a `--color-scrim` token backs the dialog. Court 1 Retro (no photos) shows the placeholder with no arrows.
+- [x] 5. Events: `EventMap` (`product_viewed`, `product_added_to_cart`, `recommended` list), `useProductTracking`, recommendation click script. (check: `npm run check`; CDP with the UA override and the `sendBeacon` wrapper. Load → one `product_viewed`. A blocked press → nothing. An add → one `product_added_to_cart` with color, size and variant id. A recommendation click → `product_clicked` with `list: recommended`. No payload carries a URL query or personal data. Home and explore click events are still sent)
+  - *(result)* Decoded PostHog `sendBeacon` batches (UA overridden), in order:
+    - load: `product_viewed` {kix-meridian-premium, category lifestyle, price 159, on_sale true};
+    - blocked press: none;
+    - add with size 9: `product_added_to_cart` {variant `1c6ee8c0…`, color "Sail / Black", size "9", quantity 1, price 159};
+    - recommendation click: `product_clicked` {kix-orbit-high, list recommended, position 1};
+    - home and explore regression: `product_clicked` with lists new_arrivals and category.
+
+    One view and one add in all. No URL with a query and no email-like string in any payload. `npm run check` 0 errors (137 files).
 - [ ] 6. Design check at 1440 and 390 (screenshots of `/products/kix-court-1-retro`, a men's high-top like the design's, and `/products/kix-meridian-premium` for the sale price), compare with the design, list every difference, fix, repeat. (check: the remaining differences are only the listed ones)
 - [ ] 7. `npm run build`. (check: passes; output shown)
 - [ ] 8. Close-out: Result, status, index, proposed AGENTS.md edits.
