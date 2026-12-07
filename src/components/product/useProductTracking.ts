@@ -34,8 +34,8 @@ export function useProductTracking(product: ProductDetail, view: ProductPageView
 	}, []);
 
 	return {
-		/** Call after add() resolves, with the state the shopper added from. */
-		added({ variant, quantity }: AddedState) {
+		/** Call after add() resolves, with the state the shopper added from and whether 3D was shown. */
+		added({ variant, quantity }: AddedState, viewed3d: boolean) {
 			if (!variant) return;
 			const colorName = product.options.find((o) => o.isColor)?.name;
 			const sizeName = product.options.find((o) => !o.isColor)?.name;
@@ -45,6 +45,7 @@ export function useProductTracking(product: ProductDetail, view: ProductPageView
 				color: (colorName && variant.choices[colorName]) || null,
 				size: (sizeName && variant.choices[sizeName]) || null,
 				quantity,
+				viewed_3d: viewed3d,
 			});
 		},
 	};

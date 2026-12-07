@@ -67,7 +67,21 @@ export interface EventMap {
 		color: string | null;
 		size: string | null;
 		quantity: number;
+		/** The 3D view was shown on this page load before the add (plan 09). */
+		viewed_3d: boolean;
 	};
+	/** The shopper opened the product's 3D view (plan 09). `color` is the picked color's name. */
+	product_3d_opened: Product3dBase & { source: 'button' | 'thumbnail'; color: string | null };
+	/** The model's first frame rendered, once per open. */
+	product_3d_loaded: Product3dBase & { color: string | null; /** Press to first frame, rounded. */ load_ms: number };
+	/** The first drag, zoom or arrow turn of an open. */
+	product_3d_interacted: Product3dBase & { interaction: 'drag' | 'zoom' | 'arrow' };
+	/** A swatch picked while the 3D view shows. */
+	product_3d_color_changed: Product3dBase & { color: string | null };
+	/** Back to the photos. */
+	product_3d_closed: Product3dBase & { seconds_open: number; via: 'button' | 'thumbnail' };
+	/** The 3D view fell back to the photos. */
+	product_3d_failed: Product3dBase & { reason: Viewer3dFailure; color: string | null };
 	/** "Load more" results arrived. */
 	product_list_paged: {
 		list: Listing;
@@ -90,6 +104,17 @@ export interface ProductEventBase {
 	on_sale: boolean;
 }
 
+/** The product every 3D viewer event describes. Catalog data only. */
+export interface Product3dBase {
+	product_id: string;
+	product_slug: string;
+	product_name: string;
+	category_slug: string | null;
+}
+
+/** Why the 3D view fell back to the photos. */
+export type Viewer3dFailure = 'webgl_unavailable' | 'load_failed' | 'context_lost' | 'render_error';
+
 /** Explore pages: a category's (/category/<slug>) or every sneaker (/shop). */
 export type Listing = 'category' | 'shop';
 /** Where a product card sits: a home row, an explore grid, or the product page's "You Might Also Like". */
@@ -109,6 +134,29 @@ export function log(level: LogLevel, message: string, attributes?: Record<string
 		else if (attempt < 10) setTimeout(() => log(level, message, attributes, attempt + 1), 500);
 	} catch {
 		/* logging must never break the page */
+	}
+}
+
+/** Properties on a reported exception: what failed and where. Catalog data only, never shopper data. */
+export interface ErrorContext {
+	feature: 'product_3d';
+	reason: Viewer3dFailure;
+	product_slug: string;
+	color: string | null;
+}
+
+// PostHog error tracking (posthog.com/docs/error-tracking/capture): captureException(error, properties).
+// Our snippet's stub predates captureException, so calls made before the SDK loads would be lost:
+// wait for the loaded SDK, as log() does. Never throws.
+export function reportError(error: unknown, context: ErrorContext, attempt = 0) {
+	try {
+		const posthog = (window as any).posthog;
+		const err = error instanceof Error ? error : new Error(String(error));
+		// The stub is an array until the SDK loads and replaces window.posthog.
+		if (posthog && !Array.isArray(posthog) && typeof posthog.captureException === 'function') posthog.captureException(err, context);
+		else if (attempt < 10) setTimeout(() => reportError(err, context, attempt + 1), 500);
+	} catch {
+		/* error reporting must never break the page */
 	}
 }
 

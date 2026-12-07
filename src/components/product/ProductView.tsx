@@ -109,7 +109,7 @@ export default function ProductView({ product, view, model }: Props) {
 		try {
 			await d.add();
 			setAdded(true);
-			tracking.added(d);
+			tracking.added(d, false);
 		} catch {
 			// The hook recorded d.error; the Alert below shows it.
 		}
