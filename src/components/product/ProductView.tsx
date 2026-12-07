@@ -30,7 +30,11 @@ interface Props {
 const NO_3D = "3D view isn't available for this shoe";
 
 // three.js loads only when a shopper opens the 3D view, and never in the server build.
-const loadViewer = () => import('./ShoeViewer');
+// Both the import and the lazy component sit behind the SSR flag, so the server build drops the chunk.
+type ViewerModule = typeof import('./ShoeViewer');
+const loadViewer: () => Promise<ViewerModule> = import.meta.env.SSR
+	? () => Promise.reject(new Error('The 3D view is browser-only'))
+	: () => import('./ShoeViewer');
 const ShoeViewer = import.meta.env.SSR ? null : lazy(loadViewer);
 
 type StageMode = 'photos' | 'loading' | '3d';

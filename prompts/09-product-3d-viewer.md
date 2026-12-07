@@ -189,7 +189,11 @@ On `/products/<slug>`, a shopper presses the "3D" pill on the photo or the "3D V
     - In 3D the tile is `tile-cream`, where each catalog photo has its own tan backdrop. The canvas is transparent over the tile.
     - The pill is 60×32 ("3D") and 79×32 ("Photos"), estimated against the drawn ≈70×32.
     - Plan 08's listed differences still apply.
-- [ ] 8. `npm run build`. (check: passes; the 3D chunk's size gzip is reported; `ProductView`'s chunk grows by under 5 kB gzip; no `WebGLRenderer` in the server output: `grep -r WebGLRenderer dist/server` finds nothing)
+- [x] 8. `npm run build`. (check: passes; the 3D chunk's size gzip is reported; `ProductView`'s chunk grows by under 5 kB gzip; no `WebGLRenderer` in the server output: `grep -r WebGLRenderer dist/server` finds nothing)
+  - *(result)* Exit 0; `astro check` 141 files, 0 errors, 0 warnings.
+    - `ProductView` is 59.07 kB (14.04 kB gzip), up 2 kB gzip from plan 08's 12 kB.
+    - The lazy `ShoeViewer` chunk is 988.96 kB (265.34 kB gzip). Vite warns above 500 kB; R3F 8 imports all of three (`* as THREE`), so tree-shaking can't trim it. It loads only on a press or hover, never with the page.
+    - The first build still had a `ShoeViewer` chunk with `WebGLRenderer` in `dist/_worker.js`: the prefetch `import()` sat outside the `import.meta.env.SSR` guard. With both the import and `lazy()` behind it, the server bundle has `const ShoeViewer = null`. No server file contains `WebGLRenderer`; the only other mention is the manifest's client asset name.
 - [ ] 9. Close-out: Result, status, index, proposed `AGENTS.md` edits.
 
 ## Files
