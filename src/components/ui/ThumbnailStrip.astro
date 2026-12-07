@@ -1,29 +1,69 @@
 ---
+import type { IconName } from './icon-config';
+import Icon from './Icon.astro';
 import Photo from './Photo.astro';
+
+export interface ThumbItem {
+	key: string;
+	label: string;
+	/** Photo thumbnail; ignored when `icon` is set. */
+	imageUrl?: string;
+	/** An icon tile instead of a photo (e.g. the 3D view). */
+	icon?: IconName;
+	disabled?: boolean;
+	/** Extra words for screen readers and the tooltip, e.g. why it is disabled. */
+	note?: string;
+}
 
 interface Props {
 	/** Radio group name. */
 	name: string;
 	/** Accessible name, e.g. "Product views". */
 	label: string;
-	items: { key: string; label: string; imageUrl: string }[];
+	items: ThumbItem[];
 	selected?: string;
+	/** vertical: one column beside a gallery; labels are for screen readers only (icon tiles show theirs inside). */
+	orientation?: 'horizontal' | 'vertical';
 	/** Layout classes only. */
 	class?: string;
 }
 
-const { name, label, items, selected = items[0]?.key, class: className } = Astro.props;
+const { name, label, items, selected = items[0]?.key, orientation = 'horizontal', class: className } = Astro.props;
 ---
 
-<div class:list={['thumbs', className]} role="radiogroup" aria-label={label} style={`--thumb-count: ${items.length}`}>
+<div
+	class:list={['thumbs', orientation === 'vertical' && 'thumbs-vertical', className]}
+	role="radiogroup"
+	aria-label={label}
+	style={`--thumb-count: ${items.length}`}
+>
 	{
 		items.map((item) => (
-			<label class="thumb">
-				<input class="sr-only-input" type="radio" name={name} value={item.key} checked={item.key === selected} />
+			<label class:list={['thumb', item.icon && 'thumb-icon']} title={item.note}>
+				<input
+					class="sr-only-input"
+					type="radio"
+					name={name}
+					value={item.key}
+					checked={item.key === selected}
+					disabled={item.disabled}
+				/>
 				<span class="thumb-media">
-					<Photo src={item.imageUrl} alt="" width={160} height={180} />
+					{item.icon ? (
+						<>
+							<Icon name={item.icon} size={20} />
+							<span class="thumb-icon-label" aria-hidden="true">
+								{item.label}
+							</span>
+						</>
+					) : (
+						<Photo src={item.imageUrl ?? ''} alt="" width={160} height={180} />
+					)}
 				</span>
-				<span class="thumb-label">{item.label}</span>
+				<span class="thumb-label">
+					{item.label}
+					{item.note && <span class="sr-only"> ({item.note})</span>}
+				</span>
 			</label>
 		))
 	}

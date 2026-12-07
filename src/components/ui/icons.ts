@@ -34,6 +34,8 @@ import Check from '@lucide/astro/icons/check';
 import LoaderCircle from '@lucide/astro/icons/loader-circle';
 import CircleExclamationPoint from '@lucide/astro/icons/circle-exclamation-point';
 import Info from '@lucide/astro/icons/info';
+import Box from '@lucide/astro/icons/box';
+import Maximize from '@lucide/astro/icons/maximize';
 import type { IconName } from './icon-config';
 
 export const icons: Record<IconName, typeof Search> = {
@@ -70,5 +72,7 @@ export const icons: Record<IconName, typeof Search> = {
   'loader-circle': LoaderCircle,
   'circle-exclamation-point': CircleExclamationPoint,
   'info': Info,
+  'box': Box,
+  'maximize': Maximize,
 };
 

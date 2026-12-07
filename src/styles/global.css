@@ -110,6 +110,10 @@
   --size-range-track: 2px;
   --size-swatch-filter: 1.25rem;
 
+  /* Product page (plan 08, est. from the product design) */
+  --size-thumb-rail: 4.625rem; /* vertical thumbnail column */
+  --size-gallery-max: 40rem; /* main photo height cap on desktop */
+
   /* Motion */
   --duration-fast: 120ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -1461,6 +1465,49 @@
   .thumb input:checked ~ .thumb-label {
     font-weight: 500;
     color: var(--color-ink);
+  }
+  /* Icon tile (the 3D view) and disabled items (plan 08) */
+  .thumb-icon .thumb-media {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    color: var(--color-ink);
+  }
+  .thumb-icon-label {
+    display: none;
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: 500;
+  }
+  .thumb:has(input:disabled) {
+    cursor: not-allowed;
+  }
+  .thumb input:disabled + .thumb-media,
+  .thumb:hover input:disabled + .thumb-media {
+    border-color: transparent;
+    color: var(--color-muted-foreground);
+    opacity: 0.6;
+  }
+  /* Vertical: one column beside a gallery; labels read by screen readers only, icon tiles show theirs inside */
+  .thumbs-vertical {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    align-content: start;
+    width: var(--size-thumb-rail);
+    overflow-x: visible;
+  }
+  .thumbs-vertical .thumb-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .thumbs-vertical .thumb-icon-label {
+    display: block;
   }
 
   /* ── Color selector (radio group) ── */

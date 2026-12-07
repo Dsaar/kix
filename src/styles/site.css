@@ -319,6 +319,9 @@
 .ds-panel-head {
   margin-bottom: 0.75rem;
 }
+.ds-thumbs-rail-label {
+  margin: 1.5rem 0 0.75rem;
+}
 .ds-stack {
   display: flex;
   flex-direction: column;

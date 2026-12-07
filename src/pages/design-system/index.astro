@@ -33,7 +33,7 @@ import QuantityStepper from '../../components/ui/QuantityStepper.astro';
 import Select from '../../components/ui/Select.astro';
 import SizeSelector from '../../components/ui/SizeSelector.astro';
 import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
-import { categories as shopCategories, colorFamilySample, colorOption, galleryViews, products, sideNavSample, sizeOption } from '../../data/mock';
+import { categories as shopCategories, colorFamilySample, colorOption, galleryRail, galleryViews, products, sideNavSample, sizeOption } from '../../data/mock';
 
 // Hex labels are read from the tokens themselves, so the sheet can't drift from global.css.
 const tokenValue = (name: string) =>
@@ -235,6 +235,8 @@ const sizes = [
 					<p class="panel-subtitle">Product image thumbnails and view selector.</p>
 				</div>
 				<ThumbnailStrip name="view" label="Product views" items={galleryViews} />
+				<p class="text-small text-muted-foreground ds-thumbs-rail-label">Vertical rail (product page), 3D view disabled</p>
+				<ThumbnailStrip name="rail" label="Product photos" items={galleryRail} orientation="vertical" />
 			</section>
 
 			<section class="panel" aria-labelledby="ds-selectors">

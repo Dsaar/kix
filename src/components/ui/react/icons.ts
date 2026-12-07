@@ -33,6 +33,8 @@ import {
   LoaderCircle,
   CircleExclamationPoint,
   Info,
+  Box,
+  Maximize,
   type LucideIcon,
 } from 'lucide-react';
 import type { IconName } from '../icon-config';
@@ -71,4 +73,6 @@ export const icons: Record<IconName, LucideIcon> = {
   'loader-circle': LoaderCircle,
   'circle-exclamation-point': CircleExclamationPoint,
   'info': Info,
+  'box': Box,
+  'maximize': Maximize,
 };

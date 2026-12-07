@@ -113,6 +113,13 @@ export const galleryViews: { key: string; label: string; imageUrl: string }[] = 
 	{ key: '3d', label: '3D View', imageUrl: stockImage('view-3d') },
 ];
 
+/** The product page's vertical rail: one photo per colorway, then the disabled 3D view (plan 08). */
+export const galleryRail: { key: string; label: string; imageUrl?: string; icon?: 'box'; disabled?: boolean; note?: string }[] = [
+	{ key: 'side', label: 'Side', imageUrl: stockImage('view-side') },
+	{ key: 'front', label: 'Front', imageUrl: stockImage('view-front') },
+	{ key: '3d', label: '3D View', icon: 'box', disabled: true, note: "3D view isn't available yet" },
+];
+
 /** Shoe color data (CMS preset-like), not UI styling. */
 export const colorOption: ProductOption = {
 	id: 'mock-color',

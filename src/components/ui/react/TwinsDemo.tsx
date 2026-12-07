@@ -1,6 +1,6 @@
 // Island for /design-system/twins: every React twin, interactive, for comparison with the Astro originals.
 import { useState } from 'react';
-import { colorFamilySample, colorOption, products, sideNavSample, sizeOption } from '../../../data/mock';
+import { colorFamilySample, colorOption, galleryRail, products, sideNavSample, sizeOption } from '../../../data/mock';
 import { Alert } from './Alert';
 import { ProductCard } from './ProductCard';
 import { RangeSlider } from './RangeSlider';
@@ -13,6 +13,7 @@ import { ColorSelector } from './ColorSelector';
 import { IconButton } from './IconButton';
 import { QuantityStepper } from './QuantityStepper';
 import { SizeSelector } from './SizeSelector';
+import { ThumbnailStrip } from './ThumbnailStrip';
 
 export default function TwinsDemo() {
 	const [color, setColor] = useState('red');
@@ -20,6 +21,7 @@ export default function TwinsDemo() {
 	const [price, setPrice] = useState<[number, number]>([89, 199]);
 	const [colors, setColors] = useState(['blue']);
 	const [search, setSearch] = useState('');
+	const [view, setView] = useState('side');
 	return (
 		<div className="ds-stack" data-twins="react">
 			<Button icon="shopping-bag" chevron block>Add to Cart</Button>
@@ -50,8 +52,9 @@ export default function TwinsDemo() {
 			<SearchField label="Search sneakers" value={search} onSearch={setSearch} />
 			<Alert variant="error" message="We couldn't load the sneakers. Try again." />
 			<ProductCard product={products[0]} size="lg" tile="mint" />
+			<ThumbnailStrip name="twin-rail" label="Product photos" items={galleryRail} orientation="vertical" value={view} onChange={setView} />
 			<p className="text-small text-muted-foreground" data-twins-commits>
-				Committed: ${price[0]}–${price[1]} · {colors.join(', ') || 'no colors'} · search “{search}”
+				Committed: ${price[0]}–${price[1]} · {colors.join(', ') || 'no colors'} · search “{search}” · view {view}
 			</p>
 		</div>
 	);

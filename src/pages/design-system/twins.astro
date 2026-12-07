@@ -12,8 +12,9 @@ import RangeSlider from '../../components/ui/RangeSlider.astro';
 import SearchField from '../../components/ui/SearchField.astro';
 import SideNav from '../../components/ui/SideNav.astro';
 import SwatchFilter from '../../components/ui/SwatchFilter.astro';
+import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
 import TwinsDemo from '../../components/ui/react/TwinsDemo';
-import { colorFamilySample, colorOption, products, sideNavSample, sizeOption } from '../../data/mock';
+import { colorFamilySample, colorOption, galleryRail, products, sideNavSample, sizeOption } from '../../data/mock';
 ---
 
 <Layout title="React twins · Kix design system" noindex>
@@ -46,6 +47,7 @@ import { colorFamilySample, colorOption, products, sideNavSample, sizeOption } f
 					<SearchField label="Search sneakers" />
 					<Alert variant="error" message="We couldn't load the sneakers. Try again." />
 					<ProductCard product={products[0]} size="lg" tile="mint" />
+					<ThumbnailStrip name="rail" label="Product photos" items={galleryRail} orientation="vertical" />
 				</div>
 			</section>
 			<section class="panel" aria-label="React twins">
