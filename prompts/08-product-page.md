@@ -145,7 +145,17 @@ Colors come from existing tokens: the photo tile is `--color-tile-cream`, the ar
     - home and explore regression: `product_clicked` with lists new_arrivals and category.
 
     One view and one add in all. No URL with a query and no email-like string in any payload. `npm run check` 0 errors (137 files).
-- [ ] 6. Design check at 1440 and 390 (screenshots of `/products/kix-court-1-retro`, a men's high-top like the design's, and `/products/kix-meridian-premium` for the sale price), compare with the design, list every difference, fix, repeat. (check: the remaining differences are only the listed ones)
+- [x] 6. Design check at 1440 and 390 (screenshots of `/products/kix-court-1-retro`, a men's high-top like the design's, and `/products/kix-meridian-premium` for the sale price), compare with the design, list every difference, fix, repeat. (check: the remaining differences are only the listed ones)
+  - *(result)* Pass 1 at 390: Add to Cart ended at y≈920, below the first screen. Fixed: the phone photo band is 38vh (not 45vh), the thumbnail row 3rem, and the buy column's gaps are tighter below 48rem. Pass 2: Add to Cart ends at y=813 of 844 on Summit High, Meridian Premium, Mini Court (kids sizes) and Strap High LX, with no sideways scroll. 1440 is unchanged: Add to Cart at y=532 and the photo ends at 788, inside 900. (Court 1 Retro shows the placeholder because its photos were withheld, so Summit High stood in for the design's men's high-top.) Remaining differences, estimated from the image unless noted:
+    - Brand marks, product names, prices and photos are Kix catalog data.
+    - The photo tile is wider than tall (the layout stretches to 1440, your scale choice); the design's is portrait.
+    - 2 photo thumbnails plus 3D View, not six views (one photo per colorway).
+    - Left out (your choice): stars and review count, wishlist heart, the policy strip, Fit & Sizing, Size Guide, Shipping & Returns and Customer Reviews; Product Details has no Style, Origin or SKU rows.
+    - Every feature bullet uses the same check icon instead of four different icons.
+    - The disabled 3D button uses the primitive's disabled style (gray fill, white text) rather than the drawn white pill.
+    - Size boxes are the sheet's 32px, not the drawn ≈36px.
+    - The title fits one line, because the buy column is wider (24rem) than the image's 283px.
+    - The recommendation cards have no stars, and sale cards show the struck price and percent badge (plan 06).
 - [ ] 7. `npm run build`. (check: passes; output shown)
 - [ ] 8. Close-out: Result, status, index, proposed AGENTS.md edits.
 
