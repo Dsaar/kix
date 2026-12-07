@@ -1,6 +1,6 @@
 # 08 · Product page: gallery, color and size pickers, add to cart, details and recommendations
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -156,8 +156,9 @@ Colors come from existing tokens: the photo tile is `--color-tile-cream`, the ar
     - Size boxes are the sheet's 32px, not the drawn ≈36px.
     - The title fits one line, because the buy column is wider (24rem) than the image's 283px.
     - The recommendation cards have no stars, and sale cards show the struck price and percent badge (plan 06).
-- [ ] 7. `npm run build`. (check: passes; output shown)
-- [ ] 8. Close-out: Result, status, index, proposed AGENTS.md edits.
+- [x] 7. `npm run build`. (check: passes; output shown)
+  - *(result)* Exit 0; `astro check` 137 files, 0 errors, 0 warnings. `ProductView` is 53.8 kB (12 kB gzip), plus the Wix SDK chunk it shares with explore.
+- [x] 8. Close-out: Result, status, index, proposed AGENTS.md edits.
 
 ## Files
 
@@ -195,4 +196,26 @@ Colors come from existing tokens: the photo tile is `--color-tile-cream`, the ar
 
 ## Result
 
-Filled at close-out.
+**Shipped.** `/products/<slug>` renders the product design on live Wix Stores data, using the kit's SEO pieces (`productPageMetadata`, owner-editable tags) and a real 404 for unknown slugs. One island on `useProductDetail` holds:
+- the gallery: a vertical thumbnail rail (a row on phones), arrows, a full-screen `<dialog>`, and a disabled 3D button and "3D View" thumbnail;
+- the buy column: gender label, name, price with struck price and % OFF badge, short description, color swatches that swap the photo, sizes, Add to Cart that guides ("Choose Size") or adds the exact variant to the Wix cart and confirms inline;
+- About This Product, and Product Details with only the rows that have data.
+
+"You Might Also Like" is server-rendered: up to 4 products, same sport first, then same gender, then the shop. The header marks the product's gender. PostHog receives `product_viewed` once per load, `product_added_to_cart` after Wix accepts the line, and `product_clicked` with `list: recommended`. `ThumbnailStrip` gained a vertical variant with icon and disabled items (Astro and React, on the sheet and twins page). Nothing released.
+
+**Differed from the plan:**
+- The photo fills its tile (`object-fit: cover`) and the desktop height cap is 44rem, not 40rem. Catalog photos are squares on flat backdrops, and the contained photo left cream bands at the sides.
+- Phones needed a tighter first screen: a 38vh photo band (not 45vh), a 3rem thumbnail row and smaller gaps. Add to Cart now ends at y=813 of 844.
+- Transport failures show "We couldn't add this to your bag. Check your connection and try again." The kit passes the SDK's raw "System error occurred: {}" through; its refusal copy is kept as is.
+- New token `--color-scrim` (the full-screen backdrop), beside the two proposed ones.
+- The full-screen button is hidden when a product has no photo (Court 1 Retro).
+- Steps 4 and 5 were committed together, because the island needs the event types to compile. They were checked separately.
+
+**Lessons:**
+- The kit's `cartErrorMessage` maps Wix refusal codes to buyer copy but passes transport errors through raw. A surface that shows `error` needs its own fallback for those.
+- Wix Cart V2's add-line-items response is the whole cart. The added line is at `lineItems[].source.catalogReference` (`catalogItemId`, `options.variantId`, `options.options`), with `quantityInfo.confirmedQuantity` and `status`. That's the evidence that the right variant landed.
+- Our React `IconButton` twin doesn't forward refs. To return focus after a dialog, remember `document.activeElement` when opening it.
+- Islands don't hydrate for a few seconds after a dev server (re)start while Vite re-optimizes deps. Wait for `astro-island` to lose `ssr` before driving a test.
+- Seeded products' `breadcrumbs` read just "All Products" (their main category).
+
+**One-pass prompt:** "Build /products/[slug] from the product design on the kit's useProductDetail, with the kit's SEO pieces and a 404. Use our ColorSelector/SizeSelector and a vertical ThumbnailStrip (add icon and disabled items) with a disabled 3D View thumb and 3D button. Pre-pick the colorway in the main photo, never the size. Add to Cart shows blockedReason until canAdd, then adds and confirms inline; show plain copy for transport errors. The photo covers its tile, capped at 44rem; on phones a 38vh band so Add to Cart fits 390×844. About = second description paragraph + Features bullets; Details = colorway, materials, care. Recommendations: sport, then gender, then shop, 4 max. Events: product_viewed on hydration, product_added_to_cart after add resolves, product_clicked list recommended. Leave out reviews, wishlist, policies and size guide."
