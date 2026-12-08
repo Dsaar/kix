@@ -1,9 +1,25 @@
-// Product page island (plan 08; 3D view, plan 09): gallery, buy column, About This Product and Product Details, on
+// Product page island (plan 08; 3D view, plan 09; customizer, plan 10): gallery, buy column, About This Product and Product Details, on
 // the kit's useProductDetail. Selection, variant resolution, canAdd and the add itself all go
 // through the hook; this file only decides how they look. Rendered on the server too (client:load
 // SSRs), so nothing in the render path may throw.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { CUSTOMIZER_PALETTE, type PaletteColor } from '../../data/customizer-palette';
 import { useProductDetail } from '../../hooks/storefront/useProductDetail';
+import {
+	DESIGN_FIELD,
+	designCode,
+	equalShares,
+	isChanged,
+	lineText,
+	partGroups,
+	pieGradient,
+	pieStops,
+	readDraft,
+	startColors,
+	type Design,
+	type DesignColors,
+	type PartInfo,
+} from '../../lib/design';
 import type { Viewer3dFailure } from '../../scripts/analytics';
 import type { ProductPageView } from '../../server/product-data';
 import type { ProductModel } from '../../server/product-model';
@@ -11,11 +27,12 @@ import type { ProductDetail } from '../../wix/storefront/types';
 import { Alert } from '../ui/react/Alert';
 import { Badge } from '../ui/react/Badge';
 import { Button } from '../ui/react/Button';
-import { ColorSelector } from '../ui/react/ColorSelector';
+import { CUSTOM_SWATCH, ColorSelector } from '../ui/react/ColorSelector';
 import { Icon } from '../ui/react/Icon';
 import { IconButton } from '../ui/react/IconButton';
 import { SizeSelector } from '../ui/react/SizeSelector';
 import { ThumbnailStrip, type ThumbItem } from '../ui/react/ThumbnailStrip';
+import { CUSTOMIZE_PANEL_ID, CustomizePanel } from './CustomizePanel';
 import { useProduct3dTracking } from './useProduct3dTracking';
 import { useProductTracking } from './useProductTracking';
 import { Viewer3dBoundary } from './Viewer3dBoundary';
@@ -70,6 +87,17 @@ function failureOf(error: unknown): Viewer3dFailure {
 	return 'render_error';
 }
 
+/** The guest's draft design, kept through sign-in (per tab). */
+const draftKey = (productId: string) => `kix-design:${productId}`;
+function saveDraft(productId: string, design: Design | null) {
+	try {
+		if (design) sessionStorage.setItem(draftKey(productId), JSON.stringify(design));
+		else sessionStorage.removeItem(draftKey(productId));
+	} catch {
+		// Storage off (private mode): the design just isn't kept.
+	}
+}
+
 /** Same media file regardless of the size/crop part of a Wix static URL. */
 const mediaKey = (url: string) => url.split('/v1/')[0];
 const amount = (price: string | null) => (price ? Number(price.replace(/[^0-9.]/g, '')) : NaN);
@@ -114,11 +142,128 @@ export default function ProductView({ product, view, model }: Props) {
 	const [attempt, setAttempt] = useState(0);
 	const can3d = model !== null && !webglOff;
 
+	// Customizer (plan 10): a design is one color per named part, started from a colorway.
+	const groups = useMemo(() => (model ? partGroups(model) : []), [model]);
+	/** Measured by the viewer on its first load: surface shares and the model's own colors. */
+	const [parts, setParts] = useState<PartInfo[] | null>(null);
+	const [design, setDesign] = useState<Design | null>(null);
+	/** Shares from a saved design, until the viewer measures the model. */
+	const [savedShares, setSavedShares] = useState<Record<string, number> | null>(null);
+	/** The custom circle is checked (the design shows and goes in the bag). */
+	const [customOn, setCustomOn] = useState(false);
+	const [panelOpen, setPanelOpen] = useState(false);
+	const [activePart, setActivePart] = useState(groups[0]?.label ?? '');
+	const [preview, setPreview] = useState<{ label: string; hex: string } | null>(null);
+	const [designNote, setDesignNote] = useState<string | null>(null);
+	const originals = useMemo(() => Object.fromEntries((parts ?? []).map((part) => [part.label, part.originalHex])), [parts]);
+	const shares = useMemo(
+		() => (parts ? Object.fromEntries(parts.map((part) => [part.label, part.share])) : savedShares ?? equalShares(groups)),
+		[parts, savedShares, groups],
+	);
+	const customActive = customOn && design !== null;
+	const colorOption = product.options.find((o) => o.isColor) ?? null;
+	/** This shoe's colorway hexes first, then the palette. */
+	const swatches = useMemo<PaletteColor[]>(() => {
+		if (!model) return [];
+		const list: PaletteColor[] = [];
+		const seen = new Set<string>();
+		for (const preset of model.presets) {
+			const colorway = colorOption?.choices.find((c) => c.choiceId === preset.choiceId)?.name ?? '';
+			for (const [zone, value] of Object.entries(preset.zones)) {
+				const hex = value.toUpperCase();
+				if (seen.has(hex)) continue;
+				seen.add(hex);
+				list.push({ hex, name: CUSTOMIZER_PALETTE.find((c) => c.hex === hex)?.name ?? `${colorway} ${zone}`.trim() });
+			}
+		}
+		for (const color of CUSTOMIZER_PALETTE) if (!seen.has(color.hex)) list.push(color);
+		return list;
+	}, [model, colorOption]);
+	const designModifier = p.modifiers.find((m) => m.type === 'text' && (m.name === DESIGN_FIELD || m.title === DESIGN_FIELD)) ?? null;
+	const code = customActive ? designCode(p.id, groups, design.colors) : null;
+
 	// The page opens on the colorway in the main photo (rendered checked on the server too).
 	useEffect(() => {
 		if (colorGroup && defaultColorId && !colorGroup.choices.some((c) => c.selected)) d.selectOption(colorGroup.id, defaultColorId);
+		// A guest's draft (kept through sign-in) brings the custom circle back, checked.
+		if (model && colorGroup) {
+			let raw: string | null = null;
+			try {
+				raw = sessionStorage.getItem(draftKey(p.id));
+			} catch {}
+			const draft = readDraft(raw, model, colorGroup.choices.map((c) => c.choiceId));
+			if (draft) restoreDesign({ baseChoiceId: draft.baseChoiceId, colors: { ...startColors(model, draft.baseChoiceId, {}), ...draft.colors } });
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
+
+	/** Show a design: its colorway picked underneath (the variant), the circle checked. */
+	function restoreDesign(next: Design, savedPartShares?: Record<string, number>) {
+		setDesign(next);
+		setCustomOn(true);
+		setPhotoIndex(null);
+		if (savedPartShares) setSavedShares(savedPartShares);
+		if (colorGroup) d.selectOption(colorGroup.id, next.baseChoiceId);
+	}
+
+	/** The viewer measured the model: fill parts a draft or saved design didn't name. */
+	function onParts(measured: PartInfo[]) {
+		setParts(measured);
+		if (!model) return;
+		const own = Object.fromEntries(measured.map((part) => [part.label, part.originalHex]));
+		setDesign((prev) => (prev ? { ...prev, colors: { ...startColors(model, prev.baseChoiceId, own), ...prev.colors } } : prev));
+	}
+
+	/** Each part's color right now: the design's, or the picked colorway's. */
+	const currentColors: DesignColors = customActive ? design.colors : model ? startColors(model, pickedColor?.choiceId ?? null, originals) : {};
+	const viewerColors: DesignColors | null =
+		customActive || preview ? { ...currentColors, ...(preview ? { [preview.label]: preview.hex } : {}) } : null;
+
+	/** A color picked for a part: start (or continue) the design; back to the colorway drops it. */
+	function colorPart(label: string, hex: string) {
+		setPreview(null);
+		if (!model) return;
+		const from = customActive ? design.baseChoiceId : pickedColor?.choiceId ?? null;
+		if (!from) return;
+		const start = startColors(model, from, originals);
+		const colors = { ...(customActive ? design.colors : start), [label]: hex.toUpperCase() };
+		setAdded(false);
+		if (!isChanged(colors, start)) {
+			if (customActive) {
+				setDesign(null);
+				setCustomOn(false);
+				saveDraft(p.id, null);
+			}
+			return;
+		}
+		if (!customActive && design) setDesignNote(`Started a new design from ${pickedColor?.name ?? 'this colorway'}.`);
+		else setDesignNote(null);
+		const next = { baseChoiceId: from, colors };
+		setDesign(next);
+		setCustomOn(true);
+		saveDraft(p.id, next);
+	}
+
+	function resetDesign() {
+		setDesign(null);
+		setCustomOn(false);
+		setPreview(null);
+		setDesignNote(null);
+		setSavedShares(null);
+		saveDraft(p.id, null);
+	}
+
+	function openCustomize() {
+		if (mode !== '3d' || !model) return;
+		if (!groups.some((g) => g.label === activePart)) setActivePart(groups[0]?.label ?? '');
+		setPanelOpen(true);
+	}
+
+	function closeCustomize() {
+		if (!panelOpen) return;
+		setPanelOpen(false);
+		setPreview(null);
+	}
 
 	const gallery = p.gallery;
 	const followIndex = d.imageUrl ? gallery.findIndex((u) => mediaKey(u) === mediaKey(d.imageUrl!)) : -1;
@@ -163,11 +308,13 @@ export default function ProductView({ product, view, model }: Props) {
 
 	function close3d(via: 'button' | 'thumbnail') {
 		if (mode === 'photos') return;
+		closeCustomize();
 		tracking3d.closed(via);
 		setMode('photos');
 	}
 
 	function fail3d(reason: Viewer3dFailure, error: unknown) {
+		closeCustomize();
 		tracking3d.failed(reason, pickedName, error);
 		if (reason === 'webgl_unavailable') setWebglOff(true);
 		setFailure(reason);
@@ -179,11 +326,26 @@ export default function ProductView({ product, view, model }: Props) {
 	const percentOff = Number.isFinite(ratio) ? Math.round((1 - ratio) * 100) : 0;
 
 	const details = [
-		['Colorway', pickedColor?.name ?? ''],
+		['Colorway', customActive ? `Custom design ${code} (from ${pickedColor?.name ?? ''})` : pickedColor?.name ?? ''],
 		['Material', view.material],
 		['Product Care', view.care],
 		['SKU', d.variant?.sku ?? ''],
 	].filter(([, value]) => value);
+
+	/** The color row: a colorway, or the custom circle (the design over its colorway). */
+	function pickColor(choiceId: string) {
+		if (!colorGroup) return;
+		if (choiceId === CUSTOM_SWATCH) {
+			if (!design) return;
+			setAdded(false);
+			setGuide(false);
+			restoreDesign(design);
+			return;
+		}
+		setCustomOn(false);
+		setPreview(null);
+		pick(colorGroup.id, choiceId, true);
+	}
 
 	function pick(optionId: string, choiceId: string, isColor: boolean) {
 		if (isColor) setPhotoIndex(null);
@@ -194,8 +356,16 @@ export default function ProductView({ product, view, model }: Props) {
 		d.selectOption(optionId, choiceId);
 	}
 
+	const customBlocked = customActive && !designModifier;
+
 	async function addToCart() {
 		setAdded(false);
+		if (customBlocked) {
+			setGuide(true);
+			return;
+		}
+		// The design rides on the line as the "Design code" text; a colorway clears it.
+		if (designModifier) d.setModifier(designModifier.key, customActive ? lineText(code!, groups, design.colors) : '');
 		if (!d.canAdd) {
 			setGuide(true);
 			if (d.blockedReason?.startsWith('Choose')) sizesRef.current?.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus();
@@ -217,7 +387,7 @@ export default function ProductView({ product, view, model }: Props) {
 	}
 
 	return (
-		<div className="product-view">
+		<div className="product-view" data-customizing={panelOpen && mode === '3d' ? '' : undefined}>
 			<section className="product-top" aria-label={p.name}>
 				<div className="product-gallery">
 					<ThumbnailStrip
@@ -246,13 +416,15 @@ export default function ProductView({ product, view, model }: Props) {
 							<div
 								className="product-stage-viewer"
 								role="img"
-								aria-label={`3D view of ${p.name}${pickedName ? ` in ${pickedName}` : ''}. Drag to spin, or use the arrows.`}
+								aria-label={`3D view of ${p.name}${customActive ? ' in your custom design' : pickedName ? ` in ${pickedName}` : ''}. Drag to spin, or use the arrows.`}
 							>
 								<Viewer3dBoundary key={attempt} onError={(error) => fail3d(failureOf(error), error)}>
 									<Suspense fallback={null}>
 										<ShoeViewer
 											model={model}
 											choiceId={pickedColor?.choiceId ?? null}
+											colors={viewerColors}
+											onParts={onParts}
 											turn={turn}
 											onReady={() => {
 												setMode('3d');
@@ -280,23 +452,39 @@ export default function ProductView({ product, view, model }: Props) {
 								<IconButton variant="round" icon="chevron-right" label="Turn shoe right" className="product-stage-next" onClick={() => turnShoe(1)} />
 							</>
 						)}
-						<Button
-							variant="secondary"
-							size="sm"
-							icon={mode === '3d' ? 'image' : 'box'}
-							loading={mode === 'loading'}
-							pill
-							className="product-stage-3d"
-							disabled={!can3d}
-							title={note3d}
-							aria-pressed={can3d ? mode !== 'photos' : undefined}
-							aria-describedby={note3d ? 'product-3d-note' : undefined}
-							onPointerEnter={prefetchViewer}
-							onFocus={prefetchViewer}
-							onClick={() => (mode === 'photos' ? open3d('button') : close3d('button'))}
-						>
-							{mode === 'loading' ? 'Loading 3D…' : mode === '3d' ? 'Photos' : '3D'}
-						</Button>
+						<div className="product-stage-pills">
+							<Button
+								variant="secondary"
+								size="sm"
+								icon={mode === '3d' ? 'image' : 'box'}
+								loading={mode === 'loading'}
+								pill
+								className="product-stage-3d"
+								disabled={!can3d}
+								title={note3d}
+								aria-pressed={can3d ? mode !== 'photos' : undefined}
+								aria-describedby={note3d ? 'product-3d-note' : undefined}
+								onPointerEnter={prefetchViewer}
+								onFocus={prefetchViewer}
+								onClick={() => (mode === 'photos' ? open3d('button') : close3d('button'))}
+							>
+								{mode === 'loading' ? 'Loading 3D…' : mode === '3d' ? 'Photos' : '3D'}
+							</Button>
+							{mode === '3d' && groups.length > 0 && (
+								<Button
+									variant="secondary"
+									size="sm"
+									icon="palette"
+									pill
+									className="product-stage-customize"
+									aria-pressed={panelOpen}
+									aria-controls={panelOpen ? CUSTOMIZE_PANEL_ID : undefined}
+									onClick={() => (panelOpen ? closeCustomize() : openCustomize())}
+								>
+									Customize
+								</Button>
+							)}
+						</div>
 						{note3d && (
 							<span id="product-3d-note" className="sr-only">
 								{note3d}
@@ -331,16 +519,36 @@ export default function ProductView({ product, view, model }: Props) {
 						<div className="product-option">
 							<p className="text-small" id="product-color-label">
 								<span className="font-medium">{colorGroup.name}:</span>{' '}
-								<span className="text-muted-foreground">{pickedColor?.name}</span>
+								<span className="text-muted-foreground">{customActive ? `Custom design (from ${pickedColor?.name})` : pickedColor?.name}</span>
 							</p>
 							<ColorSelector
 								name="product-color"
 								option={colorGroup}
-								value={pickedColor?.choiceId}
-								onChange={(id) => pick(colorGroup.id, id, true)}
+								value={customActive ? CUSTOM_SWATCH : pickedColor?.choiceId}
+								onChange={pickColor}
+								custom={design ? { label: 'Custom design', background: pieGradient(pieStops(design.colors, shares)) } : undefined}
 							/>
 						</div>
-					)}
+						)}
+
+						{panelOpen && mode === '3d' && (
+							<CustomizePanel
+								groups={groups}
+								colors={currentColors}
+								activePart={activePart}
+								onActivePart={(label) => {
+									setPreview(null);
+									setActivePart(label);
+								}}
+								swatches={swatches}
+								onPreview={(hex) => setPreview(hex ? { label: activePart, hex } : null)}
+								onCommit={(hex) => colorPart(activePart, hex)}
+								canReset={design !== null}
+								onReset={resetDesign}
+								onClose={closeCustomize}
+								note={designNote}
+							/>
+						)}
 
 					{sizeGroups.map((group, i) => (
 						<div className="product-option" key={group.id} ref={i === 0 ? sizesRef : undefined}>
@@ -358,7 +566,12 @@ export default function ProductView({ product, view, model }: Props) {
 							/>
 						</div>
 					))}
-					{guide && sizeGroups.length === 0 && d.blockedReason && (
+					{guide && customBlocked && (
+		<p className="product-guidance text-small" role="status">
+			Custom designs can't be ordered for this shoe yet.
+		</p>
+	)}
+	{guide && !customBlocked && sizeGroups.length === 0 && d.blockedReason && (
 						<p className="product-guidance text-small" role="status">
 							{d.blockedReason}
 						</p>

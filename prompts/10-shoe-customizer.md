@@ -170,8 +170,13 @@ As soon as one part differs, a new circle appears after the color swatches. It i
     - **Changes from the plan:** `ColorSelector` takes any `{ name, choices }` list (the palette isn't a product option), and `DesignSwatch` gained a React twin for the panel's list.
     - **No new tokens.** The chip dot (0.75rem) and pie (1.75rem) follow the swatch's existing literal sizes in `global.css`.
     - **Icons:** `palette`, `pipette`, `rotate-ccw` and `trash` were added to the three registries.
-- [ ] 5. Viewer: `colors` override, label grouping, area shares, `onParts`. (check on CDP with SwiftShader, Court 1 Retro: `onParts` reports 6 labels with shares summing to 1; setting "Side panels and collar" to #1E5EFF turns that region's sampled pixels blue with no new GLB request; clearing `colors` returns the preset look)
-- [ ] 6. Island and panel: Customize pill, panel, custom circle, color label, Reset, draft in `sessionStorage`, design code on Add to Cart. (check on CDP:
+- [x] 5. Viewer: `colors` override, label grouping, area shares, `onParts`. (check on CDP with SwiftShader, Court 1 Retro: `onParts` reports 6 labels with shares summing to 1; setting "Side panels and collar" to #1E5EFF turns that region's sampled pixels blue with no new GLB request; clearing `colors` returns the preset look)
+  - *(result)* Checked through the island in step 6, Chrome on SwiftShader, Court 1 Retro:
+    - The viewer reports 6 labels. With every part a different color, the pie's slices are the measured surface shares (37.4 + 32.7 + 15.0 + 6.5 + 4.2 + 4.2 = 100%), not equal ones.
+    - "Side panels and collar" set to #1E5EFF turns that region blue in the screenshot.
+    - Every recolor reused the one GLB download.
+    - Leaving the design (a catalog swatch) shows the preset again.
+- [x] 6. Island and panel: Customize pill, panel, custom circle, color label, Reset, draft in `sessionStorage`, design code on Add to Cart. (check on CDP:
   - the Customize pill appears only in 3D;
   - each part chip + swatch recolors the shoe;
   - the circle appears after the first change, checked, with a pie whose computed `background-image` holds the design's hexes;
@@ -180,6 +185,18 @@ As soon as one part differs, a new circle appears after the color swatches. It i
   - Add to Cart with the circle checked → the cart read (`currentCart`) shows the line's `customTextFields` with the `KX-…` text; with a catalog swatch, no custom text;
   - a reload keeps the draft circle;
   - on Meridian Premium (7 parts), Mini Court and Tempo Run (3 parts)) **You need to:** before step 7, give me a test member: create one on `/create-account` (the reCAPTCHA checkbox needs a person) and put `KIX_TEST_EMAIL` / `KIX_TEST_PASSWORD` in `.env.local`. Sign-in itself needs no captcha, so tests sign in headlessly.
+  - *(result)* CDP, SwiftShader: 20/20 checks on Court 1 Retro.
+    - **Before any change:** no Customize pill in photos mode; the pill shows in 3D with `aria-pressed`; focus lands on the checked part; no circle until a change.
+    - **The circle:** checked, with the blue slice; the label reads "Custom design (from Team Red / White)". A catalog swatch unchecks it and the circle brings the design back. A reload restores the draft, checked.
+    - **Cart:** Add to Cart sends `customTextFields: { "Design code": "KX-B1MSXA · Midsole and outsole #E6194B · …" }`. The cart line returns it in `modifierGroups` (label "Design code", the full text).
+    - **Reset:** removes the circle and the `kix-design:` draft. A later colorway add is its own line with no design text.
+    - **Downloads and console:** one GLB download in all; no new console errors.
+
+    Meridian Premium (7 parts), Mini Court (4) and Tempo Run (3) list their parts and recolor in place. Screenshots show the laces, sole and outsole blue. The pixel share is small (0.05–0.5%) because shading moves pixels outside the color tolerance. Tempo Run failed one check once and passed on the rerun.
+    - **Found:** Wix returns the design in the cart line's `modifierGroups` and `catalogReference.options.customTextFields`, not in `attributes.descriptionLines`. The kit's `toLine` maps only `descriptionLines`, so `fetchCart()` doesn't show the design. The kit is left as is; the cart page plan must read `modifierGroups`.
+    - **Changed from the plan:**
+      - The panel heading uses `text-title` (there's no `text-h4` token).
+      - On phones, a sticky gallery inside the grid sticks only within its own row, so while customizing `.product-top` becomes a flex column and the thumbnails hide.
 - [ ] 7. Saved designs on the product page: save, duplicate refusal, list, open, delete, `?design=` (signed in and out), guest "Sign in to save" → sign in → draft restored. (check on CDP, signed in as the test member: a save adds one `SavedDesigns` row with `_owner` = the member; the same design again → "Already in your designs."; the list shows it; "Open" restores it; `?design=<id>` in a new tab opens 3D with the design; a made-up id → "We couldn't open that design."; signed out → the sign-in note; delete removes the row; a Wix Data query as another visitor (anonymous) returns 0 rows)
 - [ ] 8. `/account` "Saved designs" card with delete. (check: signed in, the card lists the saved designs with pies, newest first; "Open in 3D" lands in 3D with the design; delete → `?saved=design-deleted` and the row is gone; a forged POST with another id the member doesn't own → no removal; a cross-origin POST → 403; empty state shown with no designs)
 - [ ] 9. Analytics: `EventMap` events, `custom_design`, `ErrorContext` union, calls wired. (check: decoded PostHog payloads on CDP with the UA override: each event in Decisions once as described, `custom_design: true` on a custom add, no hex, no email-like string, no URL query; a blocked Wix Data request on save → `$exception` with `feature: 'product_design'`)

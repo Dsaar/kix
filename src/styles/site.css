@@ -791,10 +791,13 @@
 .product-stage-next {
   right: 0.75rem;
 }
-.product-stage-3d {
+/* The 3D pill, and in 3D the Customize pill beside it (plan 10), centered at the tile's bottom. */
+.product-stage-pills {
   position: absolute;
   bottom: 1rem;
   left: 50%;
+  display: flex;
+  gap: 0.5rem;
   transform: translateX(-50%);
 }
 /* 3D view (plan 09): the canvas covers the tile; the photo stays under it until the first frame. */
@@ -826,6 +829,49 @@
   border-radius: var(--radius-md);
   background: var(--color-card);
   box-shadow: var(--shadow-control);
+}
+/* Customizer panel (plan 10): in the buy column, under the color row. */
+.customize-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: var(--border-width) solid var(--color-border);
+}
+.customize-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.customize-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.customize-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+/* Phones: while customizing, the photo band sticks to the top so the shoe stays in view. */
+@media (width < 48rem) {
+  /* A grid item sticks only within its own row; a flex column lets it stick past the buy column. */
+  .product-view[data-customizing] .product-top {
+    display: flex;
+    flex-direction: column;
+  }
+  .product-view[data-customizing] .product-gallery {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-card);
+    padding-bottom: 0.5rem;
+  }
+  .product-view[data-customizing] .product-thumbs {
+    display: none;
+  }
 }
 /* Below the three-column layout the rail is a row under the photo. */
 .product-thumbs.thumbs-vertical {
