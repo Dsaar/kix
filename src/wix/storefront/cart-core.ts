@@ -151,6 +151,8 @@ export function toCart(raw: Raw | null, totals: CartTotals, imgSrc: ImgSrc): Car
     coupon: coupon && rawId(coupon) ? { id: rawId(coupon), code: coupon.code ?? "" } : null,
     note: raw?.note ?? "",
     currency,
+    // Kix addition (plan 11): item-scope discounts, already inside the line prices and subtotal.
+    itemDiscounts: totals.discounts.filter((d) => d.scope === "item").map(({ name, amount }) => ({ name, amount })),
   };
 }
 

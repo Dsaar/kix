@@ -32,6 +32,9 @@ import SearchField from '../../components/ui/SearchField.astro';
 import SideNav from '../../components/ui/SideNav.astro';
 import SwatchFilter from '../../components/ui/SwatchFilter.astro';
 import QuantityStepper from '../../components/ui/QuantityStepper.astro';
+import SectionHeaderCart from '../../components/ui/SectionHeader.astro';
+import { CartPerks } from '../../components/cart/CartPerks';
+import IconCart from '../../components/ui/Icon.astro';
 import Select from '../../components/ui/Select.astro';
 import SizeSelector from '../../components/ui/SizeSelector.astro';
 import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
@@ -398,6 +401,28 @@ const sizes = [
 						<a class="menu-item" href="#account">Account</a>
 						<button type="button" class="menu-item">Sign out</button>
 					</Menu>
+				</div>
+			</section>
+		</div>
+		<div class="ds-row">
+			<section class="panel" aria-labelledby="ds-cart">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-cart">Cart</h2>
+					<p class="panel-subtitle">Plan 11: the header bag with its item count, the stepper while a cart call runs, the uppercase section header, a saved coupon, the perks (free shipping and returns stay hidden until the policies exist), and the new icons.</p>
+				</div>
+				<div class="ds-fields">
+					<div class="ds-inline">
+						<span class="cart-bag">
+							<IconButton variant="bare" icon="shopping-bag" label="Bag, 3 items" href="#ds-cart" />
+							<span class="cart-bag-count" aria-hidden="true">3</span>
+						</span>
+						<QuantityStepper label="Quantity (disabled)" disabled />
+						<IconCart name="tag" /><IconCart name="circle-question-mark" /><IconCart name="trash" />
+					</div>
+					<SectionHeaderCart title="You might also like" href="#ds-cart" caps />
+					<p class="cart-coupon"><IconCart name="tag" size={20} /><span class="cart-coupon-text">SUMMER20 applied!</span></p>
+					<p class="cart-savings">You saved $13.90 (Summer Sale)</p>
+					<CartPerks showPolicyPerks />
 				</div>
 			</section>
 		</div>

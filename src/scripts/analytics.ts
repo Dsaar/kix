@@ -94,6 +94,36 @@ export interface EventMap {
 	product_design_opened: Product3dBase & { source: 'link' | 'panel' };
 	/** A saved design was deleted, on the product page's panel or on /account. */
 	product_design_deleted: { product_id: string; product_slug: string; from: 'panel' | 'account' };
+	/** Plan 11: /cart's first loaded cart, once per page load. */
+	cart_viewed: { item_count: number; line_count: number };
+	/** A line's stepper changed (the confirmed quantities). */
+	cart_quantity_changed: { product_id: string; from: number; to: number };
+	cart_line_removed: { product_id: string; custom_design: boolean };
+	/** A promo code was tried. Never the code: it is text the shopper typed. */
+	coupon_applied: { success: boolean };
+	/** Checkout pressed and the redirect to Wix's hosted checkout is starting. */
+	checkout_started: { item_count: number; line_count: number };
+	checkout_failed: { reason: 'empty' | 'unavailable' | 'error' };
+	/** The thank-you page showed an order (the order id is an opaque GUID, not personal data). */
+	checkout_completed: { order_id: string };
+	/**
+	 * Sent by the Wix backend event (server, src/extensions), not by the browser; listed here so the
+	 * catalog stays complete. Revenue is the order total in `currency`. No email, name, address or code text.
+	 */
+	order_paid: {
+		order_id: string;
+		order_number: string;
+		revenue: number;
+		currency: string;
+		subtotal: number;
+		discount: number;
+		shipping: number;
+		tax: number;
+		item_count: number;
+		product_ids: string[];
+		custom_design_count: number;
+		coupon_used: boolean;
+	};
 	/** "Load more" results arrived. */
 	product_list_paged: {
 		list: Listing;
@@ -136,7 +166,7 @@ export type Viewer3dFailure = 'webgl_unavailable' | 'load_failed' | 'context_los
 /** Explore pages: a category's (/category/<slug>) or every sneaker (/shop). */
 export type Listing = 'category' | 'shop';
 /** Where a product card sits: a home row, an explore grid, or the product page's "You Might Also Like". */
-export type ProductList = 'new_arrivals' | 'popular' | Listing | 'recommended';
+export type ProductList = 'new_arrivals' | 'popular' | Listing | 'recommended' | 'cart_recommendations';
 export type AnalyticsEvent = keyof EventMap;
 
 type LogLevel = 'info' | 'warn' | 'error';

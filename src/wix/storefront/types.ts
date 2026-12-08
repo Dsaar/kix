@@ -309,4 +309,9 @@ export interface Cart {
   /** The buyer's note to the merchant; "" when none. */
   note: string;
   currency: string;
+  /**
+   * Kix addition (plan 11): item-scope discounts from the estimate (a store-wide coupon is one), named,
+   * formatted. They're already inside the line prices and the subtotal, so show them as savings, never subtract.
+   */
+  itemDiscounts: CartAmount[];
 }

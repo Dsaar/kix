@@ -4,7 +4,7 @@
 
 import { track, type ProductList } from './analytics';
 
-const PRODUCT_LISTS: readonly ProductList[] = ['new_arrivals', 'popular', 'category', 'shop', 'recommended'];
+const PRODUCT_LISTS: readonly ProductList[] = ['new_arrivals', 'popular', 'category', 'shop', 'recommended', 'cart_recommendations'];
 
 /** Sends product_clicked when the click landed on a link inside a tracked product card. Returns whether it did. */
 export function trackProductClick(event: Event): boolean {

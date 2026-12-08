@@ -1056,3 +1056,198 @@
     overflow-x: visible;
   }
 }
+
+/* ── Cart page (plan 11): sizes and grids only ── */
+.cart-page {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 4rem;
+}
+.cart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+}
+.cart-alert {
+  margin-bottom: 1.5rem;
+}
+.cart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+.cart-lines > li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+.cart-line {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 1.5rem;
+}
+.cart-line:first-child {
+  padding-top: 0;
+}
+.cart-line-photo {
+  position: relative;
+  align-self: start;
+  aspect-ratio: 216 / 196;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.cart-line-photo > a,
+.cart-line-photo .cart-line-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cart-line-photo .cart-line-img {
+  /* Catalog photos carry their own backdrop: fill the tile (as the design's tiles), never letterbox. */
+  object-fit: cover;
+}
+.cart-line-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.cart-line-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  row-gap: 0.25rem;
+  align-content: start;
+}
+.cart-line-text > * {
+  grid-column: 1;
+}
+.cart-line-name {
+  margin-bottom: 0.5rem;
+}
+.cart-line-text > .cart-line-price {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.cart-line-design {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+.cart-line-design-parts ul {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+.cart-line-alert {
+  margin-top: 0.5rem;
+}
+.cart-line-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+.cart-skeleton-name {
+  width: 60%;
+  height: 1.5rem;
+}
+.cart-skeleton-text {
+  width: 40%;
+  height: 1rem;
+  margin-top: 0.5rem;
+}
+.cart-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.cart-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.cart-rows {
+  display: grid;
+  gap: 0.75rem;
+}
+.cart-checkout {
+  margin-top: 0.5rem;
+}
+.cart-promo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.cart-promo-form {
+  display: flex;
+  gap: 0.75rem;
+}
+.cart-promo-field {
+  flex: 1;
+  min-width: 0;
+}
+.cart-perks > li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+.cart-perk {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-block: 1rem;
+}
+.cart-perk:first-child {
+  padding-top: 0;
+}
+.cart-perk:last-child {
+  padding-bottom: 0;
+}
+.cart-empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding-block: 2rem 1rem;
+}
+.cart-empty .btn {
+  margin-top: 0.75rem;
+}
+.cart-recommended.home-section {
+  margin-top: 3.5rem;
+  padding-inline: 0;
+}
+@media (width >= 48rem) {
+  .cart-line {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+@media (width >= 64rem) {
+  .cart-page {
+    padding: 3rem 2.5rem 5rem;
+  }
+  .cart-head {
+    margin-bottom: 2.5rem;
+  }
+  .cart-grid {
+    grid-template-columns: minmax(0, 1fr) 23rem;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  /* A flex column, so sticky works (a grid item sticks only within its own area). */
+  .cart-side {
+    position: sticky;
+    top: 1.5rem;
+  }
+  .cart-recommended.home-section {
+    margin-top: 5rem;
+  }
+}

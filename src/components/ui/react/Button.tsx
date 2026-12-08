@@ -9,6 +9,8 @@ interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className
 	icon?: IconName;
 	chevron?: boolean;
 	block?: boolean;
+	/** Uppercase label (the Astro twin's caps). */
+	caps?: boolean;
 	/** Fully rounded with a soft shadow: a control floating over a photo. */
 	pill?: boolean;
 	/** Busy: shows the spinner in place of the icon (the Astro twin's data-loading state). */
@@ -24,6 +26,7 @@ export function Button({
 	icon,
 	chevron = false,
 	block = false,
+	caps = false,
 	pill = false,
 	loading = false,
 	type = 'button',
@@ -31,7 +34,7 @@ export function Button({
 	children,
 	...rest
 }: Props) {
-	const classes = ['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', chevron && 'btn-has-chevron', block && 'btn-block', pill && 'btn-pill', className]
+	const classes = ['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', chevron && 'btn-has-chevron', block && 'btn-block', caps && 'btn-caps', pill && 'btn-pill', className]
 		.filter(Boolean)
 		.join(' ');
 	const iconSize = size === 'sm' ? 16 : 20;

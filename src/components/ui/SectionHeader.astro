@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 interface Props {
 	title: string;
 	/** id for the section's aria-labelledby. */
@@ -6,19 +8,22 @@ interface Props {
 	/** "View All" target; omit for no link. */
 	href?: string;
 	linkLabel?: string;
+	/** Uppercase title and a muted "VIEW ALL →" link (cart design, plan 11). */
+	caps?: boolean;
 	/** Layout classes only. */
 	class?: string;
 }
 
-const { title, id, href, linkLabel = 'View All', class: className } = Astro.props;
+const { title, id, href, linkLabel = 'View All', caps = false, class: className } = Astro.props;
 ---
 
-<div class:list={['section-header', className]}>
+<div class:list={['section-header', caps && 'section-header-caps', className]}>
 	<h2 class="section-title" id={id}>{title}</h2>
 	{
 		href && (
 			<a class="section-link" href={href} aria-label={`${linkLabel}: ${title}`}>
 				{linkLabel}
+				{caps && <Icon name="arrow-right" size={20} />}
 			</a>
 		)
 	}
