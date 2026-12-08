@@ -1,7 +1,7 @@
 // React twin of ../ColorSelector.astro — same classes; keep them in step.
 // Plan 10 adds two optional swatches after the choices: `custom` (a design's pie, radio value
 // "custom") and `anyColor` (a native color picker drawn as a swatch).
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { OptionChoice } from '../../../wix/storefront/types';
 import { Icon } from './Icon';
 
@@ -35,14 +35,23 @@ interface Props {
 
 export function ColorSelector({ name, option, value, onChange, custom, anyColor, className }: Props) {
 	const pickerRef = useRef<HTMLInputElement>(null);
+	// The picker's own value between input and commit: a controlled value from props would reset the
+	// input on each preview render, and the native change would then commit the old color.
+	const [pickerDraft, setPickerDraft] = useState<string | null>(null);
 	const commitRef = useRef(anyColor?.onCommit);
 	commitRef.current = anyColor?.onCommit;
 	const hasPicker = Boolean(anyColor);
+	// A new committed color (another part, a palette pick) drops any unfinished draft.
+	const pickerValue = anyColor?.value;
+	useEffect(() => setPickerDraft(null), [pickerValue]);
 	// React's onChange fires on every input; the commit is the native change (AGENTS.md, React islands).
 	useEffect(() => {
 		const input = pickerRef.current;
 		if (!input) return;
-		const commit = () => commitRef.current?.(input.value.toUpperCase());
+		const commit = () => {
+			commitRef.current?.(input.value.toUpperCase());
+			setPickerDraft(null);
+		};
 		input.addEventListener('change', commit);
 		return () => input.removeEventListener('change', commit);
 	}, [hasPicker]);
@@ -86,9 +95,13 @@ export function ColorSelector({ name, option, value, onChange, custom, anyColor,
 						ref={pickerRef}
 						className="sr-only-input"
 						type="color"
-						value={anyColor.value.toLowerCase()}
+						value={(pickerDraft ?? anyColor.value).toLowerCase()}
 						aria-label={anyColor.label}
-						onChange={(e) => anyColor.onInput?.(e.currentTarget.value.toUpperCase())}
+						onChange={(e) => {
+							const hex = e.currentTarget.value.toUpperCase();
+							setPickerDraft(hex);
+							anyColor.onInput?.(hex);
+						}}
 					/>
 					<span className="swatch-dot" style={anyColor.checked ? ({ '--swatch': anyColor.value } as CSSProperties) : undefined}>
 						{!anyColor.checked && <Icon name="pipette" size={16} />}

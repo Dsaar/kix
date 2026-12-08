@@ -23,8 +23,7 @@ import {
 	type PartInfo,
 	type SavedDesign,
 } from '../../lib/design';
-import { deleteMyDesign, getMyDesign, listMyDesigns, saveMyDesign } from '../../lib/saved-designs';
-import { getMemberState, subscribeMember, type MemberState } from '../../wix/members/member-store';
+import type { MemberState } from '../../wix/members/member-store';
 import type { Viewer3dFailure } from '../../scripts/analytics';
 import type { ProductPageView } from '../../server/product-data';
 import type { ProductModel } from '../../server/product-model';
@@ -94,6 +93,11 @@ function failureOf(error: unknown): Viewer3dFailure {
 	if (/webgl/i.test(message) && /context/i.test(message)) return 'webgl_unavailable';
 	return 'render_error';
 }
+
+// Saved designs and the member session load only when needed (the panel opens, a design link
+// arrives), so @wix/data and @wix/members stay out of the page's first load.
+const loadSaved = () => import('../../lib/saved-designs');
+const loadMembers = () => import('../../wix/members/member-store');
 
 /** The guest's draft design, kept through sign-in (per tab). */
 const draftKey = (productId: string) => `kix-design:${productId}`;
@@ -197,8 +201,22 @@ export default function ProductView({ product, view, model }: Props) {
 	const needMember = panelOpen || designParam !== null;
 	useEffect(() => {
 		if (!needMember) return;
-		setMemberState(getMemberState());
-		return subscribeMember(setMemberState);
+		let live = true;
+		let unsubscribe = () => {};
+		loadMembers()
+			.then((store) => {
+				if (!live) return;
+				setMemberState(store.getMemberState());
+				unsubscribe = store.subscribeMember(setMemberState);
+			})
+			.catch(() => {
+				// The chunk failed (offline): treat as signed out; Save shows the sign-in link.
+				if (live) setMemberState({ member: null, loggedIn: false, loading: false, error: null });
+			});
+		return () => {
+			live = false;
+			unsubscribe();
+		};
 	}, [needMember]);
 	const memberLoading = !memberState || memberState.loading;
 	const memberId = memberState?.member?.id ?? null;
@@ -311,7 +329,8 @@ const next = { baseChoiceId: from, colors };
 	useEffect(() => {
 		if (!panelOpen || !memberId) return;
 		const rev = ++listRev.current;
-		listMyDesigns(memberId, { productId: p.id, limit: 12 })
+		loadSaved()
+			.then((api) => api.listMyDesigns(memberId, { productId: p.id, limit: 12 }))
 			.then((list) => {
 				if (rev === listRev.current) setSavedList(list);
 			})
@@ -329,7 +348,8 @@ const next = { baseChoiceId: from, colors };
 		setSaveStatus(null);
 		setSaveError(null);
 		try {
-			const result = await saveMyDesign(memberId, {
+			const api = await loadSaved();
+			const result = await api.saveMyDesign(memberId, {
 				productId: p.id,
 				productSlug: p.slug,
 				productName: p.name,
@@ -358,7 +378,7 @@ const next = { baseChoiceId: from, colors };
 		setDeleting(saved.id);
 		setSaveError(null);
 		try {
-			const removed = await deleteMyDesign(memberId, saved.id);
+			const removed = await (await loadSaved()).deleteMyDesign(memberId, saved.id);
 			listRev.current++;
 			setSavedList((list) => list.filter((d) => d.id !== saved.id));
 			if (removed) customizeTracking.deleted();
@@ -396,7 +416,8 @@ const next = { baseChoiceId: from, colors };
 			setLinkNote({ kind: 'signin', returnTo });
 			return;
 		}
-		getMyDesign(memberId, designParam)
+		loadSaved()
+			.then((api) => api.getMyDesign(memberId, designParam))
 			.then((saved) => {
 				if (!saved || !showSaved(saved)) {
 					setLinkNote({ kind: 'error', returnTo });
