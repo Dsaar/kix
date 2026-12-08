@@ -26,3 +26,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# wix-headless-kit install marker
+.install-exit
+
+# Kix catalog export, seed inputs and scripts (large, never committed)
+.seed/

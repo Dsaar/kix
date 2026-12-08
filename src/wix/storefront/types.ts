@@ -1,6 +1,3 @@
-// COPY of the Wix headless kit storefront DTOs (wix-headless-templates/storefront/project/src/wix/storefront/types.ts).
-// Delete this file when the kit is merged into src/wix/storefront/, and import from there instead.
-
 // Storefront DTOs — the serializable shapes every hook, component, and page consumes.
 // These are plain JSON: safe to pass as Astro island props or across a server/client
 // boundary. Image values are already-resolved https URLs (never wix:image://), and every
@@ -274,6 +271,13 @@ export interface CartLine {
    * "" for a one-time purchase. A subscription line must read as one in the cart.
    */
   subscription: string;
+  /** Kix addition (plan 11): the catalog product id (`catalogReference.catalogItemId`); "" when absent. */
+  productId: string;
+  /**
+   * Kix addition (plan 11): the buyer's free-text modifiers, e.g. [{ label: "Design code", value: "KX-… · Upper #FFFFFF" }].
+   * Wix V3 carts return them in `modifierGroups[].modifiers[]`, not in `descriptionLines`.
+   */
+  customTexts: { label: string; value: string }[];
 }
 
 /** A named amount from the cart estimate (a discount, a fee, a tax), formatted. */
@@ -305,4 +309,9 @@ export interface Cart {
   /** The buyer's note to the merchant; "" when none. */
   note: string;
   currency: string;
+  /**
+   * Kix addition (plan 11): item-scope discounts from the estimate (a store-wide coupon is one), named,
+   * formatted. They're already inside the line prices and the subtotal, so show them as savings, never subtract.
+   */
+  itemDiscounts: CartAmount[];
 }

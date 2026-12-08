@@ -1,0 +1,37 @@
+---
+// Multi-select color swatches (explore design: COLOR). Checkboxes on the color selector's
+// .swatch styles, five to a row. React twin: ./react/SwatchFilter.tsx — same classes; keep them in step.
+import type { FacetChoice } from '../../wix/storefront/types';
+
+interface Props {
+	/** Accessible name for the group, e.g. "Color". */
+	label: string;
+	choices: Pick<FacetChoice, 'id' | 'name' | 'colorCode' | 'count'>[];
+	/** Checked choice ids. */
+	selected?: string[];
+	/** Form field name (no-JS submit). */
+	name?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { label, choices, selected = [], name, class: className } = Astro.props;
+---
+
+<div class:list={['swatch-filter', className]} role="group" aria-label={label}>
+	{
+		choices.map((choice) => (
+			<label class="swatch swatch-filter-item" title={choice.name}>
+				<input
+					class="sr-only-input"
+					type="checkbox"
+					name={name}
+					value={choice.id}
+					checked={selected.includes(choice.id)}
+					aria-label={`${choice.name} (${choice.count})`}
+				/>
+				<span class="swatch-dot" style={`--swatch: ${choice.colorCode ?? 'transparent'}`} />
+			</label>
+		))
+	}
+</div>

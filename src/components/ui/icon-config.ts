@@ -36,4 +36,13 @@ export type IconName =
   | 'check'
   | 'loader-circle'
   | 'circle-exclamation-point'
-  | 'info';
+  | 'info'
+  | 'box'
+  | 'maximize'
+  | 'image'
+  | 'palette'
+  | 'pipette'
+  | 'rotate-ccw'
+  | 'trash'
+  | 'tag'
+  | 'circle-question-mark';

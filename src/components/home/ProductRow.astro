@@ -1,5 +1,6 @@
 ---
-import type { ProductSummary } from '../../data/types';
+import type { ProductList } from '../../scripts/analytics';
+import type { ProductSummary } from '../../wix/storefront/types';
 import ProductCard, { type Tile } from '../ui/ProductCard.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 
@@ -7,6 +8,8 @@ interface Props {
 	title: string;
 	/** Heading id for aria-labelledby. */
 	id: string;
+	/** Analytics list name for product_clicked. */
+	list: ProductList;
 	/** "View All" target. */
 	href: string;
 	products: ProductSummary[];
@@ -14,21 +17,23 @@ interface Props {
 	size: 'md' | 'lg';
 	/** Photo tiles in order, repeated. */
 	tiles: Tile[];
+	/** Uppercase header with a muted "VIEW ALL →" (cart design). */
+	caps?: boolean;
 	/** Layout classes only. */
 	class?: string;
 }
 
-const { title, id, href, products, size, tiles, class: className } = Astro.props;
+const { title, id, list, href, products, size, tiles, caps = false, class: className } = Astro.props;
 ---
 
 {
 	products.length > 0 && (
 		<section class:list={['home-section', className]} aria-labelledby={id}>
-			<SectionHeader title={title} id={id} href={href} class="home-section-head" />
+			<SectionHeader title={title} id={id} href={href} caps={caps} class="home-section-head" />
 			<ul class:list={[size === 'lg' ? 'home-scroll-row home-arrivals' : 'home-popular']}>
 				{products.map((product, i) => (
 					<li>
-						<ProductCard product={product} size={size} tile={tiles[i % tiles.length]} />
+						<ProductCard product={product} size={size} tile={tiles[i % tiles.length]} list={list} position={i + 1} />
 					</li>
 				))}
 			</ul>

@@ -3,8 +3,8 @@
 // real prices live in Wix. Image URLs are filled from ./image-credits.ts.
 
 import { stockImage } from './image-credits';
-import type { Perk, Slide } from './content-types';
-import type { Category, ProductOption, ProductSummary } from './types';
+import type { Perk } from './content-types';
+import type { Category, ProductOption, ProductSummary } from '../wix/storefront/types';
 
 function product(fields: Pick<ProductSummary, 'id' | 'slug' | 'name' | 'price'> & Partial<ProductSummary>): ProductSummary {
 	return {
@@ -68,13 +68,6 @@ export const products: ProductSummary[] = [
 	product({ id: 'mock-drift-premium', slug: 'kix-drift-premium', name: 'Kix Drift Premium', price: '$95', imageUrl: stockImage('card-drift') }),
 ];
 
-const bySlug = (slug: string) => products.find((p) => p.slug === slug)!;
-
-// Home rows. Once wired: New Arrivals = searchCatalog sort "newest" (limit 3);
-// Popular = fetchProductsByCategory(<the merchant-curated "popular" category>, limit 4).
-export const newArrivals: ProductSummary[] = ['kix-court-1-retro', 'kix-glide-high', 'kix-strata-high'].map(bySlug);
-export const popularProducts: ProductSummary[] = ['kix-torque-high', 'kix-kickflip-mid', 'kix-aero-premium', 'kix-drift-premium'].map(bySlug);
-
 function category(index: number, name: string, image: Parameters<typeof stockImage>[0]): Category {
 	const slug = name.toLowerCase();
 	return {
@@ -90,101 +83,13 @@ function category(index: number, name: string, image: Parameters<typeof stockIma
 	};
 }
 
-/** Once wired: fetchCategories() (it never throws: treat [] as a failure). */
+/** Sample categories for the design-system sheet. The home page reads Wix (src/server/home-data.ts). */
 export const categories: Category[] = [
 	category(0, 'Lifestyle', 'cat-lifestyle'),
 	category(1, 'Running', 'cat-running'),
 	category(2, 'Basketball', 'cat-basketball'),
 	category(3, 'Skate', 'cat-skate'),
 	category(4, 'Training', 'cat-training'),
-];
-
-/** Home hero slides (future CMS content). */
-export const heroSlides: Slide[] = [
-	{
-		id: 'hero-strata',
-		eyebrow: 'New release',
-		title: 'Kix Strata High',
-		subtitle: 'Strap in. Stand out.',
-		ctaLabel: 'Shop Now',
-		href: '/products/kix-strata-high',
-		imageUrl: stockImage('hero-2'),
-		imageAlt: 'Kix Strata High in red with an ankle strap',
-	},
-	{
-		id: 'hero-court',
-		eyebrow: 'New release',
-		title: 'Kix Court 1 Retro',
-		subtitle: 'Timeless style. Reimagined for today.',
-		ctaLabel: 'Shop Now',
-		href: '/products/kix-court-1-retro',
-		imageUrl: stockImage('hero-1'),
-		imageAlt: 'Kix Court 1 Retro high-top in red and cream',
-	},
-	{
-		id: 'hero-customize',
-		eyebrow: 'Make it yours',
-		title: 'Design your pair',
-		subtitle: 'Spin it. Recolor every part. Wear what you made.',
-		ctaLabel: 'Customize',
-		href: '/customize',
-		imageUrl: stockImage('hero-3'),
-		imageAlt: 'A Kix sneaker ready to customize',
-	},
-	{
-		id: 'hero-glide',
-		eyebrow: 'Just in',
-		title: 'Kix Glide High',
-		subtitle: 'Light on its feet. Built to move.',
-		ctaLabel: 'Shop Now',
-		href: '/products/kix-glide-high',
-		imageUrl: stockImage('hero-4'),
-		imageAlt: 'Kix Glide High in green with a gum sole',
-	},
-];
-
-/** Feature banner slides (future CMS content). */
-export const featureSlides: Slide[] = [
-	{
-		id: 'feature-next',
-		eyebrow: 'Limited collection',
-		title: 'Built for what’s next',
-		subtitle: 'Icons, reimagined.',
-		ctaLabel: 'Explore',
-		href: '/shop',
-		imageUrl: stockImage('banner-1'),
-		imageAlt: 'Black and white high-top sneaker',
-	},
-	{
-		id: 'feature-court',
-		eyebrow: 'Court classics',
-		title: 'High tops, higher game',
-		subtitle: 'Made for the hardwood. Worn everywhere.',
-		ctaLabel: 'Explore',
-		href: '/category/basketball',
-		imageUrl: stockImage('banner-2'),
-		imageAlt: 'Basketball high-top sneaker',
-	},
-	{
-		id: 'feature-skate',
-		eyebrow: 'Skate',
-		title: 'Grip. Flip. Repeat.',
-		subtitle: 'Built to take the hits.',
-		ctaLabel: 'Explore',
-		href: '/category/skate',
-		imageUrl: stockImage('banner-3'),
-		imageAlt: 'Skate shoe',
-	},
-	{
-		id: 'feature-run',
-		eyebrow: 'Run club',
-		title: 'Miles start here',
-		subtitle: 'Light, quick, ready to go.',
-		ctaLabel: 'Explore',
-		href: '/category/running',
-		imageUrl: stockImage('banner-4'),
-		imageAlt: 'Running shoe',
-	},
 ];
 
 /**
@@ -206,6 +111,13 @@ export const galleryViews: { key: string; label: string; imageUrl: string }[] = 
 	{ key: 'top', label: 'Top', imageUrl: stockImage('view-top') },
 	{ key: 'bottom', label: 'Bottom', imageUrl: stockImage('view-bottom') },
 	{ key: '3d', label: '3D View', imageUrl: stockImage('view-3d') },
+];
+
+/** The product page's vertical rail: one photo per colorway, then the disabled 3D view (plan 08). */
+export const galleryRail: { key: string; label: string; imageUrl?: string; icon?: 'box'; disabled?: boolean; note?: string }[] = [
+	{ key: 'side', label: 'Side', imageUrl: stockImage('view-side') },
+	{ key: 'front', label: 'Front', imageUrl: stockImage('view-front') },
+	{ key: '3d', label: '3D View', icon: 'box', disabled: true, note: "3D view isn't available yet" },
 ];
 
 /** Shoe color data (CMS preset-like), not UI styling. */
@@ -237,3 +149,34 @@ export const sizeOption: ProductOption = {
 		imageUrl: null,
 	})),
 };
+
+/** Explore primitives on the design-system sheet and twins page (plan 07): sample sidebar links and color families. */
+export const sideNavSample: { label: string; href: string; count: number }[] = [
+	{ label: 'All', href: '#all', count: 12 },
+	{ label: 'Lifestyle', href: '#lifestyle', count: 4 },
+	{ label: 'Running', href: '#running', count: 2 },
+	{ label: 'Basketball', href: '#basketball', count: 2 },
+	{ label: 'Skate', href: '#skate', count: 2 },
+	{ label: 'Training', href: '#training', count: 2 },
+];
+export const colorFamilySample: { id: string; name: string; colorCode: string; count: number }[] = [
+	{ id: 'white', name: 'White', colorCode: '#F4F4F2', count: 1 },
+	{ id: 'beige', name: 'Beige', colorCode: '#E6DAC3', count: 2 },
+	{ id: 'orange', name: 'Orange', colorCode: '#F08A3E', count: 1 },
+	{ id: 'green', name: 'Green', colorCode: '#4F8A5B', count: 2 },
+	{ id: 'blue', name: 'Blue', colorCode: '#2F6FC0', count: 3 },
+	{ id: 'purple', name: 'Purple', colorCode: '#7E57C2', count: 3 },
+	{ id: 'brown', name: 'Brown', colorCode: '#7A5236', count: 2 },
+	{ id: 'black', name: 'Black', colorCode: '#151515', count: 3 },
+	{ id: 'gray', name: 'Gray', colorCode: '#9A9EA4', count: 2 },
+	{ id: 'pink', name: 'Pink', colorCode: '#F2A7BC', count: 2 },
+];
+
+/** Design-system samples for the shoe customizer's primitives (plan 10). Shoe colors, not UI tokens. */
+export const partChipsSample = [
+	{ value: 'upper', label: 'Upper', dot: '#B3202A' },
+	{ value: 'sole', label: 'Midsole and outsole', dot: '#F4F4F2' },
+	{ value: 'laces', label: 'Laces', dot: '#1F1F1F' },
+];
+export const designPieSample = 'conic-gradient(#B3202A 0% 55%, #F4F4F2 55% 85%, #1F1F1F 85% 100%)';
+export const anyColorSample = '#4C8BA0';

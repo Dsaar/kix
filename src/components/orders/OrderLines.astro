@@ -1,0 +1,56 @@
+---
+// An order's lines (plan 11): /thank-you (size md: the cart line's tile) and /account (size sm: 64px).
+// Data from server/order-view.ts: never a name, email or address.
+import type { OrderLineView } from '../../server/order-view';
+import Photo from '../ui/Photo.astro';
+
+interface Props {
+	lines: OrderLineView[];
+	size?: 'md' | 'sm';
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { lines, size = 'md', class: className } = Astro.props;
+const TILES = ['cream', 'mint', 'lilac', 'sky', 'peach', 'blush'];
+---
+
+<ul class:list={['order-lines', `order-lines-${size}`, className]}>
+	{
+		lines.map((line, i) => (
+			<li class="order-line">
+				<div class:list={['order-line-photo', `tile-${TILES[i % TILES.length]}`]}>
+					<Photo src={line.imageUrl} alt={line.name} width={300} height={300} class="order-line-img" />
+				</div>
+				<div class="order-line-text">
+					<p class="order-line-name">{line.name}</p>
+					<p class="order-line-price">{line.price}</p>
+					{line.color && <p class="order-line-detail">{line.color}</p>}
+					<p class="order-line-detail">
+						{line.size && <>Size: {line.size} · </>}Qty {line.quantity}
+					</p>
+					{line.other.map((text) => <p class="order-line-detail">{text}</p>)}
+					{
+						line.design && (
+							<div class="order-line-design">
+								<p class="cart-line-design-code">
+									Custom design · <span class="cart-line-design-id">{line.design.code}</span>
+								</p>
+								{line.design.parts.length > 0 && (
+									<ul class="order-line-design-parts" aria-label={`Colors of design ${line.design.code}`}>
+										{line.design.parts.map((part) => (
+											<li>
+												<span class="cart-line-design-dot" style={`background:${part.hex}`} aria-hidden="true" />
+												{part.label}
+											</li>
+										))}
+									</ul>
+								)}
+							</div>
+						)
+					}
+				</div>
+			</li>
+		))
+	}
+</ul>

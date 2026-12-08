@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/site.css';
+import PostHog from '../components/posthog.astro';
 
 interface Props {
 	title?: string;
@@ -23,7 +24,10 @@ const { title = 'Kix', description, noindex = false, surface = 'background' } = 
 		<meta name="generator" content={Astro.generator} />
 		{description && <meta name="description" content={description} />}
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
-		<title>{title}</title>
+		{/* Item pages (category, product) render the owner's SEO tags, <title> included, into this slot (Wix SEO.Tags). */}
+		{!Astro.slots.has('seo-tags') && <title>{title}</title>}
+		<slot name="seo-tags" />
+		<PostHog />
 	</head>
 	<body class={surface === 'card' ? 'surface-card' : undefined}>
 		<slot />

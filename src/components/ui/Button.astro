@@ -18,6 +18,8 @@ interface Props extends Omit<HTMLAttributes<'button'>, 'class'> {
 	block?: boolean;
 	/** Uppercase label (auth forms). */
 	caps?: boolean;
+	/** Fully rounded with a soft shadow: a control floating over a photo. */
+	pill?: boolean;
 	/** Label shown while busy (form scripts set data-loading); renders the spinner. */
 	loadingLabel?: string;
 	/** Forces a visual state, for documentation sheets only. */
@@ -34,6 +36,7 @@ const {
 	chevron = false,
 	block = false,
 	caps = false,
+	pill = false,
 	loadingLabel,
 	state,
 	type = 'button',
@@ -48,6 +51,7 @@ const classes = [
 	chevron && 'btn-has-chevron',
 	block && 'btn-block',
 	caps && 'btn-caps',
+	pill && 'btn-pill',
 	className,
 ];
 const iconSize = size === 'sm' ? 16 : 20;

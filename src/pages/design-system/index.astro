@@ -11,11 +11,14 @@ import PerkCard from '../../components/ui/PerkCard.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import Button from '../../components/ui/Button.astro';
 import ChipGroup from '../../components/ui/ChipGroup.astro';
+import ChoiceChips from '../../components/ui/ChoiceChips.astro';
 import ColorSelector from '../../components/ui/ColorSelector.astro';
+import DesignSwatch from '../../components/ui/DesignSwatch.astro';
 import Icon from '../../components/ui/Icon.astro';
 import IconButton from '../../components/ui/IconButton.astro';
 import type { IconName } from '../../components/ui/icon-config';
 import Input from '../../components/ui/Input.astro';
+import Menu from '../../components/ui/Menu.astro';
 import Alert from '../../components/ui/Alert.astro';
 import AuthCard from '../../components/ui/AuthCard.astro';
 import Checkbox from '../../components/ui/Checkbox.astro';
@@ -24,11 +27,18 @@ import FormField from '../../components/ui/FormField.astro';
 import GoogleButton from '../../components/ui/GoogleButton.astro';
 import TextLink from '../../components/ui/TextLink.astro';
 import ProductCard, { type Tile } from '../../components/ui/ProductCard.astro';
+import RangeSlider from '../../components/ui/RangeSlider.astro';
+import SearchField from '../../components/ui/SearchField.astro';
+import SideNav from '../../components/ui/SideNav.astro';
+import SwatchFilter from '../../components/ui/SwatchFilter.astro';
 import QuantityStepper from '../../components/ui/QuantityStepper.astro';
+import SectionHeaderCart from '../../components/ui/SectionHeader.astro';
+import { CartPerks } from '../../components/cart/CartPerks';
+import IconCart from '../../components/ui/Icon.astro';
 import Select from '../../components/ui/Select.astro';
 import SizeSelector from '../../components/ui/SizeSelector.astro';
 import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
-import { categories as shopCategories, colorOption, galleryViews, products, sizeOption } from '../../data/mock';
+import { anyColorSample, categories as shopCategories, colorFamilySample, colorOption, designPieSample, galleryRail, galleryViews, partChipsSample, products, sideNavSample, sizeOption } from '../../data/mock';
 
 // Hex labels are read from the tokens themselves, so the sheet can't drift from global.css.
 const tokenValue = (name: string) =>
@@ -171,6 +181,10 @@ const sizes = [
 						<Button size="sm" state="pressed">Pressed</Button>
 						<Button size="sm" disabled>Disabled</Button>
 					</div>
+					<div class="ds-states">
+						<Button variant="secondary" size="sm" icon="box" pill>3D</Button>
+						<Button variant="secondary" size="sm" icon="image" pill>Photos</Button>
+					</div>
 					<Button variant="outline" icon="bookmark" chevron block>Save Design</Button>
 				</div>
 			</section>
@@ -230,6 +244,8 @@ const sizes = [
 					<p class="panel-subtitle">Product image thumbnails and view selector.</p>
 				</div>
 				<ThumbnailStrip name="view" label="Product views" items={galleryViews} />
+				<p class="text-small text-muted-foreground ds-thumbs-rail-label">Vertical rail (product page), 3D view disabled</p>
+				<ThumbnailStrip name="rail" label="Product photos" items={galleryRail} orientation="vertical" />
 			</section>
 
 			<section class="panel" aria-labelledby="ds-selectors">
@@ -243,6 +259,12 @@ const sizes = [
 						<p class="font-condensed text-body font-bold ds-size-label" id="ds-size-label">Size</p>
 						<SizeSelector name="size" option={sizeOption} selected="8" />
 					</div>
+					<p class="text-small text-muted-foreground">Customizer: a design's pie after the colors (checked), the part chips, a picker swatch, and a saved design's pie</p>
+					<ColorSelector name="color-custom" option={colorOption} selected="custom" custom={{ label: 'Custom design', background: designPieSample }} />
+					<ChoiceChips name="part" label="Part" items={partChipsSample} selected="upper" />
+					<ColorSelector name="part-color" option={colorOption} anyColor={{ label: 'More colors', value: anyColorSample, checked: false }} />
+					<ColorSelector name="part-color-picked" option={colorOption} anyColor={{ label: 'More colors', value: anyColorSample, checked: true }} />
+					<DesignSwatch background={designPieSample} label="Saved design" />
 				</div>
 			</section>
 
@@ -303,6 +325,33 @@ const sizes = [
 			</section>
 		</div>
 		<div class="ds-row ds-row-4">
+			<section class="panel" aria-labelledby="ds-explore">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-explore">Explore</h2>
+					<p class="panel-subtitle">Listing title, search field, sidebar links with counts, price range and color-family filter, loading skeleton (plan 07).</p>
+				</div>
+				<div class="ds-explore">
+					<div class="ds-explore-side">
+						<p class="side-title">Sneakers</p>
+						<SideNav label="Sample categories" items={sideNavSample} current="#lifestyle" />
+						<p class="side-title">Filter</p>
+						<p class="filter-label">Price</p>
+						<RangeSlider label="Price" min={69} max={229} value={[89, 199]} prefix="$" />
+						<p class="filter-label">Color</p>
+						<SwatchFilter label="Color" choices={colorFamilySample} selected={['blue']} />
+					</div>
+					<div class="ds-stack">
+						<p class="listing-title">4 Lifestyle sneakers</p>
+						<SearchField label="Search sneakers" class="ds-explore-search" />
+						<div class="ds-explore-skeleton">
+							<div class="skeleton ds-explore-skeleton-photo"></div>
+							<div class="skeleton ds-explore-skeleton-line"></div>
+						</div>
+					</div>
+				</div>
+			</section>
+		</div>
+		<div class="ds-row ds-row-4">
 			<section class="panel" aria-labelledby="ds-forms">
 				<div class="ds-panel-head">
 					<h2 class="panel-title" id="ds-forms">Forms</h2>
@@ -320,7 +369,7 @@ const sizes = [
 						<Checkbox id="ds-c-on" name="ds-c-on" checked>Checked</Checkbox>
 						<Checkbox id="ds-c-err" name="ds-c-err" error="Agree to the Terms of Service and Privacy Policy to continue.">Error state</Checkbox>
 						<Alert variant="error" message="Email or password is incorrect." />
-						<Alert variant="info" message="Preview only: sign-in isn't connected yet, so nothing was sent." />
+						<Alert variant="info" message="Password updated. Sign in with your new password." />
 						<TextLink href="#forgot" tone="soft">Forgot password?</TextLink>
 					</div>
 					<div class="ds-fields">
@@ -336,5 +385,51 @@ const sizes = [
 				</div>
 			</section>
 		</div>
+		<div class="ds-row">
+			<section class="panel" aria-labelledby="ds-menu">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-menu">Menu</h2>
+					<p class="panel-subtitle">Disclosure menu: a trigger, an optional header and plain link or button items. Shown open, as the header's account menu (plan 04).</p>
+				</div>
+				<div class="ds-menu-demo">
+					<Menu id="ds-menu-panel" open>
+						<IconButton slot="trigger" variant="bare" icon="user" label="Account menu" aria-controls="ds-menu-panel" aria-expanded="true" data-menu-trigger />
+						<Fragment slot="header">
+							<p class="menu-header-title">Sam Rivera</p>
+							<p class="menu-header-detail">sam@example.com</p>
+						</Fragment>
+						<a class="menu-item" href="#account">Account</a>
+						<button type="button" class="menu-item">Sign out</button>
+					</Menu>
+				</div>
+			</section>
+		</div>
+		<div class="ds-row">
+			<section class="panel" aria-labelledby="ds-cart">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-cart">Cart</h2>
+					<p class="panel-subtitle">Plan 11: the header bag with its item count, the stepper while a cart call runs, the uppercase section header, a saved coupon, the perks (free shipping and returns stay hidden until the policies exist), and the new icons.</p>
+				</div>
+				<div class="ds-fields">
+					<div class="ds-inline">
+						<span class="cart-bag">
+							<IconButton variant="bare" icon="shopping-bag" label="Bag, 3 items" href="#ds-cart" />
+							<span class="cart-bag-count" aria-hidden="true">3</span>
+						</span>
+						<QuantityStepper label="Quantity (disabled)" disabled />
+						<IconCart name="tag" /><IconCart name="circle-question-mark" /><IconCart name="trash" />
+					</div>
+					<SectionHeaderCart title="You might also like" href="#ds-cart" caps />
+					<p class="cart-coupon"><IconCart name="tag" size={20} /><span class="cart-coupon-text">SUMMER20 applied!</span></p>
+					<p class="cart-savings">You saved $13.90 (Summer Sale)</p>
+					<CartPerks showPolicyPerks />
+				</div>
+			</section>
+		</div>
 	</main>
 </Layout>
+
+<script>
+	import { initMenus } from '../../scripts/menu';
+	initMenus(document.querySelector('.ds-menu-demo') ?? undefined);
+</script>

@@ -1,0 +1,46 @@
+---
+// The cart page (plan 11, design: prompts/prompt-assets/wix-cart.png). The cart renders in the browser
+// from the kit's cart store (CartView); the server adds our product slugs for the lines' links and
+// "You might also like". Its HTML depends on the visitor's cart, so it is never cached.
+import CartView from '../components/cart/CartView';
+import ProductRow from '../components/home/ProductRow.astro';
+import Footer from '../components/site/Footer.astro';
+import Header from '../components/site/Header.astro';
+import { memberPerksConfirmed } from '../data/mock';
+import Layout from '../layouts/Layout.astro';
+import { loadCartPage, type CartPageData } from '../server/cart-data';
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+let data: CartPageData = { slugs: {}, recommendations: [], recommendationsHref: '/shop' };
+try {
+	data = await loadCartPage();
+} catch (error) {
+	// Guarded: an unhandled SSR throw truncates the response mid-stream.
+	console.error('[cart] page data failed:', error instanceof Error ? error.message : String(error));
+}
+---
+
+<Layout title="Your Cart | Kix" description="Your Kix bag." noindex surface="card">
+	<Header layout="page" />
+	<main class="cart-page">
+		<CartView client:load slugs={data.slugs} showPolicyPerks={memberPerksConfirmed} />
+		<ProductRow
+			title="You Might Also Like"
+			id="cart-recommended"
+			class="cart-recommended"
+			list="cart_recommendations"
+			href={data.recommendationsHref}
+			products={data.recommendations}
+			size="md"
+			tiles={['sky', 'peach', 'blush', 'lavender']}
+			caps
+		/>
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	import { trackProductClick } from '../scripts/product-tracking';
+	document.querySelector('.cart-recommended')?.addEventListener('click', trackProductClick);
+</script>

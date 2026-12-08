@@ -34,6 +34,15 @@ import Check from '@lucide/astro/icons/check';
 import LoaderCircle from '@lucide/astro/icons/loader-circle';
 import CircleExclamationPoint from '@lucide/astro/icons/circle-exclamation-point';
 import Info from '@lucide/astro/icons/info';
+import Box from '@lucide/astro/icons/box';
+import Maximize from '@lucide/astro/icons/maximize';
+import ImageIcon from '@lucide/astro/icons/image';
+import Palette from '@lucide/astro/icons/palette';
+import Pipette from '@lucide/astro/icons/pipette';
+import RotateCcw from '@lucide/astro/icons/rotate-ccw';
+import Trash from '@lucide/astro/icons/trash';
+import Tag from '@lucide/astro/icons/tag';
+import CircleQuestionMark from '@lucide/astro/icons/circle-question-mark';
 import type { IconName } from './icon-config';
 
 export const icons: Record<IconName, typeof Search> = {
@@ -70,5 +79,14 @@ export const icons: Record<IconName, typeof Search> = {
   'loader-circle': LoaderCircle,
   'circle-exclamation-point': CircleExclamationPoint,
   'info': Info,
+  'box': Box,
+  'maximize': Maximize,
+  'image': ImageIcon,
+  'palette': Palette,
+  'pipette': Pipette,
+  'rotate-ccw': RotateCcw,
+  'trash': Trash,
+  'tag': Tag,
+  'circle-question-mark': CircleQuestionMark,
 };
 

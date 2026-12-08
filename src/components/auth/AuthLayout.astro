@@ -18,8 +18,7 @@ interface Props {
 const { title, description, headline, subtitle, photo } = Astro.props;
 ---
 
-{/* noindex until sign-in is wired (plan 03). */}
-<Layout title={title} description={description} surface="card" noindex>
+<Layout title={title} description={description} surface="card">
 	<Header layout="page" />
 	<main class="auth">
 		<div class="auth-panel tile-cream">

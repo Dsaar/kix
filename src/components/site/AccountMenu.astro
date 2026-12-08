@@ -1,0 +1,38 @@
+---
+import IconButton from '../ui/IconButton.astro';
+import Menu from '../ui/Menu.astro';
+
+// The design sheet shows two headers on one page: each menu needs its own panel id.
+const panelId = `account-menu-${crypto.randomUUID().slice(0, 8)}`;
+---
+
+{/* Header account control (plan 04). Renders for a visitor: the person icon links to /sign-in, which
+    works without JS. account-menu.ts reads the session in the browser (one call per page) and, for a
+    member, swaps in the menu trigger, which looks the same, so there is no "sign in" flash. */}
+<Menu id={panelId} class="account-menu" data-account-menu>
+	<IconButton slot="trigger" variant="bare" icon="user" label="Account" href="/sign-in" data-account-link />
+	<IconButton
+		slot="trigger"
+		variant="bare"
+		icon="user"
+		label="Account menu"
+		aria-controls={panelId}
+		aria-expanded="false"
+		data-menu-trigger
+		hidden
+	/>
+	<Fragment slot="header">
+		<p class="menu-header-title ph-no-capture" data-member-name>Your account</p>
+		<p class="menu-header-detail ph-no-capture" data-member-email hidden></p>
+	</Fragment>
+	<a class="menu-item" href="/account">Account</a>
+	{/* Logout must be a native form POST: it redirects through Wix (docs: "Log out"). */}
+	<form method="post" action="/api/auth/logout?returnToUrl=%2F">
+		<button type="submit" class="menu-item">Sign out</button>
+	</form>
+</Menu>
+
+<script>
+	import { initAccountMenu } from '../../scripts/account-menu';
+	initAccountMenu();
+</script>

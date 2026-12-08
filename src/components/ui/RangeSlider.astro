@@ -1,0 +1,67 @@
+---
+// Two-handle range (explore design: PRICE). Native range inputs stacked on one track, so keyboard
+// and screen readers work as usual. The values above the track follow the handles; a pick commits
+// on the native `change` event (handled by the React twin, ./react/RangeSlider.tsx — same classes;
+// keep them in step). This Astro version is for the sheet and no-JS pages: its script only moves
+// the labels and the filled segment.
+interface Props {
+	/** Accessible name for the group, e.g. "Price". */
+	label: string;
+	min: number;
+	max: number;
+	step?: number;
+	/** Selected [low, high]; defaults to the full range. */
+	value?: [number, number];
+	/** Prefix for the shown values, e.g. "$". */
+	prefix?: string;
+	/** Names for the two inputs (form submit). */
+	names?: [string, string];
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { label, min, max, step = 1, value = [min, max], prefix = '', names, class: className } = Astro.props;
+const span = max - min || 1;
+const pct = (n: number) => `${((n - min) / span) * 100}%`;
+---
+
+<div
+	class:list={['range', className]}
+	role="group"
+	aria-label={label}
+	style={`--range-lo: ${pct(value[0])}; --range-hi: ${pct(value[1])}`}
+	data-range
+	data-prefix={prefix}
+>
+	<div class="range-values" aria-hidden="true">
+		<span class="range-value" data-range-out="lo">{prefix}{value[0]}</span>
+		<span class="range-value" data-range-out="hi">{prefix}{value[1]}</span>
+	</div>
+	<div class="range-track">
+		<input class="range-input" type="range" min={min} max={max} step={step} value={value[0]} name={names?.[0]} style={value[0] > min + span / 2 ? 'z-index: 2' : undefined} aria-label={`Minimum ${label.toLowerCase()}`} data-range-in="lo" />
+		<input class="range-input" type="range" min={min} max={max} step={step} value={value[1]} name={names?.[1]} aria-label={`Maximum ${label.toLowerCase()}`} data-range-in="hi" />
+	</div>
+</div>
+
+<script>
+	// Keep low ≤ high and move the labels and the filled segment while a handle moves.
+	document.addEventListener('input', (event) => {
+		const input = (event.target as Element).closest<HTMLInputElement>('[data-range-in]');
+		const root = input?.closest<HTMLElement>('[data-range]');
+		if (!input || !root) return;
+		const lo = root.querySelector<HTMLInputElement>('[data-range-in="lo"]')!;
+		const hi = root.querySelector<HTMLInputElement>('[data-range-in="hi"]')!;
+		if (Number(lo.value) > Number(hi.value)) {
+			if (input === lo) lo.value = hi.value;
+			else hi.value = lo.value;
+		}
+		const min = Number(lo.min), span = Number(lo.max) - min || 1;
+		// Past the middle, the low handle sits on top so both can be grabbed when they meet at the end.
+		lo.style.zIndex = Number(lo.value) > min + span / 2 ? '2' : '';
+		root.style.setProperty('--range-lo', `${((Number(lo.value) - min) / span) * 100}%`);
+		root.style.setProperty('--range-hi', `${((Number(hi.value) - min) / span) * 100}%`);
+		const prefix = root.dataset.prefix ?? '';
+		root.querySelector('[data-range-out="lo"]')!.textContent = `${prefix}${lo.value}`;
+		root.querySelector('[data-range-out="hi"]')!.textContent = `${prefix}${hi.value}`;
+	});
+</script>

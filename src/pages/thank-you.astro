@@ -1,0 +1,110 @@
+---
+// The thank-you page (plan 11). Wix's hosted checkout returns here with ?orderId=<GUID>. It shows the
+// order number, lines and totals for an order placed in the last 24 hours, or for the signed-in
+// member's own order; never a name, email or address. Per-visitor HTML: never cached, no referrer.
+import OrderLines from '../components/orders/OrderLines.astro';
+import Footer from '../components/site/Footer.astro';
+import Header from '../components/site/Header.astro';
+import Layout from '../layouts/Layout.astro';
+import { loadThankYouOrder } from '../server/order-data';
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+
+const result = await loadThankYouOrder(Astro.url.searchParams.get('orderId'));
+const order = result.order;
+---
+
+<Layout title={order ? `Order #${order.number} | Kix` : 'Thank you | Kix'} description="Your Kix order." noindex surface="card">
+	<meta name="referrer" content="no-referrer" slot="seo-tags" />
+	<title slot="seo-tags">{order ? `Order #${order.number} | Kix` : 'Thank you | Kix'}</title>
+	<Header layout="page" />
+	<main class="thanks-page" data-order-id={order?.id}>
+		{
+			order ? (
+				<>
+					<div class="thanks-head">
+						<h1 class="cart-title">Thank you</h1>
+						<p class="thanks-number">Order #{order.number} is in.</p>
+						<p class="thanks-status">
+							{order.paid ? "Paid. We'll get your pair moving." : "Payment pending. We'll update your order when it comes through."}
+						</p>
+					</div>
+					<div class="thanks-grid">
+						<section aria-labelledby="thanks-items">
+							<h2 class="thanks-section-title" id="thanks-items">
+								{order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
+							</h2>
+							<OrderLines lines={order.lines} />
+						</section>
+						<section class="cart-card thanks-totals" aria-labelledby="thanks-totals-title">
+							<h2 class="cart-card-title" id="thanks-totals-title">Order Summary</h2>
+							<dl class="cart-rows">
+								<div class="cart-row">
+									<dt>Subtotal</dt>
+									<dd>{order.totals.subtotal}</dd>
+								</div>
+								{order.totals.discount && (
+									<div class="cart-row">
+										<dt>Discount</dt>
+										<dd class="cart-row-saving">− {order.totals.discount}</dd>
+									</div>
+								)}
+								<div class="cart-row">
+									<dt>Shipping</dt>
+									<dd>{order.totals.shipping}</dd>
+								</div>
+								{order.totals.tax && (
+									<div class="cart-row">
+										<dt>Tax</dt>
+										<dd>{order.totals.tax}</dd>
+									</div>
+								)}
+							</dl>
+							<hr class="divider" />
+							<div class="cart-total">
+								<span class="cart-total-label">Total</span>
+								<span class="cart-total-value">{order.totals.total}</span>
+							</div>
+							<div class="thanks-actions">
+								<a class="btn btn-primary btn-caps btn-block" href="/shop"><span>Keep shopping</span></a>
+								{result.isMember && (
+									<a class="btn btn-outline btn-caps btn-block" href="/account#orders"><span>View your orders</span></a>
+								)}
+							</div>
+						</section>
+					</div>
+				</>
+			) : (
+				<div class="thanks-head thanks-missing">
+					<h1 class="cart-title">Thank you</h1>
+					<p class="thanks-number">We couldn't show that order.</p>
+					<p class="empty-text">If you just checked out, your confirmation email has the details. Members find every order in their account.</p>
+					<div class="thanks-actions thanks-actions-inline">
+						<a class="btn btn-primary btn-caps" href="/shop"><span>Keep shopping</span></a>
+						<a class="btn btn-outline btn-caps" href="/account#orders"><span>Your orders</span></a>
+					</div>
+				</div>
+			)
+		}
+	</main>
+	<Footer />
+</Layout>
+
+<script>
+	import { track } from '../scripts/analytics';
+	// Wix turned the bag into this order: refresh the shared cart store so the header badge clears.
+	import('../wix/storefront/cart-store').then((s) => s.refreshCart()).catch(() => {});
+	const id = document.querySelector<HTMLElement>('[data-order-id]')?.dataset.orderId;
+	if (id) {
+		const key = `kix_order_tracked_${id}`;
+		try {
+			if (!sessionStorage.getItem(key)) {
+				track('checkout_completed', { order_id: id });
+				sessionStorage.setItem(key, '1');
+			}
+		} catch {
+			track('checkout_completed', { order_id: id });
+		}
+	}
+</script>

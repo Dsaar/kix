@@ -1,0 +1,33 @@
+---
+// Every sneaker: the explore page with no category scope (the sidebar's "Sneakers" heading links here).
+import ExploreView from '../components/explore/ExploreView';
+import Footer from '../components/site/Footer.astro';
+import Header from '../components/site/Header.astro';
+import Layout from '../layouts/Layout.astro';
+import { loadExploreData, type ExploreData } from '../server/explore-data';
+
+let data: ExploreData | null = null;
+try {
+	data = await loadExploreData(null, Astro.url);
+} catch (error) {
+	// Guarded: an unhandled SSR throw truncates the response mid-stream.
+	console.error('[explore] shop page failed:', error instanceof Error ? error.message : String(error));
+}
+---
+
+<Layout title="Sneakers | Kix" description="Every Kix sneaker. Filter by price and color, then spin and recolor the pair you pick." surface="card">
+	<Header layout="page" />
+	<ExploreView
+		client:load
+		context={data?.context ?? { list: 'shop', categorySlug: null, headingLabel: '' }}
+		initialProducts={data?.initialProducts ?? []}
+		initialCategories={data?.initialCategories ?? []}
+		initialCategoryId={null}
+		initialTotal={data?.initialTotal ?? null}
+		initialFacets={data?.initialFacets ?? { facets: [], priceRange: null }}
+		filtersActive={data?.filtersActive ?? false}
+		sports={data?.sports ?? []}
+		failed={!data || data.failed}
+	/>
+	<Footer />
+</Layout>

@@ -2,12 +2,21 @@
 import Layout from '../../layouts/Layout.astro';
 import Badge from '../../components/ui/Badge.astro';
 import Button from '../../components/ui/Button.astro';
+import ChoiceChips from '../../components/ui/ChoiceChips.astro';
 import ColorSelector from '../../components/ui/ColorSelector.astro';
+import DesignSwatch from '../../components/ui/DesignSwatch.astro';
 import IconButton from '../../components/ui/IconButton.astro';
 import QuantityStepper from '../../components/ui/QuantityStepper.astro';
 import SizeSelector from '../../components/ui/SizeSelector.astro';
+import Alert from '../../components/ui/Alert.astro';
+import ProductCard from '../../components/ui/ProductCard.astro';
+import RangeSlider from '../../components/ui/RangeSlider.astro';
+import SearchField from '../../components/ui/SearchField.astro';
+import SideNav from '../../components/ui/SideNav.astro';
+import SwatchFilter from '../../components/ui/SwatchFilter.astro';
+import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
 import TwinsDemo from '../../components/ui/react/TwinsDemo';
-import { colorOption, sizeOption } from '../../data/mock';
+import { anyColorSample, colorFamilySample, colorOption, designPieSample, galleryRail, partChipsSample, products, sideNavSample, sizeOption } from '../../data/mock';
 ---
 
 <Layout title="React twins · Kix design system" noindex>
@@ -22,6 +31,10 @@ import { colorOption, sizeOption } from '../../data/mock';
 					<Button icon="shopping-bag" chevron block>Add to Cart</Button>
 					<Button variant="secondary" chevron block>Shop Now</Button>
 					<Button variant="outline" icon="bookmark" chevron block>Save Design</Button>
+					<div class="ds-states">
+						<Button variant="secondary" size="sm" icon="box" pill>3D</Button>
+						<Button variant="secondary" size="sm" icon="image" pill>Photos</Button>
+					</div>
 					<div class="ds-icon-row">
 						<IconButton icon="heart" label="Add to wishlist" />
 						<IconButton icon="shopping-bag" label="Add to bag" variant="solid" />
@@ -34,6 +47,16 @@ import { colorOption, sizeOption } from '../../data/mock';
 					<ColorSelector name="color" option={colorOption} selected="red" />
 					<SizeSelector name="size" option={sizeOption} selected="8" />
 					<p class="text-small text-muted-foreground">Selected: red, size 8</p>
+					<ColorSelector name="color-custom" option={colorOption} selected="custom" custom={{ label: 'Custom design', background: designPieSample }} anyColor={{ label: 'More colors', value: anyColorSample, checked: false }} />
+					<ChoiceChips name="part" label="Part" items={partChipsSample} selected="upper" />
+					<DesignSwatch background={designPieSample} label="Saved design" />
+					<SideNav label="Sample categories" items={sideNavSample} current="#lifestyle" />
+					<RangeSlider label="Price" min={69} max={229} value={[89, 199]} prefix="$" />
+					<SwatchFilter label="Color" choices={colorFamilySample} selected={['blue']} />
+					<SearchField label="Search sneakers" />
+					<Alert variant="error" message="We couldn't load the sneakers. Try again." />
+					<ProductCard product={products[0]} size="lg" tile="mint" />
+					<ThumbnailStrip name="rail" label="Product photos" items={galleryRail} orientation="vertical" />
 				</div>
 			</section>
 			<section class="panel" aria-label="React twins">

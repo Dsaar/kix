@@ -1,5 +1,5 @@
 // React twin of ../SizeSelector.astro — same classes; keep them in step.
-import type { ProductOption } from '../../../data/types';
+import type { ProductOption } from '../../../wix/storefront/types';
 
 interface Props {
 	name: string;

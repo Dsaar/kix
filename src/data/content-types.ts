@@ -6,6 +6,8 @@ import type { IconName } from '../components/ui/icon-config';
 /** One carousel slide (home hero and feature banner). */
 export interface Slide {
 	id: string;
+	/** hero: the top carousel · feature: the banner between the product rows. */
+	placement: 'hero' | 'feature';
 	/** Small line above the headline, e.g. "New release". */
 	eyebrow: string;
 	title: string;

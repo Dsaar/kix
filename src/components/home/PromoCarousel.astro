@@ -31,7 +31,13 @@ const hero = variant === 'hero';
 		>
 			{slides.map((slide, i) => (
 				<CarouselSlide index={i} count={slides.length}>
-					<div class:list={['promo', `promo-${variant}`]}>
+					<div
+						class:list={['promo', `promo-${variant}`]}
+						data-promotion-id={slide.id}
+						data-promotion-name={slide.title}
+						data-promotion-placement={variant}
+						data-promotion-position={i + 1}
+					>
 						<div class="promo-text">
 							<p class="promo-eyebrow">{slide.eyebrow}</p>
 							<h2 class="promo-title">{slide.title}</h2>

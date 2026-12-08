@@ -1,0 +1,42 @@
+---
+import Alert from '../ui/Alert.astro';
+import Button from '../ui/Button.astro';
+import FormField from '../ui/FormField.astro';
+import TextLink from '../ui/TextLink.astro';
+
+interface Props {
+	/** Prefix for element ids (one verify step per page). */
+	idPrefix: string;
+	/** The page itself, for a no-JS retry, and "Use a different email". */
+	pageUrl: string;
+	/** Shown on load: a no-JS signup or sign-in came back needing a code. */
+	shown?: boolean;
+}
+
+const { idPrefix, pageUrl, shown = false } = Astro.props;
+---
+
+{/* Email verification (plan 04). Wix emails the code; the pending state is @wix/astro's HttpOnly
+    cookie, so this form sends only the code. auth-form.ts shows it and fills in the address. */}
+<div class="auth-verify" data-verify data-page-url={pageUrl} hidden={!shown}>
+	<p class="auth-verify-text">
+		Enter the code we sent to <span class="auth-verify-email" data-verify-email>your email</span>.
+	</p>
+	<form class="auth-form" method="post" action="/api/auth/verify-email" data-verify-form>
+		<Alert variant="error" data-auth-error />
+		<Alert variant="info" data-auth-status />
+		<input type="hidden" name="failureUrl" value={pageUrl} />
+		<FormField
+			id={`${idPrefix}-code`}
+			name="verificationCode"
+			label="Verification code"
+			showLabel
+			inputmode="numeric"
+			autocomplete="one-time-code"
+			placeholder="Enter the code"
+			required
+		/>
+		<Button type="submit" block caps loadingLabel="Verifying…" class="auth-form-submit">Verify</Button>
+	</form>
+	<p class="auth-card-note"><TextLink href={pageUrl}>Use a different email</TextLink></p>
+</div>

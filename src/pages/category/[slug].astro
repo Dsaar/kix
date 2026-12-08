@@ -1,0 +1,68 @@
+---
+// A category's explore page. A Wix item page: its title, description and social tags are the
+// owner's, edited in the dashboard (wixMetadata + loadSEOTagsServiceConfig + <SEO.Tags>, exactly
+// as the kit's category skeleton). An unknown or hidden slug is a real 404, never all products.
+import { WIX_APPS } from '@wix/essentials';
+import { seoTags } from '@wix/seo';
+import { SEO } from '@wix/seo/components';
+import { loadSEOTagsServiceConfig } from '@wix/seo/services';
+import ExploreView from '../../components/explore/ExploreView';
+import Footer from '../../components/site/Footer.astro';
+import Header from '../../components/site/Header.astro';
+import Layout from '../../layouts/Layout.astro';
+import { loadExploreData, type ExploreData } from '../../server/explore-data';
+import { fetchCategoryBySlug } from '../../wix/storefront/catalog';
+import type { Category } from '../../wix/storefront/types';
+
+export const wixMetadata = {
+	appDefId: WIX_APPS.checkoutAndOrders.id,
+	pageIdentifier: WIX_APPS.checkoutAndOrders.categoryPageMetadata.pageIdentifier,
+	identifiers: { slug: WIX_APPS.checkoutAndOrders.categoryPageMetadata.identifiers.collection },
+};
+
+const slug = Astro.params.slug!;
+// Behind Wix's proxy the request URL is the internal one; the SEO service needs the public one.
+const forwardedUrl = Astro.request.headers.get('x-wix-forwarded-url');
+const pageUrl =
+	forwardedUrl && URL.canParse(forwardedUrl) && /^https?:$/.test(new URL(forwardedUrl).protocol) ? forwardedUrl : Astro.url.href;
+
+let category: Category | null = null;
+let data: ExploreData | null = null;
+let seoTagsServiceConfig = null;
+try {
+	category = await fetchCategoryBySlug(slug);
+	if (category) {
+		// A sub-category is its own SEO item type (the owner's settings differ per type).
+		const itemType = category.parentId ? seoTags.ItemType.STORES_SUB_CATEGORY : seoTags.ItemType.STORES_CATEGORY;
+		[data, seoTagsServiceConfig] = await Promise.all([
+			loadExploreData(category, Astro.url),
+			loadSEOTagsServiceConfig({ pageUrl, itemType, itemData: { slug } }),
+		]);
+	}
+} catch (error) {
+	// Guarded: an unhandled SSR throw truncates the response mid-stream.
+	console.error('[explore] category page failed:', error instanceof Error ? error.message : String(error));
+}
+
+if (!category) {
+	return new Response(null, { status: 404 });
+}
+---
+
+<Layout title={`${category.name} sneakers | Kix`} surface="card">
+	{seoTagsServiceConfig && <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />}
+	<Header layout="page" current={`/category/${category.slug}`} />
+	<ExploreView
+		client:load
+		context={data?.context ?? { list: 'category', categorySlug: category.slug, headingLabel: category.name }}
+		initialProducts={data?.initialProducts ?? []}
+		initialCategories={data?.initialCategories ?? []}
+		initialCategoryId={category.id}
+		initialTotal={data?.initialTotal ?? null}
+		initialFacets={data?.initialFacets ?? { facets: [], priceRange: null }}
+		filtersActive={data?.filtersActive ?? false}
+		sports={data?.sports ?? []}
+		failed={!data || data.failed}
+	/>
+	<Footer />
+</Layout>
