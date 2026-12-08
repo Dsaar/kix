@@ -1,0 +1,15 @@
+---
+interface Props {
+	/** The page's h1 (uppercased by CSS). */
+	title: string;
+	/** Layout classes only. */
+	class?: string;
+}
+const { title, class: className } = Astro.props;
+const titleId = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-title`;
+---
+
+<section class:list={['auth-card', className]} aria-labelledby={titleId}>
+	<h1 class="auth-card-title" id={titleId}>{title}</h1>
+	<slot />
+</section>

@@ -1,0 +1,59 @@
+---
+import AuthLayout from '../components/auth/AuthLayout.astro';
+import Alert from '../components/ui/Alert.astro';
+import AuthCard from '../components/ui/AuthCard.astro';
+import Button from '../components/ui/Button.astro';
+import Divider from '../components/ui/Divider.astro';
+import FormField from '../components/ui/FormField.astro';
+import GoogleButton from '../components/ui/GoogleButton.astro';
+import TextLink from '../components/ui/TextLink.astro';
+---
+
+<AuthLayout
+	title="Sign in | Kix"
+	description="Sign in to your Kix account."
+	headline={['Sneakers', 'move culture', 'forward']}
+	subtitle={['Same passion.', 'A more personal experience.']}
+	photo="auth-sign-in"
+>
+	<AuthCard title="Sign in" class="auth-card-page">
+		{/* No action yet: without JS this posts back to /sign-in (never a GET with the password in the URL).
+		    Wiring sets action="/api/auth/login". */}
+		<form class="auth-form" method="post" novalidate data-auth-form="sign-in">
+			<Alert variant="error" data-auth-error />
+			<FormField
+				id="signin-email"
+				name="email"
+				label="Email"
+				showLabel
+				type="email"
+				placeholder="Enter your email"
+				autocomplete="email"
+				required
+			/>
+			<FormField
+				id="signin-password"
+				name="password"
+				label="Password"
+				showLabel
+				type="password"
+				placeholder="Enter your password"
+				autocomplete="current-password"
+				required
+			/>
+			<div class="auth-form-forgot">
+				<TextLink href="/forgot-password" tone="soft">Forgot password?</TextLink>
+			</div>
+			<Button type="submit" block caps loadingLabel="Signing in…" class="auth-form-submit">Sign in</Button>
+		</form>
+		<Divider label="Or" class="auth-divider" />
+		<GoogleButton />
+		<Alert variant="info" class="auth-notice" data-auth-notice />
+		<p class="auth-card-note">New to Kix? <TextLink href="/create-account">Create account</TextLink></p>
+	</AuthCard>
+</AuthLayout>
+
+<script>
+	import { initAuthForm } from '../scripts/auth-form';
+	initAuthForm();
+</script>

@@ -8,17 +8,28 @@ interface Props extends Omit<HTMLAttributes<'input'>, 'class'> {
 	label: string;
 	/** Leading icon, e.g. "search". */
 	icon?: IconName;
+	/** A visible <label for> names the input (FormField showLabel): skip aria-label. */
+	labelled?: boolean;
+	/** Error state: sets aria-invalid (red border). The form script toggles it at runtime. */
+	invalid?: boolean;
 	/** Layout classes only (applied to the field wrapper). */
 	class?: string;
 }
 
-const { label, icon, type = 'text', placeholder, class: className, ...rest } = Astro.props;
+const { label, icon, type = 'text', placeholder, labelled = false, invalid = false, class: className, ...rest } = Astro.props;
 const isPassword = type === 'password';
 ---
 
 <div class:list={['field', className]} data-field={isPassword ? 'password' : undefined}>
 	{icon && <Icon name={icon} class="field-icon" />}
-	<input class="field-input" type={type} aria-label={label} placeholder={placeholder ?? label} {...rest} />
+	<input
+		class="field-input"
+		type={type}
+		aria-label={labelled ? undefined : label}
+		aria-invalid={invalid ? 'true' : undefined}
+		placeholder={placeholder ?? label}
+		{...rest}
+	/>
 	{
 		isPassword && (
 			<button type="button" class="field-action" aria-label="Show password" aria-pressed="false" data-reveal>

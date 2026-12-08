@@ -32,4 +32,8 @@ export type IconName =
   | 'arrow-left'
   | 'arrow-right'
   | 'refresh-ccw'
-  | 'lock';
+  | 'lock'
+  | 'check'
+  | 'loader-circle'
+  | 'circle-exclamation-point'
+  | 'info';

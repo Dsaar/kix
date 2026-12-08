@@ -1,0 +1,19 @@
+---
+interface Props {
+	/** Centered text, e.g. "OR". */
+	label?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+const { label, class: className } = Astro.props;
+---
+
+{
+	label ? (
+		<p class:list={['divider', 'divider-labelled', className]}>
+			<span class="divider-label">{label}</span>
+		</p>
+	) : (
+		<hr class:list={['divider', className]} />
+	)
+}

@@ -16,6 +16,13 @@ import Icon from '../../components/ui/Icon.astro';
 import IconButton from '../../components/ui/IconButton.astro';
 import type { IconName } from '../../components/ui/icon-config';
 import Input from '../../components/ui/Input.astro';
+import Alert from '../../components/ui/Alert.astro';
+import AuthCard from '../../components/ui/AuthCard.astro';
+import Checkbox from '../../components/ui/Checkbox.astro';
+import Divider from '../../components/ui/Divider.astro';
+import FormField from '../../components/ui/FormField.astro';
+import GoogleButton from '../../components/ui/GoogleButton.astro';
+import TextLink from '../../components/ui/TextLink.astro';
 import ProductCard, { type Tile } from '../../components/ui/ProductCard.astro';
 import QuantityStepper from '../../components/ui/QuantityStepper.astro';
 import Select from '../../components/ui/Select.astro';
@@ -292,6 +299,40 @@ const sizes = [
 							))
 						}
 					</Carousel>
+				</div>
+			</section>
+		</div>
+		<div class="ds-row ds-row-4">
+			<section class="panel" aria-labelledby="ds-forms">
+				<div class="ds-panel-head">
+					<h2 class="panel-title" id="ds-forms">Forms</h2>
+					<p class="panel-subtitle">Labelled fields, errors, checkbox, alerts, divider, links, busy button and Google sign-in (plan 03).</p>
+				</div>
+				<div class="ds-forms">
+					<div class="ds-fields">
+						<FormField id="ds-f-empty" label="Email" showLabel type="email" placeholder="Enter your email" />
+						<FormField id="ds-f-filled" label="Email address" type="email" value="sam@example.com" />
+						<FormField id="ds-f-error" label="Email address" type="email" value="sam@example" error="Enter a valid email, like name@example.com." />
+						<FormField id="ds-f-pass" label="Password" type="password" error="Use at least 8 characters." />
+					</div>
+					<div class="ds-fields">
+						<Checkbox id="ds-c-off" name="ds-c-off">I agree to the <TextLink href="#terms">Terms of Service</TextLink> and <TextLink href="#privacy">Privacy Policy</TextLink>.</Checkbox>
+						<Checkbox id="ds-c-on" name="ds-c-on" checked>Checked</Checkbox>
+						<Checkbox id="ds-c-err" name="ds-c-err" error="Agree to the Terms of Service and Privacy Policy to continue.">Error state</Checkbox>
+						<Alert variant="error" message="Email or password is incorrect." />
+						<Alert variant="info" message="Preview only: sign-in isn't connected yet, so nothing was sent." />
+						<TextLink href="#forgot" tone="soft">Forgot password?</TextLink>
+					</div>
+					<div class="ds-fields">
+						<Button block caps loadingLabel="Signing in…">Sign in</Button>
+						<Button block caps loadingLabel="Signing in…" data-loading aria-busy="true">Signing in…</Button>
+						<Divider label="Or" />
+						<GoogleButton />
+						<Divider />
+					</div>
+					<AuthCard title="Card title">
+						<p class="panel-subtitle">AuthCard: the h1 and card frame of the sign-in and create-account pages.</p>
+					</AuthCard>
 				</div>
 			</section>
 		</div>

@@ -1,0 +1,62 @@
+---
+import AuthLayout from '../components/auth/AuthLayout.astro';
+import Alert from '../components/ui/Alert.astro';
+import AuthCard from '../components/ui/AuthCard.astro';
+import Button from '../components/ui/Button.astro';
+import Checkbox from '../components/ui/Checkbox.astro';
+import Divider from '../components/ui/Divider.astro';
+import FormField from '../components/ui/FormField.astro';
+import GoogleButton from '../components/ui/GoogleButton.astro';
+import TextLink from '../components/ui/TextLink.astro';
+---
+
+<AuthLayout
+	title="Create account | Kix"
+	description="Create a Kix account to track your orders and check out faster."
+	headline={['Join a bigger', 'sneaker culture']}
+	subtitle={['Create an account to track your orders', 'and check out faster.']}
+	photo="auth-create"
+>
+	<AuthCard title="Create account" class="auth-card-page">
+		{/* No action yet: wiring sets action="/api/auth/signup". */}
+		<form class="auth-form" method="post" novalidate data-auth-form="create-account">
+			<Alert variant="error" data-auth-error />
+			<div class="auth-form-names">
+				<FormField id="signup-first" name="firstName" label="First name" autocomplete="given-name" maxlength={50} required />
+				<FormField id="signup-last" name="lastName" label="Last name" autocomplete="family-name" maxlength={50} required />
+			</div>
+			<FormField id="signup-email" name="email" label="Email address" type="email" autocomplete="email" required />
+			<FormField
+				id="signup-password"
+				name="password"
+				label="Password"
+				type="password"
+				autocomplete="new-password"
+				maxlength={100}
+				required
+			/>
+			<FormField
+				id="signup-confirm"
+				name="confirmPassword"
+				label="Confirm password"
+				type="password"
+				autocomplete="new-password"
+				maxlength={100}
+				required
+			/>
+			<Checkbox id="signup-terms" name="terms" required>
+				I agree to the <TextLink href="/terms">Terms of Service</TextLink> and <TextLink href="/privacy">Privacy Policy</TextLink>.
+			</Checkbox>
+			<Button type="submit" block caps loadingLabel="Creating account…" class="auth-form-submit">Create account</Button>
+		</form>
+		<Divider label="Or" class="auth-divider" />
+		<GoogleButton />
+		<Alert variant="info" class="auth-notice" data-auth-notice />
+		<p class="auth-card-note">Already have an account? <TextLink href="/sign-in">Sign in</TextLink></p>
+	</AuthCard>
+</AuthLayout>
+
+<script>
+	import { initAuthForm } from '../scripts/auth-form';
+	initAuthForm();
+</script>

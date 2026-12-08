@@ -1,0 +1,30 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Icon from './Icon.astro';
+import Input from './Input.astro';
+
+type InputProps = ComponentProps<typeof Input>;
+
+interface Props extends Omit<InputProps, 'labelled' | 'invalid' | 'aria-describedby'> {
+	id: string;
+	/** Show the label above the field. Without it the label names the input (aria-label + placeholder). */
+	showLabel?: boolean;
+	/** Error message rendered on the server (sheet demos). Form scripts set it at runtime. */
+	error?: string;
+	/** Layout classes only (applied to the wrapper). */
+	class?: string;
+}
+
+const { id, label, showLabel = false, error, class: className, ...rest } = Astro.props;
+const errorId = `${id}-error`;
+---
+
+<div class:list={['form-field', className]} data-form-field>
+	{showLabel && <label class="form-label" for={id}>{label}</label>}
+	<Input id={id} label={label} labelled={showLabel} invalid={Boolean(error)} aria-describedby={errorId} {...rest} />
+	{/* Always in the DOM so aria-describedby resolves; its text is empty while the field is valid. */}
+	<p class="form-error" id={errorId} data-error hidden={!error}>
+		<Icon name="circle-exclamation-point" size={16} class="form-error-icon" />
+		<span data-error-text>{error}</span>
+	</p>
+</div>
