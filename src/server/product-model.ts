@@ -15,6 +15,8 @@ export interface ModelPart {
 	node: string;
 	/** upper, sole, laces or accent. */
 	zone: string;
+	/** The shopper-facing part name ("Heel overlay"); the customizer's unit (plan 10). Meshes may share one. */
+	label: string;
 }
 
 export interface ModelPreset {
@@ -48,7 +50,9 @@ export function validateModel(row: CmsItem | null | undefined): ProductModel | n
 	const parts: ModelPart[] = [];
 	for (const p of row.parts) {
 		if (!isObject(p) || !text(p.node) || !text(p.zone)) return null;
-		parts.push({ node: text(p.node), zone: text(p.zone) });
+		const zone = text(p.zone);
+		// A row without a label still customizes: the zone name, capitalized.
+		parts.push({ node: text(p.node), zone, label: text(p.label) || zone.charAt(0).toUpperCase() + zone.slice(1) });
 	}
 	const zones = new Set(parts.map((p) => p.zone));
 
