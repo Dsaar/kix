@@ -1,6 +1,6 @@
 # 10 · Shoe customizer: recolor each part in 3D, buy it with a design code, save it to the account
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -198,11 +198,37 @@ As soon as one part differs, a new circle appears after the color swatches. It i
       - The panel heading uses `text-title` (there's no `text-h4` token).
       - On phones, a sticky gallery inside the grid sticks only within its own row, so while customizing `.product-top` becomes a flex column and the thumbnails hide.
 - [ ] 7. Saved designs on the product page: save, duplicate refusal, list, open, delete, `?design=` (signed in and out), guest "Sign in to save" → sign in → draft restored. (check on CDP, signed in as the test member: a save adds one `SavedDesigns` row with `_owner` = the member; the same design again → "Already in your designs."; the list shows it; "Open" restores it; `?design=<id>` in a new tab opens 3D with the design; a made-up id → "We couldn't open that design."; signed out → the sign-in note; delete removes the row; a Wix Data query as another visitor (anonymous) returns 0 rows)
+  - *(result, partly verified)* Built. **Verified signed out** (CDP, 5/5):
+    - a guest sees "Sign in to save" (`/sign-in?returnTo=%2Fproducts%2Fkix-court-1-retro`) and no Save button;
+    - `?design=abc123` while signed out shows "Sign in to open your saved design." with a return link to the same URL;
+    - Wix refuses an anonymous `SavedDesigns` query and insert (`WDE0027 … does not have permissions to read/insert`).
+
+    **Not verified:** save, duplicate refusal, list, Open, `?design=` restore, delete and the guest draft after sign-in, all signed in. No test member was available (you chose to close out without one). These are under **Test it yourself**.
+    - **Changes from the plan:**
+      - The CMS calls live in one `src/lib/saved-designs.ts` used by both the browser and `/account` (`src/server/saved-designs.ts` wraps it with logging), not in a separate `src/scripts/` file.
+      - A React `TextLink` twin was added for "Sign in to save" and "Open".
 - [ ] 8. `/account` "Saved designs" card with delete. (check: signed in, the card lists the saved designs with pies, newest first; "Open in 3D" lands in 3D with the design; delete → `?saved=design-deleted` and the row is gone; a forged POST with another id the member doesn't own → no removal; a cross-origin POST → 403; empty state shown with no designs)
-- [ ] 9. Analytics: `EventMap` events, `custom_design`, `ErrorContext` union, calls wired. (check: decoded PostHog payloads on CDP with the UA override: each event in Decisions once as described, `custom_design: true` on a custom add, no hex, no email-like string, no URL query; a blocked Wix Data request on save → `$exception` with `feature: 'product_design'`)
-- [ ] 10. Design check at 1440 and 390: photos, 3D, 3D + panel (each state: part picked, picker swatch, saved list, guest), the circle in the color row, `/account` card. Compare with the product design (plan 08's asset) and the design system, list differences, fix, repeat. (check: no sideways scroll at 390; the sticky stage keeps the shoe in view while the panel scrolls; remaining differences listed)
-- [ ] 11. `npm run check` and `npm run build`. (check: both pass; `ProductView`'s chunk grows by under 8 kB gzip; `grep -r WebGLRenderer dist/server` finds nothing)
-- [ ] 12. Close-out: Result, status, index, proposed `AGENTS.md` edits (`SavedDesigns` schema, the Design code modifier, the customizer in "Who owns what").
+  - *(result, not verified)* Built: the "Saved designs" card after Profile, with one server read as the member. Delete is a same-origin form POST that checks `_owner` before removing (`deleteMyDesign`), then redirects to `?saved=design-deleted#saved-designs`. It has empty and error states, and a client `product_design_deleted` event on submit. Type-checked and built; not opened signed in (no test member).
+- [x] 9. Analytics: `EventMap` events, `custom_design`, `ErrorContext` union, calls wired. (check: decoded PostHog payloads on CDP with the UA override: each event in Decisions once as described, `custom_design: true` on a custom add, no hex, no email-like string, no URL query; a blocked Wix Data request on save → `$exception` with `feature: 'product_design'`)
+  - *(result)* Decoded PostHog payloads (CDP, UA override, sendBeacon/fetch/XHR wrapped, gzip decoded), Court 1 Retro, guest, 7/7:
+    - `product_customize_opened` {color "Team Red / White"};
+    - `product_customize_closed` {parts_changed 2, colors_used 3, used_picker true, seconds_open};
+    - `product_added_to_cart` {custom_design true, viewed_3d true}.
+
+    No hex in customizer events, no design code, no email-like string and no URL query anywhere. `product_design_saved/opened/deleted` and the `$exception` for a failed save need a signed-in member: not verified.
+    - **Found and fixed:** the picker input was controlled, so the preview's re-render reset its value before the native `change`, and the commit read the old color. A real drag in the picker would have lost the pick. `ColorSelector` now keeps a draft value until the commit.
+- [x] 10. Design check at 1440 and 390: photos, 3D, 3D + panel (each state: part picked, picker swatch, saved list, guest), the circle in the color row, `/account` card. Compare with the product design (plan 08's asset) and the design system, list differences, fix, repeat. (check: no sideways scroll at 390; the sticky stage keeps the shoe in view while the panel scrolls; remaining differences listed)
+  - *(result)* Court 1 Retro, 3D + panel + one part changed, guest:
+    - **1440:** the pills ("Photos", "Customize") are centered at the tile's bottom. The color row reads "Color: Custom design (from Team Red / White)" with the pie checked after the two swatches. The panel sits under a border with "CUSTOMIZE" and a close ×, wrapped part chips with color dots, "Color for Side panels and collar: Ocean", 21 + 4 swatches in rows of 9, the picker swatch, then Reset and "Sign in to save". No sideways scroll.
+    - **390:** the same, stacked; no sideways scroll (scrollWidth 390). Scrolled into the panel, the photo band stays stuck at the top (gallery top 0, bottom 329), with the thumbnails hidden.
+
+    Remaining differences: there's no design for the panel (built from the design system). Add to Cart moves below the first screen while the panel is open (1440: y = 1013), which is expected while customizing. The `/account` card wasn't screenshotted signed in.
+- [x] 11. `npm run check` and `npm run build`. (check: both pass; `ProductView`'s chunk grows by under 8 kB gzip; `grep -r WebGLRenderer dist/server` finds nothing)
+  - *(result)* `npm run build` exit 0, `astro check` 0 errors, 0 warnings.
+    - The first build put `ProductView` at 42.91 kB gzip (+29 kB): static imports pulled `@wix/data` and `@wix/members` into the page. Both now load on demand, so `ProductView` is 19.36 kB gzip, +5.3 kB over plan 09's 14.04 kB and inside the 8 kB budget. The new lazy chunks are `saved-designs` (23.86 kB) and `member-store` (6.06 kB).
+    - `ShoeViewer` 265.76 kB gzip (was 265.34).
+    - `WebGLRenderer` appears in no server file.
+- [x] 12. Close-out: Result, status, index, proposed `AGENTS.md` edits (`SavedDesigns` schema, the Design code modifier, the customizer in "Who owns what").
 
 ## Files
 
@@ -252,4 +278,29 @@ As soon as one part differs, a new circle appears after the color swatches. It i
 
 ## Result
 
-Filled at close-out.
+**Shipped (signed-out paths verified; signed-in paths built, not verified).** On `/products/<slug>`, while the 3D shoe shows, a **Customize** pill opens a panel in the buy column.
+- **Panel.** Shoppers pick one of the shoe's named parts (3–7 per shoe), then a color: the shoe's own colorway colors, a 21-color palette, or any color from the native picker. Every part starts at the picked colorway's color, and the shoe recolors live without reloading the model.
+- **Custom circle.** After the first change, a pie swatch appears after the color swatches, checked. Its slices are the design's colors, sized by each part's measured surface area. A catalog swatch shows that colorway and keeps the design; the circle brings it back; Reset removes it.
+- **Cart.** Add to Cart buys the base colorway and size with a "Design code" line text, the code plus each part's color, e.g. `KX-B1MSXA · Midsole and outsole #E6194B · …`.
+- **Saved designs.** Members save designs to `SavedDesigns` (member-only). They're listed in the panel and on `/account`, and `?design=<id>` reopens one in 3D. Guests get "Sign in to save", and their draft survives the trip in `sessionStorage`.
+- **Tracking.** Customize opened/closed, design saved/opened/deleted, and `custom_design` on add to cart. Failed saved-design calls are reported.
+- **Wix:** the `SavedDesigns` collection was created; the existing "Design code" field was raised from 20 to 500 characters (0 orders existed). Nothing was released.
+
+**Differed from the plan:**
+- **The Design code field already existed** (plan 05, 20 characters). You chose to raise it to 500 instead of creating one.
+- **Where the design lands in the cart:** Wix returns it in the cart line's `modifierGroups` and `customTextFields`, not `descriptionLines`. The kit's `fetchCart()` doesn't show it yet.
+- **Code organization:** `src/lib/` (design logic and CMS calls shared by browser and server) instead of `src/scripts/saved-designs.ts`. A React `TextLink` twin and a `DesignSwatch` twin were added.
+- **Phones:** sticky needs a flex column (a grid item sticks only within its row).
+- **Heading token:** `text-title` (no `text-h4` exists).
+- **Bundle size:** saved designs and the member store load on demand, to keep `ProductView` inside its size budget.
+- **Unverified:** the signed-in checks in steps 7–9 and the `/account` screenshot. No test member; you chose to close out without one.
+
+**Lessons:**
+- A controlled `<input type="color">` that previews through React state resets its own value on each preview render, so the native `change` commits the old color. Keep a local draft until the commit.
+- In tests, setting `.value` directly bypasses React's value tracker, so React's `onChange` never fires. Use the native setter (`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set`).
+- `position: sticky` on a grid item sticks only within its grid area. CDP screenshots with `captureBeyondViewport` enlarge the viewport, so sticky elements look broken in them.
+- Wix V3 carts put a free-text modifier in `lineItems[].modifierGroups[].modifiers[]` (`label`, `details`) and `catalogReference.options.customTextFields`, not in `attributes.descriptionLines`.
+- A static import of the CMS or members layer in an island adds about 29 kB gzip. Import them on demand.
+- Read the earlier data-map plan (05) before planning Wix writes: it had already seeded the field.
+
+**One-pass prompt:** "On the product page, while 3D shows, add a Customize pill that opens a panel under the color swatches: radio chips for the model's distinct part labels, then the shoe's preset colors, a ~20-color palette and a native color picker (draft value until native change). Recolor part materials by label in the viewer and report each label's surface-area share. After the first change, add a pie swatch (conic gradient by share) after the color swatches. Add to Cart sends the base variant plus the existing 'Design code' text modifier (raise it to 500 chars) holding `KX-hash · Part #HEX · …`. Members save to a SITE_MEMBER_AUTHOR `SavedDesigns` collection (list in the panel and on /account, `?design=` reopens in 3D); guests keep a sessionStorage draft through sign-in. Lazy-import the CMS and member layers. Track counts only."
