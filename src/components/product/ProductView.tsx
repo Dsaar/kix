@@ -137,11 +137,9 @@ export default function ProductView({ product, view, model }: Props) {
 
 	// Gallery: null follows the selection (the picked color's photo); a number is a photo the shopper chose.
 	const [photoIndex, setPhotoIndex] = useState<number | null>(null);
-	const [guide, setGuide] = useState(false);
 	const [added, setAdded] = useState(false);
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const openerRef = useRef<HTMLElement | null>(null);
-	const sizesRef = useRef<HTMLDivElement>(null);
 	const tracking = useProductTracking(p, view);
 	const tracking3d = useProduct3dTracking(p, view);
 
@@ -507,7 +505,6 @@ const next = { baseChoiceId: from, colors };
 		if (choiceId === CUSTOM_SWATCH) {
 			if (!design) return;
 			setAdded(false);
-			setGuide(false);
 			restoreDesign(design);
 			return;
 		}
@@ -521,26 +518,30 @@ const next = { baseChoiceId: from, colors };
 		if (isColor && mode === '3d' && choiceId !== pickedColor?.choiceId)
 			tracking3d.colorChanged(colorGroup?.choices.find((c) => c.choiceId === choiceId)?.name ?? null);
 		setAdded(false);
-		setGuide(false);
 		d.selectOption(optionId, choiceId);
 	}
 
 	const customBlocked = customActive && !designModifier;
+	/** Add to Cart is pressable only when the add can go through: a buyable variant, an orderable design, no add running. */
+	const canAddNow = d.canAdd && !customBlocked && !d.adding;
+	// Why the button is off. Sizes are named from our groups, not the hook's reason, so the server HTML
+	// (before the main colorway is picked on hydration) doesn't flash "Choose Color and Size".
+	const missingSizes = sizeGroups.filter((g) => !g.choices.some((c) => c.selected)).map((g) => g.name);
+	const addHint = d.adding
+		? null
+		: customBlocked
+			? "Custom designs can't be ordered for this shoe yet."
+			: missingSizes.length > 0
+				? `Choose ${missingSizes.join(' and ')}`
+				: d.canAdd
+					? null
+					: d.blockedReason;
 
 	async function addToCart() {
+		if (!canAddNow) return;
 		setAdded(false);
-		if (customBlocked) {
-			setGuide(true);
-			return;
-		}
 		// The design rides on the line as the "Design code" text; a colorway clears it.
 		if (designModifier) d.setModifier(designModifier.key, customActive ? lineText(code!, groups, design.colors) : '');
-		if (!d.canAdd) {
-			setGuide(true);
-			if (d.blockedReason?.startsWith('Choose')) sizesRef.current?.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus();
-			return;
-		}
-		setGuide(false);
 		try {
 			await d.add();
 			setAdded(true);
@@ -751,14 +752,9 @@ const next = { baseChoiceId: from, colors };
 						)}
 						{linkNote?.kind === 'error' && <Alert variant="error" message="We couldn't open that design." />}
 
-					{sizeGroups.map((group, i) => (
-						<div className="product-option" key={group.id} ref={i === 0 ? sizesRef : undefined}>
+					{sizeGroups.map((group) => (
+						<div className="product-option" key={group.id}>
 							<p className="text-small font-medium">{group.name}</p>
-							{guide && i === 0 && d.blockedReason && (
-								<p className="product-guidance text-small" role="status">
-									{d.blockedReason}
-								</p>
-							)}
 							<SizeSelector
 								name={`product-${group.key || group.id}`}
 								option={group}
@@ -767,20 +763,20 @@ const next = { baseChoiceId: from, colors };
 							/>
 						</div>
 					))}
-					{guide && customBlocked && (
-		<p className="product-guidance text-small" role="status">
-			Custom designs can't be ordered for this shoe yet.
-		</p>
-	)}
-	{guide && !customBlocked && sizeGroups.length === 0 && d.blockedReason && (
-						<p className="product-guidance text-small" role="status">
-							{d.blockedReason}
-						</p>
-					)}
-
-					<Button icon="shopping-bag" block className="product-add" onClick={addToCart} disabled={d.adding}>
+					<Button
+						icon="shopping-bag"
+						block
+						className="product-add"
+						onClick={addToCart}
+						disabled={!canAddNow}
+						loading={d.adding}
+						aria-describedby={addHint ? 'product-add-hint' : undefined}
+					>
 						{d.adding ? 'Adding…' : d.isPreorder ? 'Pre-order' : 'Add to Cart'}
 					</Button>
+					<p id="product-add-hint" className="product-guidance text-small text-muted-foreground" role="status" hidden={!addHint}>
+						{addHint}
+					</p>
 					{d.isPreorder && d.preorderMessage && <p className="text-small text-muted-foreground">{d.preorderMessage}</p>}
 					{added && (
 						<p className="product-added text-small font-medium" role="status">
