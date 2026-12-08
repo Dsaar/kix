@@ -2252,6 +2252,66 @@
     line-height: var(--text-small--line-height);
     color: var(--color-muted-foreground);
   }
+  /* ── Thank-you page and order lines (plan 11) ── */
+  .thanks-number {
+    font-family: var(--font-display);
+    font-stretch: var(--font-stretch-condensed);
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .thanks-status {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-foreground-soft);
+  }
+  .thanks-section-title {
+    font-family: var(--font-display);
+    font-stretch: var(--font-stretch-condensed);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .order-line-name {
+    font-family: var(--font-display);
+    font-stretch: var(--font-stretch-condensed);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .order-lines-sm .order-line-name {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  .order-line-price {
+    font-family: var(--font-display);
+    font-stretch: var(--font-stretch-condensed);
+    font-size: var(--text-price);
+    line-height: var(--text-price--line-height);
+    font-weight: 700;
+  }
+  .order-line-detail {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-muted-foreground);
+  }
+  .account-order-total {
+    font-family: var(--font-display);
+    font-stretch: var(--font-stretch-condensed);
+    font-size: var(--text-price);
+    line-height: var(--text-price--line-height);
+    font-weight: 700;
+  }
+  .order-line-design-parts li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
   .cart-empty-title {
     font-family: var(--font-display);
     font-stretch: var(--font-stretch-condensed);

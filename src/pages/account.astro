@@ -12,6 +12,10 @@ import Layout from '../layouts/Layout.astro';
 import { isSameOriginPost, publicOrigin, redirectNoStore, requireMember } from '../server/auth-page';
 import { applyPendingProfile } from '../server/pending-profile';
 import { deleteDesignForMember, loadMyDesigns } from '../server/saved-designs';
+import { loadMemberOrders } from '../server/member-orders';
+import { orderDate } from '../server/order-view';
+import OrderLines from '../components/orders/OrderLines.astro';
+import Badge from '../components/ui/Badge.astro';
 import { cleanNames, NAME_MAX, updateMyProfile } from '../wix/members/profile';
 import { sendPasswordResetEmail } from '../wix/members/recovery';
 
@@ -65,8 +69,9 @@ if (Astro.request.method === 'POST') {
 }
 
 const saved = Astro.url.searchParams.get('saved');
-// Plan 10: the member's saved designs (one read, as the member).
-const { designs, failed: designsFailed } = await loadMyDesigns(member.id);
+// Plan 10: the member's saved designs (one read, as the member). Plan 11: their orders (one elevated
+// search, filtered to the id requireMember verified), in parallel.
+const [{ designs, failed: designsFailed }, memberOrders] = await Promise.all([loadMyDesigns(member.id), loadMemberOrders(member.id)]);
 const pie = (design: SavedDesign) =>
 	pieGradient(pieStops(Object.fromEntries(design.parts.map((p) => [p.label, p.hex])), Object.fromEntries(design.parts.map((p) => [p.label, p.share || 1]))));
 const savedOn = (iso: string) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '');
@@ -123,6 +128,42 @@ const memberSince = member.memberSince
 				{memberSince && <p class="account-meta">Member since {memberSince}</p>}
 				<Button type="submit" caps loadingLabel="Saving…" class="account-submit">Save changes</Button>
 			</form>
+		</section>
+
+		<section class="account-card" id="orders" aria-labelledby="account-orders-title">
+			<h2 class="account-card-title" id="account-orders-title">Orders</h2>
+			<Alert variant="error" message={memberOrders.failed ? "We couldn't load your orders. Refresh to try again." : undefined} />
+			{
+				!memberOrders.failed && memberOrders.orders.length === 0 && (
+					<p class="account-text">
+						No orders yet. <TextLink href="/shop">Find your next pair.</TextLink>
+					</p>
+				)
+			}
+			{
+				memberOrders.orders.length > 0 && (
+					<ul class="account-orders">
+						{memberOrders.orders.map((order) => (
+							<li class="account-order">
+								<div class="account-order-head">
+									<div>
+										<p class="text-small font-medium">Order #{order.number}</p>
+										<p class="text-caption text-muted-foreground">
+											{orderDate(order.createdDate)} · {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
+										</p>
+									</div>
+									<Badge tone={order.statusLabel === 'Canceled' || order.statusLabel === 'Refunded' ? 'neutral' : order.statusLabel === 'Awaiting payment' ? 'info' : 'success'}>
+										{order.statusLabel}
+									</Badge>
+									<p class="account-order-total">{order.totals.total}</p>
+								</div>
+								<OrderLines lines={order.lines} size="sm" />
+							</li>
+						))}
+					</ul>
+				)
+			}
+			{memberOrders.more && <p class="account-meta">Showing your 10 most recent orders.</p>}
 		</section>
 
 		<section class="account-card" id="saved-designs" aria-labelledby="account-designs-title">
