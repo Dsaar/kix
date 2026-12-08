@@ -11,7 +11,9 @@ import PerkCard from '../../components/ui/PerkCard.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import Button from '../../components/ui/Button.astro';
 import ChipGroup from '../../components/ui/ChipGroup.astro';
+import ChoiceChips from '../../components/ui/ChoiceChips.astro';
 import ColorSelector from '../../components/ui/ColorSelector.astro';
+import DesignSwatch from '../../components/ui/DesignSwatch.astro';
 import Icon from '../../components/ui/Icon.astro';
 import IconButton from '../../components/ui/IconButton.astro';
 import type { IconName } from '../../components/ui/icon-config';
@@ -33,7 +35,7 @@ import QuantityStepper from '../../components/ui/QuantityStepper.astro';
 import Select from '../../components/ui/Select.astro';
 import SizeSelector from '../../components/ui/SizeSelector.astro';
 import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
-import { categories as shopCategories, colorFamilySample, colorOption, galleryRail, galleryViews, products, sideNavSample, sizeOption } from '../../data/mock';
+import { anyColorSample, categories as shopCategories, colorFamilySample, colorOption, designPieSample, galleryRail, galleryViews, partChipsSample, products, sideNavSample, sizeOption } from '../../data/mock';
 
 // Hex labels are read from the tokens themselves, so the sheet can't drift from global.css.
 const tokenValue = (name: string) =>
@@ -254,6 +256,12 @@ const sizes = [
 						<p class="font-condensed text-body font-bold ds-size-label" id="ds-size-label">Size</p>
 						<SizeSelector name="size" option={sizeOption} selected="8" />
 					</div>
+					<p class="text-small text-muted-foreground">Customizer: a design's pie after the colors (checked), the part chips, a picker swatch, and a saved design's pie</p>
+					<ColorSelector name="color-custom" option={colorOption} selected="custom" custom={{ label: 'Custom design', background: designPieSample }} />
+					<ChoiceChips name="part" label="Part" items={partChipsSample} selected="upper" />
+					<ColorSelector name="part-color" option={colorOption} anyColor={{ label: 'More colors', value: anyColorSample, checked: false }} />
+					<ColorSelector name="part-color-picked" option={colorOption} anyColor={{ label: 'More colors', value: anyColorSample, checked: true }} />
+					<DesignSwatch background={designPieSample} label="Saved design" />
 				</div>
 			</section>
 

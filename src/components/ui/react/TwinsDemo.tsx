@@ -1,6 +1,8 @@
 // Island for /design-system/twins: every React twin, interactive, for comparison with the Astro originals.
 import { useState } from 'react';
-import { colorFamilySample, colorOption, galleryRail, products, sideNavSample, sizeOption } from '../../../data/mock';
+import { anyColorSample, colorFamilySample, colorOption, designPieSample, galleryRail, partChipsSample, products, sideNavSample, sizeOption } from '../../../data/mock';
+import { ChoiceChips } from './ChoiceChips';
+import { DesignSwatch } from './DesignSwatch';
 import { Alert } from './Alert';
 import { ProductCard } from './ProductCard';
 import { RangeSlider } from './RangeSlider';
@@ -22,6 +24,9 @@ export default function TwinsDemo() {
 	const [colors, setColors] = useState(['blue']);
 	const [search, setSearch] = useState('');
 	const [view, setView] = useState('side');
+	const [customColor, setCustomColor] = useState('custom');
+	const [part, setPart] = useState('upper');
+	const [picked, setPicked] = useState<string | null>(null);
 	return (
 		<div className="ds-stack" data-twins="react">
 			<Button icon="shopping-bag" chevron block>Add to Cart</Button>
@@ -44,6 +49,22 @@ export default function TwinsDemo() {
 			<SizeSelector name="twin-size" option={sizeOption} value={size} onChange={setSize} />
 			<p className="text-small text-muted-foreground">
 				Selected: {color}, size {size}
+			</p>
+			<ColorSelector
+				name="twin-color-custom"
+				option={colorOption}
+				value={picked ? '' : customColor}
+				onChange={(id) => {
+					setPicked(null);
+					setCustomColor(id);
+				}}
+				custom={{ label: 'Custom design', background: designPieSample }}
+				anyColor={{ label: 'More colors', value: picked ?? anyColorSample, checked: picked !== null, onCommit: setPicked }}
+			/>
+			<ChoiceChips name="twin-part" label="Part" items={partChipsSample} value={part} onChange={setPart} />
+			<DesignSwatch background={designPieSample} label="Saved design" />
+			<p className="text-small text-muted-foreground" data-twins-customizer>
+				Part: {part}; color: {picked ?? customColor}
 			</p>
 			<SideNav label="Sample categories" items={sideNavSample} current="#lifestyle" />
 			<RangeSlider label="Price" min={69} max={229} value={price} prefix="$" onCommit={setPrice} />

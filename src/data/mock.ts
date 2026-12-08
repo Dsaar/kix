@@ -171,3 +171,12 @@ export const colorFamilySample: { id: string; name: string; colorCode: string; c
 	{ id: 'gray', name: 'Gray', colorCode: '#9A9EA4', count: 2 },
 	{ id: 'pink', name: 'Pink', colorCode: '#F2A7BC', count: 2 },
 ];
+
+/** Design-system samples for the shoe customizer's primitives (plan 10). Shoe colors, not UI tokens. */
+export const partChipsSample = [
+	{ value: 'upper', label: 'Upper', dot: '#B3202A' },
+	{ value: 'sole', label: 'Midsole and outsole', dot: '#F4F4F2' },
+	{ value: 'laces', label: 'Laces', dot: '#1F1F1F' },
+];
+export const designPieSample = 'conic-gradient(#B3202A 0% 55%, #F4F4F2 55% 85%, #1F1F1F 85% 100%)';
+export const anyColorSample = '#4C8BA0';

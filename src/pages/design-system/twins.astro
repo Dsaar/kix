@@ -2,7 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import Badge from '../../components/ui/Badge.astro';
 import Button from '../../components/ui/Button.astro';
+import ChoiceChips from '../../components/ui/ChoiceChips.astro';
 import ColorSelector from '../../components/ui/ColorSelector.astro';
+import DesignSwatch from '../../components/ui/DesignSwatch.astro';
 import IconButton from '../../components/ui/IconButton.astro';
 import QuantityStepper from '../../components/ui/QuantityStepper.astro';
 import SizeSelector from '../../components/ui/SizeSelector.astro';
@@ -14,7 +16,7 @@ import SideNav from '../../components/ui/SideNav.astro';
 import SwatchFilter from '../../components/ui/SwatchFilter.astro';
 import ThumbnailStrip from '../../components/ui/ThumbnailStrip.astro';
 import TwinsDemo from '../../components/ui/react/TwinsDemo';
-import { colorFamilySample, colorOption, galleryRail, products, sideNavSample, sizeOption } from '../../data/mock';
+import { anyColorSample, colorFamilySample, colorOption, designPieSample, galleryRail, partChipsSample, products, sideNavSample, sizeOption } from '../../data/mock';
 ---
 
 <Layout title="React twins · Kix design system" noindex>
@@ -45,6 +47,9 @@ import { colorFamilySample, colorOption, galleryRail, products, sideNavSample, s
 					<ColorSelector name="color" option={colorOption} selected="red" />
 					<SizeSelector name="size" option={sizeOption} selected="8" />
 					<p class="text-small text-muted-foreground">Selected: red, size 8</p>
+					<ColorSelector name="color-custom" option={colorOption} selected="custom" custom={{ label: 'Custom design', background: designPieSample }} anyColor={{ label: 'More colors', value: anyColorSample, checked: false }} />
+					<ChoiceChips name="part" label="Part" items={partChipsSample} selected="upper" />
+					<DesignSwatch background={designPieSample} label="Saved design" />
 					<SideNav label="Sample categories" items={sideNavSample} current="#lifestyle" />
 					<RangeSlider label="Price" min={69} max={229} value={[89, 199]} prefix="$" />
 					<SwatchFilter label="Color" choices={colorFamilySample} selected={['blue']} />

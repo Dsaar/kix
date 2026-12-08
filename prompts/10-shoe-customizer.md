@@ -159,7 +159,17 @@ As soon as one part differs, a new circle appears after the color swatches. It i
     - a row with another product id, a foreign-only label, a bad hex, a bad code or bad draft JSON is refused.
 
     The palette has 21 colors (Bone and Volt added to the catalog's hexes). `design.ts` lives in a new `src/lib/`, because the island, the browser calls and the account page all use it.
-- [ ] 4. Primitives: `ChoiceChips` twins; `ColorSelector` `custom` + `anyColor` in both twins; `DesignSwatch.astro`; samples on `/design-system` and `/design-system/twins`. (check: twins page screenshot at 1440: both twins match in size, radius, checked and focus rings; keyboard arrows move within each radio group; the picker swatch opens the native picker on Enter/Space)
+- [x] 4. Primitives: `ChoiceChips` twins; `ColorSelector` `custom` + `anyColor` in both twins; `DesignSwatch.astro`; samples on `/design-system` and `/design-system/twins`. (check: twins page screenshot at 1440: both twins match in size, radius, checked and focus rings; keyboard arrows move within each radio group; the picker swatch opens the native picker on Enter/Space)
+  - *(result)* On the twins page at 1440 (headless Chrome), the Astro and React sides measured the same:
+    - pie swatch 28px, checked ring `0 0 0 2px card, 0 0 0 3.5px ink`;
+    - chips 44px tall with pill radius, checked ink on white;
+    - picker swatch 28px, card fill with the `pipette` icon;
+    - saved-design pie 28px.
+
+    The keyboard works: ArrowRight in the React chips checks the next part, and the focused chip shows a solid outline. Setting the React picker to #123456 and firing `change` commits it and fills the swatch rgb(18, 52, 86).
+    - **Changes from the plan:** `ColorSelector` takes any `{ name, choices }` list (the palette isn't a product option), and `DesignSwatch` gained a React twin for the panel's list.
+    - **No new tokens.** The chip dot (0.75rem) and pie (1.75rem) follow the swatch's existing literal sizes in `global.css`.
+    - **Icons:** `palette`, `pipette`, `rotate-ccw` and `trash` were added to the three registries.
 - [ ] 5. Viewer: `colors` override, label grouping, area shares, `onParts`. (check on CDP with SwiftShader, Court 1 Retro: `onParts` reports 6 labels with shares summing to 1; setting "Side panels and collar" to #1E5EFF turns that region's sampled pixels blue with no new GLB request; clearing `colors` returns the preset look)
 - [ ] 6. Island and panel: Customize pill, panel, custom circle, color label, Reset, draft in `sessionStorage`, design code on Add to Cart. (check on CDP:
   - the Customize pill appears only in 3D;

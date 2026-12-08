@@ -1,0 +1,17 @@
+---
+// A saved design's pie, not interactive (plan 10). `background` is a CSS conic gradient.
+// React twin: react/DesignSwatch.tsx.
+interface Props {
+	background: string;
+	/** Accessible name; omit when the row already names the design. */
+	label?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { background, label, class: className } = Astro.props;
+---
+
+<span class:list={['design-swatch', className]} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+	<span class="swatch-dot swatch-dot--pie" style={`--swatch: ${background}`}></span>
+</span>

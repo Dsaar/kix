@@ -36,6 +36,10 @@ import {
   Box,
   Maximize,
   Image as ImageIcon,
+  Palette,
+  Pipette,
+  RotateCcw,
+  Trash,
   type LucideIcon,
 } from 'lucide-react';
 import type { IconName } from '../icon-config';
@@ -77,4 +81,8 @@ export const icons: Record<IconName, LucideIcon> = {
   'box': Box,
   'maximize': Maximize,
   'image': ImageIcon,
+  'palette': Palette,
+  'pipette': Pipette,
+  'rotate-ccw': RotateCcw,
+  'trash': Trash,
 };

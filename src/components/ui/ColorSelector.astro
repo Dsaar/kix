@@ -1,16 +1,24 @@
 ---
-import type { ProductOption } from '../../wix/storefront/types';
+// Plan 10 adds two optional swatches after the choices: `custom` (a design's pie, radio value
+// "custom") and `anyColor` (a native color picker drawn as a swatch). React twin: react/ColorSelector.tsx.
+import type { OptionChoice } from '../../wix/storefront/types';
+import Icon from './Icon.astro';
 
 interface Props {
 	/** Radio group name. */
 	name: string;
-	option: ProductOption;
+	/** A product's color option, or any list of named colors. */
+	option: { name: string; choices: Pick<OptionChoice, 'choiceId' | 'name' | 'colorCode' | 'inStock'>[] };
 	selected?: string;
+	/** A design's swatch: `background` is a CSS background (a conic gradient). */
+	custom?: { label: string; background: string };
+	/** A color picker swatch; `checked` shows `value` as the swatch. */
+	anyColor?: { label: string; value: string; checked: boolean };
 	/** Layout classes only. */
 	class?: string;
 }
 
-const { name, option, selected, class: className } = Astro.props;
+const { name, option, selected, custom, anyColor, class: className } = Astro.props;
 ---
 
 <div class:list={['swatches', className]} role="radiogroup" aria-label={option.name}>
@@ -29,5 +37,23 @@ const { name, option, selected, class: className } = Astro.props;
 				<span class="swatch-dot" style={`--swatch: ${choice.colorCode}`} />
 			</label>
 		))
+	}
+	{
+		custom && (
+			<label class="swatch" title={custom.label}>
+				<input class="sr-only-input" type="radio" name={name} value="custom" checked={selected === 'custom'} aria-label={custom.label} />
+				<span class="swatch-dot swatch-dot--pie" style={`--swatch: ${custom.background}`} />
+			</label>
+		)
+	}
+	{
+		anyColor && (
+			<label class="swatch swatch-any" title={anyColor.label} data-checked={anyColor.checked || undefined}>
+				<input class="sr-only-input" type="color" value={anyColor.value.toLowerCase()} aria-label={anyColor.label} />
+				<span class="swatch-dot" style={anyColor.checked ? `--swatch: ${anyColor.value}` : undefined}>
+					{!anyColor.checked && <Icon name="pipette" size={16} />}
+				</span>
+			</label>
+		)
 	}
 </div>

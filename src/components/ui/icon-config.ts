@@ -39,4 +39,8 @@ export type IconName =
   | 'info'
   | 'box'
   | 'maximize'
-  | 'image';
+  | 'image'
+  | 'palette'
+  | 'pipette'
+  | 'rotate-ccw'
+  | 'trash';

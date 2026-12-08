@@ -1,0 +1,28 @@
+---
+// A single-choice radio group drawn as chips (plan 10: the customizer's parts). An optional `dot`
+// shows a color beside the label. React twin: react/ChoiceChips.tsx.
+interface Props {
+	/** Radio group name. */
+	name: string;
+	/** Accessible name for the group. */
+	label: string;
+	items: { value: string; label: string; dot?: string }[];
+	selected?: string;
+	/** Layout classes only. */
+	class?: string;
+}
+
+const { name, label, items, selected, class: className } = Astro.props;
+---
+
+<div class:list={['choice-chips', className]} role="radiogroup" aria-label={label}>
+	{
+		items.map((item) => (
+			<label class="chip choice-chip">
+				<input class="sr-only-input" type="radio" name={name} value={item.value} checked={item.value === selected} />
+				{item.dot && <span class="chip-dot" aria-hidden="true" style={`--swatch: ${item.dot}`} />}
+				{item.label}
+			</label>
+		))
+	}
+</div>
