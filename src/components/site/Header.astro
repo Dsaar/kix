@@ -37,8 +37,17 @@ const links = [
 		}
 	</nav>
 	<div class="site-header-actions">
-		<IconButton variant="bare" icon="shopping-bag" label="Bag" href="/cart" />
+		{/* Plan 11: the count badge fills in from the cart store (scripts/cart-badge.ts); hidden at 0. */}
+		<span class="cart-bag" data-cart-bag>
+			<IconButton variant="bare" icon="shopping-bag" label="Bag" href="/cart" />
+			<span class="cart-bag-count" data-cart-count hidden aria-hidden="true"></span>
+		</span>
 		<AccountMenu />
 		<IconButton variant="bare" icon="menu" label="Menu" class="site-header-menu" />
 	</div>
 </header>
+
+<script>
+	import { initCartBadge } from '../../scripts/cart-badge';
+	initCartBadge();
+</script>

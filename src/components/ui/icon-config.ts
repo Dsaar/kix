@@ -43,4 +43,6 @@ export type IconName =
   | 'palette'
   | 'pipette'
   | 'rotate-ccw'
-  | 'trash';
+  | 'trash'
+  | 'tag'
+  | 'circle-question-mark';

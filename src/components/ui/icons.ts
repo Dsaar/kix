@@ -41,6 +41,8 @@ import Palette from '@lucide/astro/icons/palette';
 import Pipette from '@lucide/astro/icons/pipette';
 import RotateCcw from '@lucide/astro/icons/rotate-ccw';
 import Trash from '@lucide/astro/icons/trash';
+import Tag from '@lucide/astro/icons/tag';
+import CircleQuestionMark from '@lucide/astro/icons/circle-question-mark';
 import type { IconName } from './icon-config';
 
 export const icons: Record<IconName, typeof Search> = {
@@ -84,5 +86,7 @@ export const icons: Record<IconName, typeof Search> = {
   'pipette': Pipette,
   'rotate-ccw': RotateCcw,
   'trash': Trash,
+  'tag': Tag,
+  'circle-question-mark': CircleQuestionMark,
 };
 

@@ -383,6 +383,33 @@
   .icon-btn-bare:hover {
     color: var(--color-ink-hover);
   }
+  /* Header bag with its item count (plan 11): ink circle at the icon's lower right (cart design). */
+  .cart-bag {
+    position: relative;
+    display: inline-flex;
+  }
+  .cart-bag-count {
+    position: absolute;
+    right: 0.125rem;
+    bottom: 0.25rem;
+    min-width: 1rem;
+    height: 1rem;
+    padding: 0 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    color: var(--color-primary-foreground);
+    font-size: var(--text-caption);
+    line-height: 1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .cart-bag-count[hidden] {
+    display: none;
+  }
   .icon-btn-round {
     width: 2.25rem;
     height: 2.25rem;

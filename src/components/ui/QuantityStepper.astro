@@ -6,19 +6,22 @@ interface Props {
 	value?: number;
 	min?: number;
 	max?: number;
+	/** Group label, e.g. "Quantity of Kix Tempo Run". */
+	label?: string;
+	disabled?: boolean;
 	/** Layout classes only. */
 	class?: string;
 }
 
-const { name = 'quantity', value = 1, min = 1, max = 10, class: className } = Astro.props;
+const { name = 'quantity', value = 1, min = 1, max = 10, label = 'Quantity', disabled = false, class: className } = Astro.props;
 ---
 
-<div class:list={['stepper', className]} data-stepper data-min={min} data-max={max} role="group" aria-label="Quantity">
-	<button type="button" class="stepper-btn" aria-label="Decrease quantity" data-step="-1" disabled={value <= min}>
+<div class:list={['stepper', className]} data-stepper data-min={min} data-max={max} role="group" aria-label={label}>
+	<button type="button" class="stepper-btn" aria-label="Decrease quantity" data-step="-1" disabled={disabled || value <= min}>
 		<Icon name="minus" size={20} />
 	</button>
 	<output class="stepper-value" aria-live="polite">{value}</output>
-	<button type="button" class="stepper-btn" aria-label="Increase quantity" data-step="1" disabled={value >= max}>
+	<button type="button" class="stepper-btn" aria-label="Increase quantity" data-step="1" disabled={disabled || value >= max}>
 		<Icon name="plus" size={20} />
 	</button>
 	<input type="hidden" name={name} value={value} />

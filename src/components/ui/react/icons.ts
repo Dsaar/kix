@@ -40,6 +40,8 @@ import {
   Pipette,
   RotateCcw,
   Trash,
+  Tag,
+  CircleQuestionMark,
   type LucideIcon,
 } from 'lucide-react';
 import type { IconName } from '../icon-config';
@@ -85,4 +87,6 @@ export const icons: Record<IconName, LucideIcon> = {
   'pipette': Pipette,
   'rotate-ccw': RotateCcw,
   'trash': Trash,
+  'tag': Tag,
+  'circle-question-mark': CircleQuestionMark,
 };
