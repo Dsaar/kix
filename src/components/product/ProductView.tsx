@@ -8,7 +8,9 @@ import { useProductDetail } from '../../hooks/storefront/useProductDetail';
 import {
 	DESIGN_FIELD,
 	designCode,
+	designParts,
 	equalShares,
+	fitDesign,
 	isChanged,
 	lineText,
 	partGroups,
@@ -19,7 +21,10 @@ import {
 	type Design,
 	type DesignColors,
 	type PartInfo,
+	type SavedDesign,
 } from '../../lib/design';
+import { deleteMyDesign, getMyDesign, listMyDesigns, saveMyDesign } from '../../lib/saved-designs';
+import { getMemberState, subscribeMember, type MemberState } from '../../wix/members/member-store';
 import type { Viewer3dFailure } from '../../scripts/analytics';
 import type { ProductPageView } from '../../server/product-data';
 import type { ProductModel } from '../../server/product-model';
@@ -32,7 +37,10 @@ import { Icon } from '../ui/react/Icon';
 import { IconButton } from '../ui/react/IconButton';
 import { SizeSelector } from '../ui/react/SizeSelector';
 import { ThumbnailStrip, type ThumbItem } from '../ui/react/ThumbnailStrip';
+import { TextLink } from '../ui/react/TextLink';
 import { CUSTOMIZE_PANEL_ID, CustomizePanel } from './CustomizePanel';
+import { SavedDesignsList } from './SavedDesignsList';
+import { designCounts, useCustomizeTracking } from './useCustomizeTracking';
 import { useProduct3dTracking } from './useProduct3dTracking';
 import { useProductTracking } from './useProductTracking';
 import { Viewer3dBoundary } from './Viewer3dBoundary';
@@ -181,6 +189,28 @@ export default function ProductView({ product, view, model }: Props) {
 	}, [model, colorOption]);
 	const designModifier = p.modifiers.find((m) => m.type === 'text' && (m.name === DESIGN_FIELD || m.title === DESIGN_FIELD)) ?? null;
 	const code = customActive ? designCode(p.id, groups, design.colors) : null;
+	const customizeTracking = useCustomizeTracking(p, view);
+
+	// Saved designs (plan 10): the member is read only when the panel opens or a design link arrives.
+	const designParam = useMemo(() => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('design')), []);
+	const [memberState, setMemberState] = useState<MemberState | null>(null);
+	const needMember = panelOpen || designParam !== null;
+	useEffect(() => {
+		if (!needMember) return;
+		setMemberState(getMemberState());
+		return subscribeMember(setMemberState);
+	}, [needMember]);
+	const memberLoading = !memberState || memberState.loading;
+	const memberId = memberState?.member?.id ?? null;
+	const [savedList, setSavedList] = useState<SavedDesign[]>([]);
+	const [saving, setSaving] = useState(false);
+	const [saveStatus, setSaveStatus] = useState<string | null>(null);
+	const [saveError, setSaveError] = useState<string | null>(null);
+	const [deleting, setDeleting] = useState<string | null>(null);
+	const [linkNote, setLinkNote] = useState<{ kind: 'signin' | 'error'; returnTo: string } | null>(null);
+	const openPanelOnReady = useRef(false);
+	const linkHandled = useRef(false);
+	const listRev = useRef(0);
 
 	// The page opens on the colorway in the main photo (rendered checked on the server too).
 	useEffect(() => {
@@ -238,7 +268,8 @@ export default function ProductView({ product, view, model }: Props) {
 		}
 		if (!customActive && design) setDesignNote(`Started a new design from ${pickedColor?.name ?? 'this colorway'}.`);
 		else setDesignNote(null);
-		const next = { baseChoiceId: from, colors };
+setSaveStatus(null);
+const next = { baseChoiceId: from, colors };
 		setDesign(next);
 		setCustomOn(true);
 		saveDraft(p.id, next);
@@ -254,16 +285,133 @@ export default function ProductView({ product, view, model }: Props) {
 	}
 
 	function openCustomize() {
-		if (mode !== '3d' || !model) return;
+		if (!model) return;
 		if (!groups.some((g) => g.label === activePart)) setActivePart(groups[0]?.label ?? '');
+		setSaveStatus(null);
+		setSaveError(null);
 		setPanelOpen(true);
+		customizeTracking.opened(customActive ? colorOption?.choices.find((c) => c.choiceId === design.baseChoiceId)?.name ?? null : pickedName);
+	}
+
+	/** The design's counts against its colorway (analytics: never the colors). */
+	function counts() {
+		if (!model) return { parts_changed: 0, colors_used: 0 };
+		const from = design?.baseChoiceId ?? pickedColor?.choiceId ?? null;
+		return designCounts(design?.colors ?? null, startColors(model, from, originals));
 	}
 
 	function closeCustomize() {
 		if (!panelOpen) return;
 		setPanelOpen(false);
 		setPreview(null);
+		customizeTracking.closed(counts());
 	}
+
+	// "Your designs": this shoe's, when the panel opens for a member.
+	useEffect(() => {
+		if (!panelOpen || !memberId) return;
+		const rev = ++listRev.current;
+		listMyDesigns(memberId, { productId: p.id, limit: 12 })
+			.then((list) => {
+				if (rev === listRev.current) setSavedList(list);
+			})
+			.catch((error) => {
+				if (rev !== listRev.current) return;
+				setSaveError("We couldn't load your designs. Close and open Customize to try again.");
+				customizeTracking.failed('list_failed', error);
+			});
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [panelOpen, memberId]);
+
+	async function saveCurrent() {
+		if (!design || !memberId || !model) return;
+		setSaving(true);
+		setSaveStatus(null);
+		setSaveError(null);
+		try {
+			const result = await saveMyDesign(memberId, {
+				productId: p.id,
+				productSlug: p.slug,
+				productName: p.name,
+				baseChoiceId: design.baseChoiceId,
+				baseColorName: colorOption?.choices.find((c) => c.choiceId === design.baseChoiceId)?.name ?? '',
+				code: designCode(p.id, groups, design.colors),
+				parts: designParts(groups, design.colors, shares),
+			});
+			if (result.status === 'saved') {
+				listRev.current++;
+				setSavedList((list) => [result.design, ...list.filter((d) => d.id !== result.design.id)].slice(0, 12));
+				setSaveStatus('Saved to your account.');
+				customizeTracking.saved(counts());
+			} else if (result.status === 'duplicate') setSaveStatus('Already in your designs.');
+			else setSaveStatus("You've saved 50 designs. Delete one to save another.");
+		} catch (error) {
+			setSaveError("We couldn't save your design. Try again.");
+			customizeTracking.failed('save_failed', error);
+		} finally {
+			setSaving(false);
+		}
+	}
+
+	async function deleteSaved(saved: SavedDesign) {
+		if (!memberId) return;
+		setDeleting(saved.id);
+		setSaveError(null);
+		try {
+			const removed = await deleteMyDesign(memberId, saved.id);
+			listRev.current++;
+			setSavedList((list) => list.filter((d) => d.id !== saved.id));
+			if (removed) customizeTracking.deleted();
+		} catch (error) {
+			setSaveError("We couldn't delete that design. Try again.");
+			customizeTracking.failed('delete_failed', error);
+		} finally {
+			setDeleting(null);
+		}
+	}
+
+	/** A saved design fitted to this model; false when it doesn't fit any more. */
+	function showSaved(saved: SavedDesign): boolean {
+		if (!model || !colorGroup) return false;
+		const fit = fitDesign(saved, model, colorGroup.choices.map((c) => c.choiceId), originals);
+		if (!fit) return false;
+		restoreDesign(fit.design, fit.shares);
+		saveDraft(p.id, fit.design);
+		setSaveStatus(null);
+		setDesignNote(fit.dropped.length ? 'Some parts of this design changed. Check the colors.' : null);
+		return true;
+	}
+
+	function openSaved(saved: SavedDesign) {
+		if (showSaved(saved)) customizeTracking.designOpened('panel');
+		else setSaveError("We couldn't open that design.");
+	}
+
+	// A saved design's link (?design=<id>): as the member, restore it, open 3D, then the panel.
+	useEffect(() => {
+		if (!designParam || linkHandled.current || memberLoading || !model || !colorGroup) return;
+		linkHandled.current = true;
+		const returnTo = window.location.pathname + window.location.search;
+		if (!memberId) {
+			setLinkNote({ kind: 'signin', returnTo });
+			return;
+		}
+		getMyDesign(memberId, designParam)
+			.then((saved) => {
+				if (!saved || !showSaved(saved)) {
+					setLinkNote({ kind: 'error', returnTo });
+					return;
+				}
+				customizeTracking.designOpened('link');
+				openPanelOnReady.current = true;
+				open3d('design_link');
+			})
+			.catch((error) => {
+				setLinkNote({ kind: 'error', returnTo });
+				customizeTracking.failed('open_failed', error);
+			});
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [designParam, memberLoading, memberId, model, colorGroup]);
 
 	const gallery = p.gallery;
 	const followIndex = d.imageUrl ? gallery.findIndex((u) => mediaKey(u) === mediaKey(d.imageUrl!)) : -1;
@@ -281,7 +429,7 @@ export default function ProductView({ product, view, model }: Props) {
 	const step = (by: number) => setPhotoIndex((currentIndex + by + gallery.length) % gallery.length);
 	const pickedName = pickedColor?.name ?? null;
 
-	function open3d(source: 'button' | 'thumbnail') {
+	function open3d(source: 'button' | 'thumbnail' | 'design_link') {
 		if (!model || mode !== 'photos') return;
 		setFailure(null);
 		if (!hasWebGL()) {
@@ -375,7 +523,7 @@ export default function ProductView({ product, view, model }: Props) {
 		try {
 			await d.add();
 			setAdded(true);
-			tracking.added(d, tracking3d.wasShown());
+			tracking.added(d, tracking3d.wasShown(), customActive);
 		} catch {
 			// The hook recorded d.error; the Alert below shows it.
 		}
@@ -429,6 +577,10 @@ export default function ProductView({ product, view, model }: Props) {
 											onReady={() => {
 												setMode('3d');
 												tracking3d.loaded(pickedName);
+												if (openPanelOnReady.current) {
+													openPanelOnReady.current = false;
+													openCustomize();
+												}
 											}}
 											onInteract={(kind) => tracking3d.interacted(kind)}
 											onFail={fail3d}
@@ -541,14 +693,42 @@ export default function ProductView({ product, view, model }: Props) {
 									setActivePart(label);
 								}}
 								swatches={swatches}
-								onPreview={(hex) => setPreview(hex ? { label: activePart, hex } : null)}
+								onPreview={(hex) => {
+			if (hex) customizeTracking.usedPicker();
+			setPreview(hex ? { label: activePart, hex } : null);
+		}}
 								onCommit={(hex) => colorPart(activePart, hex)}
 								canReset={design !== null}
 								onReset={resetDesign}
 								onClose={closeCustomize}
 								note={designNote}
-							/>
+								action={
+									memberLoading ? null : memberId ? (
+										<Button size="sm" icon="bookmark" onClick={saveCurrent} disabled={!design || saving} loading={saving}>
+											Save design
+										</Button>
+									) : (
+										<TextLink href={`/sign-in?returnTo=${encodeURIComponent(`/products/${p.slug}`)}`} className="text-small">
+											Sign in to save
+										</TextLink>
+									)
+								}
+							>
+								{saveStatus && (
+									<p className="text-small font-medium" role="status">
+										{saveStatus}
+									</p>
+								)}
+								{saveError && <Alert variant="error" message={saveError} />}
+								{memberId && <SavedDesignsList designs={savedList} onOpen={openSaved} onDelete={deleteSaved} deleting={deleting} />}
+							</CustomizePanel>
 						)}
+						{linkNote?.kind === 'signin' && (
+							<p className="product-guidance text-small" role="status">
+								<TextLink href={`/sign-in?returnTo=${encodeURIComponent(linkNote.returnTo)}`}>Sign in</TextLink> to open your saved design.
+							</p>
+						)}
+						{linkNote?.kind === 'error' && <Alert variant="error" message="We couldn't open that design." />}
 
 					{sizeGroups.map((group, i) => (
 						<div className="product-option" key={group.id} ref={i === 0 ? sizesRef : undefined}>

@@ -855,6 +855,27 @@
   align-items: center;
   gap: 0.75rem 1rem;
 }
+/* Saved designs: a pie, the code and date, then Open and Delete (panel and /account). */
+.saved-designs {
+  display: flex;
+  flex-direction: column;
+}
+.saved-design {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.saved-design:last-child {
+  border-bottom: 0;
+}
+.saved-design-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 /* Phones: while customizing, the photo band sticks to the top so the shoe stays in view. */
 @media (width < 48rem) {
   /* A grid item sticks only within its own row; a flex column lets it stick past the buy column. */

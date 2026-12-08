@@ -3,10 +3,15 @@ import Footer from '../components/site/Footer.astro';
 import Header from '../components/site/Header.astro';
 import Alert from '../components/ui/Alert.astro';
 import Button from '../components/ui/Button.astro';
+import DesignSwatch from '../components/ui/DesignSwatch.astro';
+import IconButton from '../components/ui/IconButton.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import { pieGradient, pieStops, type SavedDesign } from '../lib/design';
 import FormField from '../components/ui/FormField.astro';
 import Layout from '../layouts/Layout.astro';
 import { isSameOriginPost, publicOrigin, redirectNoStore, requireMember } from '../server/auth-page';
 import { applyPendingProfile } from '../server/pending-profile';
+import { deleteDesignForMember, loadMyDesigns } from '../server/saved-designs';
 import { cleanNames, NAME_MAX, updateMyProfile } from '../wix/members/profile';
 import { sendPasswordResetEmail } from '../wix/members/recovery';
 
@@ -19,6 +24,7 @@ const member = await applyPendingProfile(Astro, gate);
 
 let names = { firstName: member.firstName, lastName: member.lastName };
 let profileError: string | undefined;
+let designsError: string | undefined;
 let resetError: string | undefined;
 
 if (Astro.request.method === 'POST') {
@@ -41,6 +47,11 @@ if (Astro.request.method === 'POST') {
 				profileError = "We couldn't save your name. Try again.";
 			}
 		}
+	} else if (intent === 'delete-design') {
+		// Only the member's own row: deleteDesignForMember checks _owner, and Wix's permissions do too.
+		const outcome = await deleteDesignForMember(member.id, String(form?.get('designId') ?? ''));
+		if (outcome !== 'failed') return redirectNoStore('/account?saved=design-deleted#saved-designs', 303);
+		designsError = "We couldn't delete that design. Try again.";
 	} else if (intent === 'reset') {
 		try {
 			// Always the signed-in member's own address, never one from the form.
@@ -54,6 +65,11 @@ if (Astro.request.method === 'POST') {
 }
 
 const saved = Astro.url.searchParams.get('saved');
+// Plan 10: the member's saved designs (one read, as the member).
+const { designs, failed: designsFailed } = await loadMyDesigns(member.id);
+const pie = (design: SavedDesign) =>
+	pieGradient(pieStops(Object.fromEntries(design.parts.map((p) => [p.label, p.hex])), Object.fromEntries(design.parts.map((p) => [p.label, p.share || 1]))));
+const savedOn = (iso: string) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '');
 const memberSince = member.memberSince
 	? new Date(`${member.memberSince}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 	: '';
@@ -109,6 +125,45 @@ const memberSince = member.memberSince
 			</form>
 		</section>
 
+		<section class="account-card" id="saved-designs" aria-labelledby="account-designs-title">
+			<h2 class="account-card-title" id="account-designs-title">Saved designs</h2>
+			<Alert variant="error" message={designsError ?? (designsFailed ? "We couldn't load your designs. Refresh to try again." : undefined)} />
+			<Alert variant="info" data-auth-status message={saved === 'design-deleted' ? 'Design deleted.' : undefined} />
+			{
+				!designsFailed && designs.length === 0 && (
+					<p class="account-text">No saved designs yet. Open a shoe in 3D and press Customize.</p>
+				)
+			}
+			{
+				designs.length > 0 && (
+					<ul class="saved-designs">
+						{designs.map((design) => (
+							<li class="saved-design">
+								<DesignSwatch background={pie(design)} />
+								<div>
+									<p class="text-small font-medium">{design.productName}</p>
+									<p class="text-caption text-muted-foreground">
+										Design {design.code}
+										{design.baseColorName ? ` · from ${design.baseColorName}` : ''} · {savedOn(design.createdAt)}
+									</p>
+								</div>
+								<div class="saved-design-actions">
+									<TextLink href={`/products/${design.productSlug}?design=${encodeURIComponent(design.id)}`} class="text-small">
+										Open in 3D
+									</TextLink>
+									<form method="post" data-post-form="delete-design" data-product-id={design.productId} data-product-slug={design.productSlug}>
+										<input type="hidden" name="intent" value="delete-design" />
+										<input type="hidden" name="designId" value={design.id} />
+										<IconButton type="submit" variant="bare" icon="trash" label={`Delete design ${design.code}`} />
+									</form>
+								</div>
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</section>
+
 		<section class="account-card" aria-labelledby="account-password-title">
 			<h2 class="account-card-title" id="account-password-title">Password</h2>
 			<form class="auth-form" method="post" data-post-form="reset">
@@ -134,5 +189,12 @@ const memberSince = member.memberSince
 
 <script>
 	import { initPostForms } from '../scripts/auth-form';
+	import { track } from '../scripts/analytics';
 	initPostForms();
+	// Plan 10: a saved design's delete is a native POST; record it as it leaves (catalog ids only).
+	for (const form of document.querySelectorAll<HTMLFormElement>('form[data-post-form="delete-design"]')) {
+		form.addEventListener('submit', () =>
+			track('product_design_deleted', { product_id: form.dataset.productId ?? '', product_slug: form.dataset.productSlug ?? '', from: 'account' }),
+		);
+	}
 </script>

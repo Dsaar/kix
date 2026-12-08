@@ -69,9 +69,11 @@ export interface EventMap {
 		quantity: number;
 		/** The 3D view was shown on this page load before the add (plan 09). */
 		viewed_3d: boolean;
+		/** The custom design circle was checked: the line carries a Design code (plan 10). */
+		custom_design: boolean;
 	};
-	/** The shopper opened the product's 3D view (plan 09). `color` is the picked color's name. */
-	product_3d_opened: Product3dBase & { source: 'button' | 'thumbnail'; color: string | null };
+	/** The shopper opened the product's 3D view (plan 09); `design_link` = a saved design's link (plan 10). `color` is the picked color's name. */
+	product_3d_opened: Product3dBase & { source: 'button' | 'thumbnail' | 'design_link'; color: string | null };
 	/** The model's first frame rendered, once per open. */
 	product_3d_loaded: Product3dBase & { color: string | null; /** Press to first frame, rounded. */ load_ms: number };
 	/** The first drag, zoom or arrow turn of an open. */
@@ -82,6 +84,16 @@ export interface EventMap {
 	product_3d_closed: Product3dBase & { seconds_open: number; via: 'button' | 'thumbnail' };
 	/** The 3D view fell back to the photos. */
 	product_3d_failed: Product3dBase & { reason: Viewer3dFailure; color: string | null };
+	/** The Customize panel opened (plan 10). `color` is the colorway the design starts from. Counts only, never hexes. */
+	product_customize_opened: Product3dBase & { color: string | null };
+	/** The Customize panel closed (its button, the pill, or leaving 3D). */
+	product_customize_closed: Product3dBase & DesignCounts & { used_picker: boolean; seconds_open: number };
+	/** A signed-in shopper saved a design. */
+	product_design_saved: Product3dBase & DesignCounts;
+	/** A saved design was shown again: from its link (?design=) or the panel's list. */
+	product_design_opened: Product3dBase & { source: 'link' | 'panel' };
+	/** A saved design was deleted, on the product page's panel or on /account. */
+	product_design_deleted: { product_id: string; product_slug: string; from: 'panel' | 'account' };
 	/** "Load more" results arrived. */
 	product_list_paged: {
 		list: Listing;
@@ -112,6 +124,12 @@ export interface Product3dBase {
 	category_slug: string | null;
 }
 
+/** A design's size, without its colors: parts that differ from the colorway, distinct colors in it. */
+export interface DesignCounts {
+	parts_changed: number;
+	colors_used: number;
+}
+
 /** Why the 3D view fell back to the photos. */
 export type Viewer3dFailure = 'webgl_unavailable' | 'load_failed' | 'context_lost' | 'render_error';
 
@@ -137,13 +155,13 @@ export function log(level: LogLevel, message: string, attributes?: Record<string
 	}
 }
 
+/** A saved-design call that failed (plan 10). */
+export type DesignFailure = 'save_failed' | 'list_failed' | 'open_failed' | 'delete_failed';
+
 /** Properties on a reported exception: what failed and where. Catalog data only, never shopper data. */
-export interface ErrorContext {
-	feature: 'product_3d';
-	reason: Viewer3dFailure;
-	product_slug: string;
-	color: string | null;
-}
+export type ErrorContext =
+	| { feature: 'product_3d'; reason: Viewer3dFailure; product_slug: string; color: string | null }
+	| { feature: 'product_design'; reason: DesignFailure; product_slug: string };
 
 // PostHog error tracking (posthog.com/docs/error-tracking/capture): captureException(error, properties).
 // Our snippet's stub predates captureException, so calls made before the SDK loads would be lost:

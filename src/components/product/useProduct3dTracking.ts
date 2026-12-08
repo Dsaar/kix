@@ -25,7 +25,7 @@ export function useProduct3dTracking(product: ProductDetail, view: ProductPageVi
 			category_slug: view.sport?.slug ?? null,
 		};
 		return {
-			opened(source: 'button' | 'thumbnail', color: string | null) {
+			opened(source: 'button' | 'thumbnail' | 'design_link', color: string | null) {
 				open.current = { startedAt: performance.now(), loaded: false, interacted: false };
 				track('product_3d_opened', { ...base, source, color });
 			},
