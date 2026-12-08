@@ -1,6 +1,6 @@
 # 11 · Cart page, hosted checkout, thank-you page, past orders and paid-order revenue in PostHog
 
-Status: approved
+Status: done
 
 <!-- review → approved → done, or dropped. Only the user approves. -->
 
@@ -159,14 +159,14 @@ A shopper opens `/cart` from the header bag, which shows how many items are in i
 - [x] 3. Icons (`trash`, `tag`, help circle), the `QuantityStepper` twin made controllable (syncs to a changed `value` prop, takes `disabled`), and the cart and perk sizes. Show them on `/design-system`. (check: the sheet renders; the twin's classes match the Astro version)
 - [x] 4. Header bag badge (`src/scripts/cart-badge.ts`: idle import of the cart store, subscribe, update the badge). (check: CDP on `/products/<slug>`: add to cart, and the badge shows 1 without a reload; the badge is hidden on a fresh visitor)
 - [x] 5. `/cart` page and `CartView.tsx` island: lines, steppers, remove, custom design, summary, promo, perks, every state; server recommendations (`src/server/cart-data.ts`). (check: CDP: change quantity, remove, apply `KIXTEST10` and an invalid code, remove the coupon, and the totals follow the estimate; empty, loading and error states seen by blocking `wixapis.com` with `Network.setBlockedURLs`)
-- [ ] 6. Checkout → hosted checkout → `/thank-you`. Confirm `localhost:4321` and the live domain are on the OAuth app's allowed redirect domains. Place a test order with manual payment. (check: Checkout lands on Wix checkout; after placing, the browser returns to `/thank-you?orderId=…`, which shows the order; `/thank-you?orderId=<random guid>` shows the not-found state; the response has `Cache-Control: private, no-store`)
-- [ ] 7. `/account` Orders card (`src/server/member-orders.ts`, elevated `searchOrders` after `requireMember`). (check: signed in as the test member who placed order 2, the card lists it with its design code; a member with no orders sees the empty state; a blocked request shows the error state)
-- [ ] 8. Browser events in `EventMap` and calls in the cart, thank-you and badge code. (check: the `sendBeacon` wrapper test records each event with only the listed properties and no coupon text)
+- [ ] 6. Checkout → hosted checkout → `/thank-you`. Confirm `localhost:4321` and the live domain are on the OAuth app's allowed redirect domains. Place a test order with manual payment. (check: Checkout lands on Wix checkout; after placing, the browser returns to `/thank-you?orderId=…`, which shows the order; `/thank-you?orderId=<random guid>` shows the not-found state; the response has `Cache-Control: private, no-store`) *(result: partly verified. Checkout reaches Wix's hosted page locally and live; the not-found state verified; no order placed: no payment method, and you chose to skip live order tests)*
+- [ ] 7. `/account` Orders card (`src/server/member-orders.ts`, elevated `searchOrders` after `requireMember`). (check: signed in as the test member who placed order 2, the card lists it with its design code; a member with no orders sees the empty state; a blocked request shows the error state) *(result: the search filter was verified by REST (200, 0 orders); the signed-in card is unverified: no test member and no orders)*
+- [ ] 8. Browser events in `EventMap` and calls in the cart, thank-you and badge code. (check: the `sendBeacon` wrapper test records each event with only the listed properties and no coupon text) *(result: cart events verified with declared properties only; checkout_started and checkout_completed are unverified, since there was no order)*
 - [x] 9. Backend event: `npm run generate -- --params '{"extensionType":"EVENT","folder":"order-paid-posthog"}'`. Replace the sample with `orders.onOrderPaymentStatusUpdated`, and check the payload's fields (new and previous payment status) against the method schema. Add the `name` "Order Paid Send To PostHog" (if the builder takes it) and confirm how the token is read. Check the PostHog capture docs for a dedup `uuid`, and use one derived from the order id only if documented. (check: `npm run check` and `npm run build` pass; a unit run of the pure `buildOrderPaidEvent(order)` on a sample order prints the payload with no personal fields)
 - [x] 10. Compare `/cart`, `/thank-you` and the `/account` Orders card at 1440px and 390px with the design (cart) and the design system (the other two). List the differences, fix, and repeat. (check: screenshots for each pass)
-- [ ] 11. `npm run check`, `npm run build`, then `npm run release -- --version-type major --comment "Cart, checkout, thank-you, orders, paid-order event"`. (check: the release prints the live URL; `/cart` loads live)
-- [ ] 12. Live revenue event: you mark the test order paid in the dashboard. (check: Dev Center Webhooks logs show `SUCCESS`, which you confirm; the `order_paid` event appears in PostHog with `revenue` and `currency`, through the PostHog MCP if authorized, else your screenshot)
-- [ ] 13. Delete `KIXTEST10`; archive the test orders if the API allows. Close out: Result, index, proposed AGENTS.md edits.
+- [x] 11. `npm run check`, `npm run build`, then `npm run release -- --version-type major --comment "Cart, checkout, thank-you, orders, paid-order event"`. (check: the release prints the live URL; `/cart` loads live)
+- [ ] 12. Live revenue event: you mark the test order paid in the dashboard. (check: Dev Center Webhooks logs show `SUCCESS`, which you confirm; the `order_paid` event appears in PostHog with `revenue` and `currency`, through the PostHog MCP if authorized, else your screenshot) *(result: skipped by your choice; the payload builder was unit-tested)*
+- [x] 13. Delete `KIXTEST10`; archive the test orders if the API allows. Close out: Result, index, proposed AGENTS.md edits.
 
 ## Files
 
@@ -227,4 +227,31 @@ A shopper opens `/cart` from the header bag, which shows how many items are in i
 
 ## Result
 
-Filled at close-out.
+**Shipped and released (major).** Live: https://headless-ryngfifbmrx-danieljoshuasaar-1410.wix-site-host.com
+- **`/cart`** follows the design: lines with photo tiles, colorway, size, any custom design code with its colors, quantity steppers, Remove, struck prices, totals from Wix's estimate, a promo code card, Secure Checkout, and "You might also like" from the first line's sport, then Popular. It has loading, empty and error states. The header bag shows the item count on every page.
+- **Checkout** goes to Wix's hosted checkout through our `checkout.ts`. It returns to `/thank-you?orderId=` after an order and to `/cart` when abandoned.
+- **`/thank-you`** shows the order number, lines and totals: for 24 hours, or always for the member's own order. It has no personal data, sends `private, no-store` and `no-referrer`, and tracks `checkout_completed`.
+- **`/account`** has an Orders card: the 10 most recent, read with elevation only after `requireMember`, filtered to that member.
+- **Backend event** `orders.onOrderPaymentStatusUpdated` sends one PostHog `order_paid` (revenue = order total, plus `currency`) on the change to PAID. A member's order uses their member id as `distinct_id`; a guest's uses `order_<id>` with no person profile.
+- **Design code field:** already on 12/12 products (FREE_TEXT, 500, optional); re-checked read-only, nothing written.
+
+**Differed from the plan:**
+- **No live order.** No payment method is connected, so Wix's checkout says "We can't accept online payments". You chose to skip live order tests, so the thank-you return, the signed-in Orders card, `checkout_started`/`checkout_completed` and the PostHog event are built but unverified.
+- **Coupons are item-scope in Wix.** A store coupon is a `LINE_ITEM` discount: the line price drops and the subtotal is already after it. Instead of a "Discount −$50" row (which would look like a second deduction), the cart shows "You saved $X (coupon name)" under the total, from a new additive `Cart.itemDiscounts`. With 2 lines, `KIXTEST10` discounted only one ($13.90 of $139); Wix's rule, shown as Wix computes it.
+- **More additive kit fields than planned:** `CartLine.productId` and `Cart.itemDiscounts` beside `CartLine.customTexts`. Wix returns no product URL for a headless line, so the server maps ids to our slugs.
+- **Extension config:** `astro:env` doesn't resolve in the extension's separate build; the event reads `process.env` (the Wix env values).
+- **`wix generate` added `@wix/crm`** for its sample handler; reverted (not used).
+- **Not in the plan:** a `caps` variant for `SectionHeader` (the cart design's uppercase "YOU MIGHT ALSO LIKE / VIEW ALL →"), an `Input` React twin, `caps` on the Button twin, and a one-time retry in the Photo twin.
+- **Checkout button** is our 48px button (the image's is ~54px); not a new token.
+- **Design differences** (1440, estimated from the image): no Shop Pay or "OR" (another company's product); Shipping reads "Calculated at checkout", not FREE; a Tax row from the estimate (the design has none); only Secure Checkout of the 3 perks; no stars on recommendations; "Continue shopping" sits on the item-count line, not mid-title; the nav says MEMBERSHIP; product names, photos and prices are catalog data.
+
+**Lessons:**
+- Wix's image service can fail the first request for a new transform size, and Chrome blocks that response as `ERR_BLOCKED_BY_ORB`. A retry with a query string (which Wix ignores) loads it.
+- `cartErrorMessage` passes Wix error bodies through as JSON text (`INVALID_COUPON_CODE` isn't in its table): parse `details.applicationError.code`.
+- Wix event extensions in `@wix/astro` are bundled separately: no `astro:env`; read `process.env`.
+- PostHog autocapture records `aria-label` and element text. A label carrying shopper-typed text (a coupon code) leaks it; use `ph-no-capture`.
+- The `wixSession` cookie has no `maxAge`, so each fresh headless Chrome launch is a new visitor with an empty cart: fill and test in one session.
+- In CDP tests, an `evaluate` that returns a DOM node gives an empty value; coerce with `!!`.
+- A stepper that moves before the server confirms must remount after a failure, or it shows an unconfirmed quantity.
+
+**One-pass prompt:** "Build /cart from the design on the kit's useCart: lines (photo tile, colorway, size, the Design code from modifierGroups, stepper, remove), summary from the estimate (shipping 'calculated at checkout'; store coupons are item-scope, so show 'You saved' instead of a discount row), promo code with plain copy for INVALID_COUPON_CODE, Secure Checkout only, recommendations from the first line's sport. Checkout through our own redirect session returning to /thank-you (order number, lines, totals; <24h or the member's own; no personal data; no-store). Account Orders via elevated searchOrders filtered to the verified member. A backend event on payment status → PAID posting order_paid (revenue, currency, member id or anonymous order id) to PostHog's /i/v0/e/ with the token from process.env. Header bag count. Turn on manual payments first so a test order can be placed."
