@@ -154,7 +154,7 @@ A shopper opens `/cart` from the header bag, which shows how many items are in i
 
 ## Steps
 
-- [ ] 1. Re-check the Design code modifier on all 12 products (wix-manage *Update Product with Options* recipe, read-only Get Product). Fix only a product that lacks it. (check: a script prints `12/12 Design code, FREE_TEXT, 500, optional`)
+- [x] 1. Re-check the Design code modifier on all 12 products (wix-manage *Update Product with Options* recipe, read-only Get Product). Fix only a product that lacks it. (check: a script prints `12/12 Design code, FREE_TEXT, 500, optional`)
 - [ ] 2. Kit additions: `CartLine.customTexts` in `types.ts` and `cart-core.ts toLine` (from `modifierGroups[].modifiers[]` `label` and `details`, falling back to `catalogReference.options.customTextFields`). Add `src/wix/storefront/checkout.ts` (redirect session with our callbacks). (check: `npm run check`; a CDP test adds a custom design on the product page, then reads `getCartState().cart.lines[0].customTexts` with the Design code)
 - [ ] 3. Icons (`trash`, `tag`, help circle), the `QuantityStepper` twin made controllable (syncs to a changed `value` prop, takes `disabled`), and the cart and perk sizes. Show them on `/design-system`. (check: the sheet renders; the twin's classes match the Astro version)
 - [ ] 4. Header bag badge (`src/scripts/cart-badge.ts`: idle import of the cart store, subscribe, update the badge). (check: CDP on `/products/<slug>`: add to cart, and the badge shows 1 without a reload; the badge is hidden on a fresh visitor)
