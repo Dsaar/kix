@@ -271,6 +271,13 @@ export interface CartLine {
    * "" for a one-time purchase. A subscription line must read as one in the cart.
    */
   subscription: string;
+  /** Kix addition (plan 11): the catalog product id (`catalogReference.catalogItemId`); "" when absent. */
+  productId: string;
+  /**
+   * Kix addition (plan 11): the buyer's free-text modifiers, e.g. [{ label: "Design code", value: "KX-… · Upper #FFFFFF" }].
+   * Wix V3 carts return them in `modifierGroups[].modifiers[]`, not in `descriptionLines`.
+   */
+  customTexts: { label: string; value: string }[];
 }
 
 /** A named amount from the cart estimate (a discount, a fee, a tax), formatted. */

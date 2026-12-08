@@ -89,7 +89,35 @@ export function toLine(raw: Raw, currency: string, imgSrc: ImgSrc): CartLine {
       .filter(Boolean),
     status: raw.status ?? "IN_STOCK", // not IN_STOCK → the line can't be checked out as-is
     subscription: subscriptionTerms(raw.attributes?.subscriptionInfo),
+    // Kix additions (plan 11) — additive mappings only.
+    productId: raw.catalogReference?.catalogItemId ?? raw.source?.catalogReference?.catalogItemId ?? "",
+    customTexts: customTexts(raw),
   };
+}
+
+/**
+ * Kix addition (plan 11): free-text modifiers on a line. V3 carts put them in
+ * `modifierGroups[].modifiers[]` (group name or modifier label = the field, details = the text);
+ * the add request's `catalogReference.options.customTextFields` map is the fallback.
+ */
+export function customTexts(raw: Raw): { label: string; value: string }[] {
+  const out: { label: string; value: string }[] = [];
+  for (const group of (raw.modifierGroups ?? []) as Raw[]) {
+    for (const m of (group.modifiers ?? []) as Raw[]) {
+      const details = translated(m.details), label = translated(m.label), name = translated(group.name);
+      const value = details || label;
+      const field = details ? label || name : name;
+      if (value) out.push({ label: field, value });
+    }
+  }
+  if (out.length) return out;
+  const fields = raw.catalogReference?.options?.customTextFields ?? raw.source?.catalogReference?.options?.customTextFields;
+  if (fields && typeof fields === "object") {
+    for (const [label, value] of Object.entries(fields as Record<string, unknown>)) {
+      if (typeof value === "string" && value) out.push({ label, value });
+    }
+  }
+  return out;
 }
 
 /** The estimate's totals, formatted; every field "" / [] until an estimate ran. */
