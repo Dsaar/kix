@@ -226,3 +226,8 @@ Every page was compared with its design at 1440 px and 390 px before it was call
 - **No payment method is connected**, so Wix's checkout can't place a real order. The thank-you page, account orders and `order_paid` event are built but unverified with a live order.
 - **No reviews, wishlist or newsletter.** These appear in the designs but have no data source yet, so they're left out rather than faked.
 - Custom designs cost the same as their base colorway, and the cart shows the base colorway's photo.
+
+## License
+
+Built as a demonstration project. All rights reserved.
+
